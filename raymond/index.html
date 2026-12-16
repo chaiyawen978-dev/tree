@@ -111,6 +111,11 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #ob .wh{font-family:Georgia,serif;font-style:italic;font-size:14px;color:#b89c62;margin-top:10px}
 #ob .ds{display:flex;gap:7px;margin-top:18px}#ob .ds i{width:4px;height:4px;border-radius:50%;background:#3a342a}#ob .ds i.on{background:#d8b46a}
 #ob .tp{margin-top:16px;font-size:11px;letter-spacing:.35em;color:#6f6450}
+#ob{background:radial-gradient(ellipse at 50% 30%,#2a2621,#121114 60%,#0a0a0c)}
+#ob .st{aspect-ratio:auto;height:min(70vw,300px);display:flex;align-items:center;justify-content:center}
+#ob .st img{width:auto;height:auto;max-width:100%;max-height:100%;filter:drop-shadow(0 16px 22px rgba(0,0,0,.55))}
+#ob .st::after{content:"";position:absolute;left:22%;right:22%;bottom:-4px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+#ob .cd3{display:flex;gap:16px;margin-top:20px}#ob .cd3 div{text-align:center;min-width:46px}#ob .cd3 b{display:block;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#d8b46a}#ob .cd3 span{font-size:11px;letter-spacing:.3em;color:#8b7d62}
 </style></head><body>
 <div id="view"><div id="world"><div id="scene"><div id="vign"></div></div></div></div>
 <canvas id="snow"></canvas>
@@ -123,55 +128,55 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 const W=1086,H=1448;
 // x,y in source pixels; crop center & zoom for detail
 const ITEMS={
-card:{x:500,y:105,t:'黑卡',en:'Augustine Holdings · Black',type:'obj',img:'o_card.jpg',fx:'spin',lines:[
+card:{x:500,y:105,t:'黑卡',en:'Augustine Holdings · Black',type:'obj',img:'o_card.png',fx:'spin',lines:[
 '拿着。欧洲任何一家店都认这张卡。',
 '别看价格。看价格是我的事。',
 '密码是你的生日。……不用问我怎么知道的。',
 '刷多少都不会有人打电话给你。有人打，我会处理那个人。',
 '圣诞礼物自己挑。挑不出来，就把店买下来再慢慢挑。']},
-glasses:{x:445,y:478,t:'金丝眼镜',en:'Gold-rimmed Spectacles',type:'obj',img:'o_glasses.jpg',fx:'tilt',lines:[
+glasses:{x:445,y:478,t:'金丝眼镜',en:'Gold-rimmed Spectacles',type:'obj',img:'o_glasses.png',fx:'tilt',lines:[
 '别碰。……算了。度数很浅，看文件用的。',
 '我摘下它的时候，通常是不打算再谈了。董事会都知道。',
 '只有你敢伸手来摘。',
 '镜片上有雾，是你呵的气。我没擦。',
 '挂到树上？随你。今晚我不看文件。']},
-locket:{x:541,y:372,t:'银质吊坠',en:'My Mother\u2019s Locket',type:'obj',img:'o_locket.jpg',fx:'swing',lines:[
+locket:{x:541,y:372,t:'银质吊坠',en:'My Mother\u2019s Locket',type:'obj',img:'o_locket.png',fx:'swing',lines:[
 '我母亲的。里面的照片，我很多年没打开过。',
 '她走的那年冬天，庄园里没人再提圣诞。',
 '今年是你说要挂树的。我答应了。',
 '她会喜欢你。她喜欢不怕我的人。',
 '别问了。挂高一点，靠近灯。']},
-cane:{x:350,y:705,t:'黑檀木手杖',en:'The Ebony Cane',type:'obj',img:'o_cane.jpg',fx:'tilt',lines:[
+cane:{x:350,y:705,t:'黑檀木手杖',en:'The Ebony Cane',type:'obj',img:'o_cane.png',fx:'tilt',lines:[
 '我不需要它走路。它只是告诉对面的人，谈话结束了。',
 '敲两下，Aegis 的人会进来。敲三下，你不需要知道。',
 '重。拿稳，别砸到脚。',
 '银柄是冷的。你握过，你知道它后来会变暖。',
 '今晚把它靠在树边。它第一次不用做任何事。']},
-fox:{x:648,y:962,t:'铂金狐狸',en:'Gaspard\u2019s Gift',type:'obj',img:'o_fox.jpg',fx:'swing',lines:[
+fox:{x:648,y:962,t:'铂金狐狸',en:'Gaspard\u2019s Gift',type:'obj',img:'o_fox.png',fx:'swing',lines:[
 'Gaspard 寄的。卡片上写：「免得你的树和你一样，全黑。」',
 '他让我转告你：Ray 要是不讲理，打给他。',
 '不用打。他只会站在旁边笑。',
 '他说我变了。这句话不许传出去。',
 '挂最低那根枝上。我不想一抬头就看见他。']},
-gloves:{x:790,y:1076,t:'小羊皮手套',en:'Black Lambskin Gloves',type:'obj',img:'o_gloves.jpg',fx:'hop',lines:[
+gloves:{x:790,y:1076,t:'小羊皮手套',en:'Black Lambskin Gloves',type:'obj',img:'o_gloves.png',fx:'hop',lines:[
 '签字，握手，见不想碰的人，我都戴着。',
 '在你面前我会摘下来。你应该注意到了。',
 '外面零下三度。出门前戴上，你的手太凉。',
 '太大了。我让人按你的尺寸做一副，明早送到。',
 '……不还也行。留着。']},
-sofa:{x:950,y:1275,t:'书房的沙发',en:'Your Seat in My Study',type:'obj',img:'o_sofa.jpg',fx:'hop',lines:[
+sofa:{x:950,y:1275,t:'书房的沙发',en:'Your Seat in My Study',type:'obj',img:'o_sofa.png',fx:'hop',lines:[
 '书房里只有这一张是软的。为你放的。',
 '我开会，你看书。不用说话，我知道你在。',
 '你睡着了。书掉了两次，我捡的。毯子也是。',
 '看到哪页了？别折角，书签在扶手上。',
 '今晚没有会议。坐过来，这里暖。']},
-tree:{x:470,y:250,t:'圣诞树',en:'The First Tree in Years',type:'obj',img:'o_tree.jpg',fx:'glow',lines:[
+tree:{x:470,y:250,t:'圣诞树',en:'The First Tree in Years',type:'obj',img:'o_tree.png',fx:'glow',lines:[
 '庄园十二年没有过树。你说缺一棵，我说好。',
 '我很少答应没评估过的事。这是第一件。',
 '灯是暖色的。你说冷光像我的办公室。',
 '挂歪了。……不用改，就这样。',
 '明年还放。不用再问我。']},
-forest:{x:905,y:330,t:'奥古斯丁庄园',en:'Domaine Augustine · Yvelines',type:'estate',z:1.5},
+forest:{x:905,y:330,t:'奥古斯丁庄园',en:'Domaine Augustine · Yvelines',type:'obj',sub:'estate',img:'o_estate.png',fx:'glow',lines:['雪还会下一整夜。路封了也没关系，你今晚哪儿都不用去。','Aegis 退到林子外面了。今晚这里只有我们。','花房的灯给你留着。','零点的时候，我在你旁边。']},
 letter:{x:387,y:1225,t:'节日的信',en:'Lettres d\u2019Augustine',type:'box'}
 };
 const LS='ray_xmas_v1';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
@@ -209,7 +214,7 @@ sheet.classList.add('on')}
 function close(){sheet.classList.remove('on');clearTimeout(tm)}
 sheet.onclick=e=>{if(e.target===sheet)close()};
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-let tm;function tick(){const D=document.getElementById('cdD');if(!D||!sheet.classList.contains('on'))return;
+let tm;function tick(){const D=document.getElementById('cdD');if(!D||!(sheet.classList.contains('on')||ob.classList.contains('on')))return;
 const t=Date.UTC(2026,11,24,23,0,0)-Date.now();// 2026-12-25 00:00 Paris (UTC+1)
 if(t<=0){document.getElementById('cdT').textContent='Joyeux Noël · 圣诞快乐';['cdD','cdH','cdM','cdS'].forEach(i=>document.getElementById(i).textContent='0');return}
 const s=t/1000|0,p=n=>String(n).padStart(2,'0');D.textContent=s/86400|0;document.getElementById('cdH').textContent=p(s%86400/3600|0);document.getElementById('cdM').textContent=p(s%3600/60|0);document.getElementById('cdS').textContent=p(s%60);tm=setTimeout(tick,1000)}
@@ -264,11 +269,11 @@ document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('
 // object pages
 const ob=document.getElementById('ob');
 function openObj(k){const it=ITEMS[k],n=(st['i_'+k]||0)%it.lines.length;
-ob.innerHTML='<button class="cl" aria-label="关闭">×</button><div class="st" id="obS"><img src="'+it.img+'?v=1" alt=""></div><div class="ey">DOMAINE AUGUSTINE</div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln">✦</div><div class="sy" id="obY">「'+it.lines[n]+'」</div><div class="wh">— Raymond</div><div class="ds">'+it.lines.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻点它</div>';
+ob.innerHTML='<button class="cl" aria-label="关闭">×</button><div class="st" id="obS"><img src="'+it.img+'?v=2" alt=""></div><div class="ey">DOMAINE AUGUSTINE</div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln">✦</div><div class="sy" id="obY">「'+it.lines[n]+'」</div><div class="wh">— Raymond</div><div class="ds">'+it.lines.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻点它</div>'+(it.sub==='estate'?'<div class="cd3"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="tp" id="cdT">距巴黎时间 2026-12-25 零点</div>':'');
 ob.classList.add('on');ob.scrollTop=0;ob.querySelector('.cl').onclick=()=>ob.classList.remove('on');
 const S=ob.querySelector('#obS'),Y=ob.querySelector('#obY');
 const go=()=>{S.classList.remove(it.fx);void S.offsetWidth;S.classList.add(it.fx);const m=((st['i_'+k]||0)+1)%it.lines.length;st['i_'+k]=m;save();Y.style.opacity=0;setTimeout(()=>{Y.textContent='「'+it.lines[m]+'」';Y.style.opacity=1;ob.querySelectorAll('.ds i').forEach((d,i)=>d.classList.toggle('on',i===m))},220)};
-S.onclick=go;Y.onclick=go}
+S.onclick=go;Y.onclick=go;if(it.sub==='estate')setTimeout(tick,30)}
 // music
 const TR=[['平安夜','music/1.mp3'],['我们祝你圣诞快乐','music/2.mp3'],['圣诞树','music/3.mp3']];let ti=0;const au=document.getElementById('au'),mb=document.getElementById('musBtn'),np=document.getElementById('np');
 function play(i){ti=(i+TR.length)%TR.length;au.src=TR[ti][1];document.getElementById('npT').textContent='♪ '+TR[ti][0];au.play().catch(()=>{});mb.classList.add('pl');np.classList.add('on')}
