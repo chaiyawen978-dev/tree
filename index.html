@@ -232,6 +232,9 @@ canvas{display:block}
   background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 8%),radial-gradient(circle at 70% 20%,#fffdf8,#f6f0e3 70%,#efe6d4);
   box-shadow:inset 0 0 0 1px rgba(160,140,110,.18)}
 .leaf.flip{transform:rotateY(-178deg)}
+.leaf{visibility:visible;transition:transform .85s cubic-bezier(.35,.7,.25,1),visibility 0s 0s}
+.leaf.flip{visibility:hidden;transition:transform .85s cubic-bezier(.35,.7,.25,1),visibility 0s .85s}
+.leaf>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .leaf{isolation:isolate}
 .leaf.far{display:none}
 .leaf.cur{box-shadow:0 2px 6px rgba(0,0,0,.15),inset 0 0 0 1px rgba(160,140,110,.18)}
@@ -708,19 +711,26 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wLetter .paper{display:none}
 #wLetter .wc{position:relative;border-radius:10px;border:.5px solid #c3c8d0;padding:18px 20px 12px;color:#2f3237;overflow:hidden;
   background:var(--fiber),var(--grain),linear-gradient(160deg,#ffffff,#fafbfb 60%,#f1f2f4);box-shadow:0 20px 50px rgba(0,0,0,.4)}
-#wLetter .wc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.6) 45%,transparent 56%)}
+#wLetter .wc::after{display:none}
 #wLetter .bh{display:flex;align-items:center;gap:10px;justify-content:center;padding-bottom:10px;border-bottom:.5px solid #d6dae0}
 #wLetter .bh .emb{width:30px;height:30px;border-radius:50%;border:.5px solid #a9afb8;display:grid;place-items:center;font-size:13px;color:var(--hc,#6d737c);box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 2.5px #dfe2e6}
 #wLetter .bh b{display:block;font-weight:600;font-size:14px;letter-spacing:.34em;color:#3a3e45}
-#wLetter .bh small{display:block;font-size:8px;letter-spacing:.22em;color:#9aa0a8;margin-top:3px;font-family:"Cormorant Garamond",serif;text-transform:uppercase}
-#wLetter h3{font-size:13px;font-weight:500;letter-spacing:.28em;color:#6d737c;margin:14px 0 10px}
+#wLetter .bh small{display:block;font-size:9px;letter-spacing:.2em;color:#7d848d;margin-top:3px;font-family:"Cormorant Garamond",serif;text-transform:uppercase}
+#wLetter h3{font-size:14px;font-weight:500;letter-spacing:.28em;color:#3a3e45;margin:14px 0 10px}
 #wLetter .art{margin:0 0 12px}
 #wLetter .art img{width:100%;display:block;border-radius:4px;border:.5px solid #dde1e6}
-#wLetter .art figcaption{font-size:10px;color:#a7adb5;margin-top:5px;letter-spacing:.2em;text-align:right}
-#wLetter #wBody p{font-size:13.5px;line-height:1.95;letter-spacing:.06em;text-indent:2em;color:#2f3237;margin:0}
-#wLetter .ps{font-size:12px;color:#8d95a3;text-indent:0;margin-top:10px;padding-top:8px;border-top:.5px dashed #d8dce2}
-#wLetter .bf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:7px;border-top:.5px solid #e4e6ea;font-size:9px;letter-spacing:.24em;color:#a7adb5;font-family:"Cormorant Garamond",serif}
+#wLetter .art figcaption{font-size:11px;color:#7d848d;margin-top:5px;letter-spacing:.2em;text-align:right}
+#wLetter #wBody p{font-size:15px;line-height:1.95;letter-spacing:.05em;text-indent:2em;color:#24272b;margin:0;opacity:1!important;filter:none!important;-webkit-text-fill-color:#24272b}
+#wLetter .ps{font-size:13px;color:#4e545c;-webkit-text-fill-color:#4e545c;text-indent:0;margin-top:10px;padding-top:8px;border-top:.5px dashed #d8dce2}
+#wLetter .bf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:7px;border-top:.5px solid #e4e6ea;font-size:11px;letter-spacing:.2em;color:#7d848d;font-family:"Cormorant Garamond",serif}
 #wLetter .bf b{font:500 13px/1 "Noto Serif SC",serif;letter-spacing:.3em;color:#3a3e45}
+#wEnv .wmo{position:absolute;right:4%;top:6%;width:46%;height:46%;z-index:3;pointer-events:none;transition:opacity .4s}
+#wEnv.broken .wmo{opacity:0}
+#wLetter .wc{background:var(--fiber),var(--grain),linear-gradient(160deg,#ffffff,var(--ht,#f6f7f8))}
+#wLetter .wmo1{position:absolute;right:-6px;top:-4px;width:46%;height:90px;pointer-events:none;opacity:.9}
+#wLetter .wmo2{position:absolute;left:-6px;bottom:-6px;width:38%;height:74px;pointer-events:none;opacity:.55;transform:scaleX(-1)}
+#wLetter .wc>*:not(.wmo1):not(.wmo2){position:relative;z-index:1}
+#wLetter .bh{justify-content:flex-start}
 #wFall{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #wFall i{position:absolute;top:-30px;font-style:normal;animation:wfall linear forwards;text-shadow:0 0 6px currentColor}
 @keyframes wfall{to{transform:translate(40px,110vh) rotate(260deg)}}
@@ -811,8 +821,8 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 <button id="wishBtn" class="round" aria-label="圣诞祝福"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e7c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></button>
 <div id="wish"><div id="wFall"></div><div class="wi">
   <div class="wt" id="wTip"></div>
-  <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><div class="wem" id="wEmE"></div><div class="wlb" id="wLb"></div><button id="wSeal" aria-label="火漆印"></button></div>
-  <div class="letter" id="wLetter" style="display:none"><div class="wc">
+  <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><div class="wmo" id="wMoE"></div><div class="wem" id="wEmE"></div><div class="wlb" id="wLb"></div><button id="wSeal" aria-label="火漆印"></button></div>
+  <div class="letter" id="wLetter" style="display:none"><div class="wc"><div class="wmo1" id="wMo1"></div><div class="wmo2" id="wMo2"></div>
     <div class="bh"><div class="emb" id="wEmb"></div><div><b id="wName"></b><small id="wEn"></small></div></div>
     <h3>致 我的宝宝</h3>
     <figure class="art"><img id="wArt" alt=""><figcaption id="wCap"></figcaption></figure>
@@ -2413,6 +2423,17 @@ window.__tree={lightUp,openPage,closePage,layout};
 (function(){
   const $=q=>document.querySelector(q);
   const LUNAR={2026:{spring:'02-17',lantern:'03-03',qixi:'08-19',midautumn:'09-25'},2027:{spring:'02-06',lantern:'02-20',qixi:'08-08',midautumn:'09-15'},2028:{spring:'01-26',lantern:'02-09',qixi:'08-26',midautumn:'10-03'},2029:{spring:'02-13',lantern:'02-27',qixi:'08-16',midautumn:'09-22'},2030:{spring:'02-03',lantern:'02-17',qixi:'08-05',midautumn:'09-12'}};
+const WMO={
+newyear:['#fbf6ec','<g fill="none" stroke="#c9a14a" stroke-width="1.2" stroke-linecap="round"><g transform="translate(78,24)"><path d="M0-14V-6M0 6V14M-14 0H-6M6 0H14M-10-10L-5-5M5 5L10 10M10-10L5-5M-5 5L-10 10"/></g><g transform="translate(40,16)" stroke="#d27a5a"><path d="M0-9V-4M0 4V9M-9 0H-4M4 0H9M-6-6L-3-3M3 3L6 6M6-6L3-3M-3 3L-6 6"/></g><g transform="translate(104,44)" stroke="#8a9bc0"><path d="M0-7V-3M0 3V7M-7 0H-3M3 0H7"/></g></g><g fill="#c9a14a"><circle cx="78" cy="24" r="2"/><circle cx="40" cy="16" r="1.5"/><circle cx="22" cy="40" r="1"/><circle cx="60" cy="48" r="1"/></g>'],
+spring:['#fdf3ef','<g stroke="#9c3b2e" stroke-width=".8"><path d="M70 0V10M98 0V18"/></g><g><ellipse cx="70" cy="22" rx="11" ry="12" fill="#d24a3a"/><rect x="65" y="8" width="10" height="3" fill="#c9a14a"/><rect x="65" y="33" width="10" height="3" fill="#c9a14a"/><path d="M70 36V46" stroke="#c9a14a"/><ellipse cx="98" cy="30" rx="9" ry="10" fill="#e05a44"/><rect x="94" y="18" width="8" height="2.5" fill="#c9a14a"/><rect x="94" y="39" width="8" height="2.5" fill="#c9a14a"/><path d="M98 41V50" stroke="#c9a14a"/><text x="70" y="26" font-size="10" text-anchor="middle" fill="#f6dc9a" font-family="serif">福</text></g><g fill="#e98a9a"><path d="M20 30q8-14 28-18" stroke="#6b4a3a" stroke-width="1.2" fill="none"/><circle cx="30" cy="22" r="3"/><circle cx="42" cy="15" r="2.6"/><circle cx="22" cy="29" r="2"/></g>'],
+lantern:['#fdf5ea','<g stroke="#9c3b2e" stroke-width=".8"><path d="M30 0V12M60 0V8M90 0V14"/></g><g fill="#e86b3a"><ellipse cx="30" cy="22" rx="9" ry="10"/><ellipse cx="60" cy="18" rx="11" ry="11"/><ellipse cx="90" cy="24" rx="8" ry="9"/></g><g fill="none" stroke="#f6c86a" stroke-width=".6"><path d="M30 12q-6 10 0 20M30 12q6 10 0 20M60 7q-7 11 0 22M60 7q7 11 0 22M90 15q-5 9 0 18M90 15q5 9 0 18"/></g><g fill="#fff" stroke="#e2d6c4" stroke-width=".6"><circle cx="44" cy="50" r="4"/><circle cx="53" cy="51" r="4"/><circle cx="62" cy="50" r="4"/></g>'],
+valentine:['#fdf1f3','<g fill="#e0607a"><path d="M80 34c-10-7-14-12-14-17a6 6 0 0 1 14-3a6 6 0 0 1 14 3c0 5-4 10-14 17z"/></g><g fill="#f2a3b3"><path d="M50 22c-5-3.5-7-6-7-8.5a3 3 0 0 1 7-1.5a3 3 0 0 1 7 1.5c0 2.5-2 5-7 8.5z"/><path d="M106 50c-4-3-6-5-6-7a2.5 2.5 0 0 1 6-1.2a2.5 2.5 0 0 1 6 1.2c0 2-2 4-6 7z"/></g><g fill="none" stroke="#c44a64" stroke-width="1"><path d="M30 50q10-6 18-2"/></g>'],
+'520':['#fdf3f6','<g fill="none" stroke="#e0607a" stroke-width="1.4"><path d="M62 30c-7-5-10-8.5-10-12a4.5 4.5 0 0 1 10-2a4.5 4.5 0 0 1 10 2c0 3.5-3 7-10 12z"/><path d="M84 36c-7-5-10-8.5-10-12a4.5 4.5 0 0 1 10-2a4.5 4.5 0 0 1 10 2c0 3.5-3 7-10 12z"/></g><text x="96" y="54" font-size="11" fill="#e0607a" font-family="Cormorant Garamond,serif" letter-spacing="1">520</text><g fill="#f2a3b3"><circle cx="30" cy="20" r="1.6"/><circle cx="40" cy="44" r="1.2"/><circle cx="108" cy="16" r="1.4"/></g>'],
+qixi:['#f2f3fb','<path d="M10 46q55-34 110 0" fill="none" stroke="#8a93c8" stroke-width="1" stroke-dasharray="2 3"/><g fill="#4a5590"><path d="M44 30l8-3l-2 3l6 1l-8 2z"/><path d="M78 26l-8-3l2 3l-6 1l8 2z"/></g><g fill="#c9a14a"><circle cx="20" cy="14" r="1.4"/><circle cx="62" cy="8" r="1.8"/><circle cx="100" cy="14" r="1.4"/><circle cx="110" cy="30" r="1"/><circle cx="32" cy="26" r="1"/></g><path d="M62 18c-3-2-4-3.4-4-4.8a1.8 1.8 0 0 1 4-.8a1.8 1.8 0 0 1 4 .8c0 1.4-1 2.8-4 4.8z" fill="#e0607a"/>'],
+midautumn:['#fbf7ee','<circle cx="88" cy="24" r="17" fill="#f6d57a"/><circle cx="82" cy="20" r="2.5" fill="#e8c05a"/><circle cx="94" cy="30" r="1.8" fill="#e8c05a"/><g fill="none" stroke="#7a5a3a" stroke-width="1"><path d="M20 4q14 12 34 14"/></g><g fill="#f0a640"><circle cx="30" cy="10" r="1.8"/><circle cx="36" cy="14" r="1.6"/><circle cx="44" cy="15" r="1.8"/><circle cx="50" cy="18" r="1.5"/><circle cx="26" cy="7" r="1.4"/></g><g fill="#fff" stroke="#b9aa8e" stroke-width=".7"><ellipse cx="104" cy="52" rx="7" ry="5"/><path d="M100 48q-2-8 0-10q2 2 1 10M104 47q0-8 2-9q1 3-1 9"/></g>'],
+xmas:['#f4f8f3','<g fill="#3f7d4a"><path d="M74 26c4-8 12-8 16-4c-6 0-6 6-12 8c2-2 0-4-4-4z"/><path d="M74 26c-4-8-12-8-16-4c6 0 6 6 12 8c-2-2 0-4 4-4z"/><path d="M74 26c0 8 6 12 12 12c-4-4-2-8-8-10"/></g><g fill="#c43a3a"><circle cx="72" cy="28" r="3"/><circle cx="78" cy="29" r="3"/><circle cx="75" cy="33" r="3"/></g><g fill="none" stroke="#9fb6c9" stroke-width=".9" stroke-linecap="round"><g transform="translate(30,18)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(108,46)"><path d="M0-5V5M-4.3-2.5L4.3 2.5M-4.3 2.5L4.3-2.5"/></g><g transform="translate(46,46)"><path d="M0-4V4M-3.5-2L3.5 2M-3.5 2L3.5-2"/></g></g>'],
+bday:['#fdf8ec','<g><rect x="60" y="32" width="32" height="16" rx="2" fill="#f6dcc0"/><rect x="60" y="32" width="32" height="5" fill="#f2a3b3"/><g stroke="#c9a14a" stroke-width="1.6"><path d="M68 32V24M76 32V22M84 32V24"/></g><g fill="#f0a640"><ellipse cx="68" cy="22" rx="1.5" ry="2.4"/><ellipse cx="76" cy="20" rx="1.5" ry="2.4"/><ellipse cx="84" cy="22" rx="1.5" ry="2.4"/></g></g><g><ellipse cx="106" cy="14" rx="6" ry="7.5" fill="#8ab4e0"/><path d="M106 21q-2 8 1 16" stroke="#8a93a0" stroke-width=".6" fill="none"/><ellipse cx="30" cy="18" rx="5" ry="6.5" fill="#f2a3b3"/><path d="M30 24q2 8-1 16" stroke="#8a93a0" stroke-width=".6" fill="none"/></g><g fill="#c9a14a"><rect x="44" y="10" width="2" height="4" transform="rotate(30 45 12)"/><rect x="50" y="40" width="2" height="4" transform="rotate(-20 51 42)"/><circle cx="96" cy="44" r="1.2"/></g>']};
+const wmoSvg=k=>'<svg viewBox="0 0 120 60" width="100%" height="100%" preserveAspectRatio="xMaxYMin meet">'+(WMO[k]||WMO.xmas)[1]+'</svg>';
   const HOL=[
    {id:'newyear',c:'#c99a3c',hr:'0deg',ch:'✦',pc:'#ffe08a',name:'元旦',en:'Happy New Year',d:()=>'01-01',art:'holnewyear',cap:'烟花放了三次才点着',
     p:["新年快乐，宝宝。", "倒数的时候我数错了，喊到“一”的时候大家已经在放烟花了。陈致笑了我五分钟，但我没管他，因为我在看你。", "去年最好的事是遇见你。今年我想学会做一道真正能吃的菜，想把海藻球养过一整年，还想每天都比昨天更喜欢你一点。", "新的一年，你负责开心，剩下的麻烦都交给我。"],
@@ -2459,7 +2480,7 @@ window.__tree={lightUp,openPage,closePage,layout};
     for(let i=0;i<8;i++) setTimeout(one,i*200); fallT=setInterval(one,900); }
   function show(h){ cur=h||cur; wreset(); const d=new Date();
     $('#wTip').innerHTML='<em>'+cur.en+'</em>迟宵给你寄了一封'+cur.name+'的信<br>轻点火漆印，拆开它';
-    W.dataset.h=cur.id; $('#wEmE').textContent=$('#wEmb').textContent=cur.ch; $('#wName').textContent=cur.name; $('#wLb').textContent=cur.en.toUpperCase();
+    W.dataset.h=cur.id; $('#wEmE').textContent=$('#wEmb').textContent=cur.ch; $('#wName').textContent=cur.name; $('#wLb').textContent=cur.en.toUpperCase(); $('#wMoE').innerHTML=$('#wMo1').innerHTML=$('#wMo2').innerHTML=wmoSvg(cur.id); W.style.setProperty('--ht',(WMO[cur.id]||WMO.xmas)[0]);
     W.style.setProperty('--hc',cur.c); SB.style.filter='hue-rotate('+cur.hr+') saturate('+(cur.hr==='0deg'?1:1.25)+')'; fall(cur);
     $('#wEn').textContent=cur.en; $('#wArt').src=window.zkDraw?zkDraw(cur.art,d.getFullYear()%97+3):''; $('#wCap').textContent=cur.cap;
     $('#wBody').innerHTML=cur.p.map(t=>'<p>'+t+'</p>').join('');
