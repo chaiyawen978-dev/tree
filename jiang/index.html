@@ -132,6 +132,8 @@ background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' 
 #ob .st.glow img{animation:fl 4s ease-in-out infinite,gw .9s ease}@keyframes gw{40%{filter:drop-shadow(0 0 26px rgba(255,214,120,.95)) brightness(1.12)}}
 #ob .st.swing img{animation:sw 1.1s ease}@keyframes sw{20%{transform:rotate(14deg)}45%{transform:rotate(-10deg)}70%{transform:rotate(5deg)}}
 #ob .st.spin img{animation:sp 1s ease}@keyframes sp{to{transform:rotateY(360deg)}}
+#ob .st.tilt img{animation:tl .9s ease}@keyframes tl{30%{transform:rotate(-7deg) scale(1.04)}65%{transform:rotate(4deg)}}
+#ob .st.w{width:min(90vw,400px);height:min(60vw,270px)}
 #ob .st.hop img{animation:hp .7s ease}@keyframes hp{30%{transform:translateY(-22px)}55%{transform:translateY(0)}75%{transform:translateY(-7px)}}
 #ob h2{font-weight:400;font-size:21px;letter-spacing:.55em;padding-left:.55em;margin:34px 0 0;color:#3a3c40}
 #ob .en{font-family:Georgia,serif;font-style:italic;font-size:12px;letter-spacing:.35em;color:#a6abb3;margin-top:10px}
@@ -157,7 +159,7 @@ star:{x:450,y:236,t:'树顶的星',type:'obj',img:'o_star.png',en:'the star on t
 '你小时候说，星星要最后放，像吃饭把最好吃的留到最后。',
 '……那是我的习惯。你学去了。',
 '放好了。歪没歪？你说不歪就不歪。']},
-earring:{x:388,y:495,t:'黑色耳钉',type:'obj',img:'o_ear.png',en:'his left earring',fx:'spin',lines:[
+earring:{x:388,y:495,t:'黑色耳钉',type:'obj',img:'o_ear.png',en:'his left earring',fx:'tilt',lines:[
 '左耳那只。你非要挂一只上去。',
 '你说这样树上就有我了。',
 '看耳钉干什么。……嘴角的痣也不许看。']},
@@ -226,7 +228,7 @@ const s=t/1000|0,p=n=>String(n).padStart(2,'0');D.textContent=s/86400|0;document
 // ===== object pages =====
 const ob=document.getElementById('ob');
 function openObj(k){const it=ITEMS[k];const n=(st['i_'+k]||0)%it.lines.length;
-ob.innerHTML='<button class="cl">关闭</button><div class="st" id="obS"><img src="'+it.img+'" alt="'+it.t+'"></div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln"></div><div class="sy" id="obY">'+it.lines[n]+'</div><div class="wh">—— 江寂川</div><div class="ds">'+it.lines.map((_,j)=>'<i'+(j===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻触它</div>';
+ob.innerHTML='<button class="cl">关闭</button><div class="st'+(k==='slippers'?' w':'')+'" id="obS"><img src="'+it.img+'?v=2" alt="'+it.t+'"></div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln"></div><div class="sy" id="obY">'+it.lines[n]+'</div><div class="wh">—— 江寂川</div><div class="ds">'+it.lines.map((_,j)=>'<i'+(j===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻触它</div>';
 ob.classList.add('on');ob.querySelector('.cl').onclick=()=>ob.classList.remove('on');
 const S=ob.querySelector('#obS'),Y=ob.querySelector('#obY');
 S.onclick=()=>{S.classList.remove(it.fx);void S.offsetWidth;S.classList.add(it.fx);const m=((st['i_'+k]||0)+1)%it.lines.length;st['i_'+k]=m;save();Y.style.opacity=0;setTimeout(()=>{Y.textContent=it.lines[m];Y.style.opacity=1;ob.querySelectorAll('.ds i').forEach((d,j)=>d.classList.toggle('on',j===m))},220)};}
