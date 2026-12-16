@@ -694,93 +694,38 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wish .wi{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(var(--st,0px) + 40px) 22px 40px}
 #wish .wt{font-size:13px;letter-spacing:.24em;color:rgba(246,231,198,.9);text-align:center;line-height:1.9}
 #wish .wt em{display:block;font-family:"Cormorant Garamond",serif;font-size:22px;letter-spacing:.06em;color:#f6e7c6}
+#wEnv .eb{background:var(--fiber),var(--grain),linear-gradient(160deg,#ffffff,#f6f7f8 60%,#eceef1);box-shadow:0 0 0 .5px #c3c8d0,0 18px 40px rgba(0,0,0,.35)}
+#wEnv .ef{background:linear-gradient(175deg,#ffffff,#f3f4f6)}
+#wEnv .ef::after{background:linear-gradient(to top right,transparent 49.7%,#cfd3d9 50%,transparent 50.3%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.7%,#cfd3d9 50%,transparent 50.3%) right/50% 100% no-repeat}
+#wEnv .fl{background:linear-gradient(180deg,#f7f8f9,#e7e9ec)}
+#wEnv .ep{background:#fff}
+#wEnv .wem{position:absolute;left:6%;top:9%;z-index:4;width:26px;height:26px;border-radius:50%;border:.5px solid #a9afb8;display:grid;place-items:center;font-size:12px;color:var(--hc,#6d737c);background:#fff;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 2.5px #dfe2e6;transition:opacity .4s}
+#wEnv .wlb{position:absolute;left:0;right:0;bottom:7%;z-index:4;text-align:center;font:500 8px/1 "Cormorant Garamond",serif;letter-spacing:.32em;color:#a7adb5;transition:opacity .4s}
+#wEnv.broken .wem,#wEnv.broken .wlb{opacity:0}
+#wLetter{max-width:340px;padding:0;filter:none;transform:translateY(60px) scale(.96)}
+#wLetter.in{transform:none}
+#wLetter::before{display:none}
+#wLetter .paper{display:none}
+#wLetter .wc{position:relative;border-radius:10px;border:.5px solid #c3c8d0;padding:18px 20px 12px;color:#2f3237;overflow:hidden;
+  background:var(--fiber),var(--grain),linear-gradient(160deg,#ffffff,#fafbfb 60%,#f1f2f4);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#wLetter .wc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.6) 45%,transparent 56%)}
+#wLetter .bh{display:flex;align-items:center;gap:10px;justify-content:center;padding-bottom:10px;border-bottom:.5px solid #d6dae0}
+#wLetter .bh .emb{width:30px;height:30px;border-radius:50%;border:.5px solid #a9afb8;display:grid;place-items:center;font-size:13px;color:var(--hc,#6d737c);box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 2.5px #dfe2e6}
+#wLetter .bh b{display:block;font-weight:600;font-size:14px;letter-spacing:.34em;color:#3a3e45}
+#wLetter .bh small{display:block;font-size:8px;letter-spacing:.22em;color:#9aa0a8;margin-top:3px;font-family:"Cormorant Garamond",serif;text-transform:uppercase}
+#wLetter h3{font-size:13px;font-weight:500;letter-spacing:.28em;color:#6d737c;margin:14px 0 10px}
+#wLetter .art{margin:0 0 12px}
+#wLetter .art img{width:100%;display:block;border-radius:4px;border:.5px solid #dde1e6}
+#wLetter .art figcaption{font-size:10px;color:#a7adb5;margin-top:5px;letter-spacing:.2em;text-align:right}
+#wLetter #wBody p{font-size:13.5px;line-height:1.95;letter-spacing:.06em;text-indent:2em;color:#2f3237;margin:0}
+#wLetter .ps{font-size:12px;color:#8d95a3;text-indent:0;margin-top:10px;padding-top:8px;border-top:.5px dashed #d8dce2}
+#wLetter .bf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:7px;border-top:.5px solid #e4e6ea;font-size:9px;letter-spacing:.24em;color:#a7adb5;font-family:"Cormorant Garamond",serif}
+#wLetter .bf b{font:500 13px/1 "Noto Serif SC",serif;letter-spacing:.3em;color:#3a3e45}
 #wFall{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #wFall i{position:absolute;top:-30px;font-style:normal;animation:wfall linear forwards;text-shadow:0 0 6px currentColor}
 @keyframes wfall{to{transform:translate(40px,110vh) rotate(260deg)}}
 #wish .wi{position:relative}
 #wish .wt em{color:var(--hc2,#f6e7c6)}
-#wLetter h3,#wLetter .sig{color:var(--hc,#8a6a3e)}
-#wLetter::before{border-color:color-mix(in srgb,var(--hc,#b99257) 40%,transparent)}
-#wEnv .wst{position:absolute;right:8%;top:58%;width:15%;aspect-ratio:4/5;z-index:3;display:grid;place-items:center;font:600 clamp(11px,4vw,17px)/1 "Noto Serif SC",serif;transform:rotate(6deg);box-shadow:0 1px 2px rgba(0,0,0,.25);-webkit-mask:radial-gradient(circle 2.6px at 3px 3px,transparent 98%,#000) -3px -3px/7px 7px;mask:radial-gradient(circle 2.6px at 3px 3px,transparent 98%,#000) -3px -3px/7px 7px}
-#wEnv .wst::after{content:"";position:absolute;inset:3px;border:1px solid currentColor;opacity:.5}
-#wLetter .wco{position:absolute;left:18px;top:14px;font-size:18px;opacity:.55;transform:rotate(-10deg)}
-#wLetter .wco.r{left:auto;right:18px;top:auto;bottom:14px;transform:rotate(12deg)}
-#wEnv.broken .wst,#wEnv.open .wst{opacity:0;transition:opacity .4s}
-#wish[data-h="newyear"] #wEnv .eb{background:linear-gradient(160deg,#26305a,#141a36)}
-#wish[data-h="newyear"] #wEnv .ef{background:radial-gradient(circle,#ffe08a 1.2px,transparent 1.6px) 0 0/22px 22px,linear-gradient(175deg,#2c376a,#1a2146)}
-#wish[data-h="newyear"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,224,138,.55) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,224,138,.55) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="newyear"] #wEnv .fl{background:linear-gradient(180deg,#34407a,#222a55)}
-#wish[data-h="newyear"] #wEnv .wst{background:#ffe08a;color:#1a2146}
-#wish[data-h="newyear"] #wLetter .paper{background:radial-gradient(circle,rgba(201,154,60,.35) 1px,transparent 1.5px) 0 0/18px 18px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffdf6,#f6eedb);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="newyear"] #wLetter::before{border:1px solid rgba(201,154,60,.7);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(201,154,60,.7)}
-#wish[data-h="newyear"] #wLetter .wco{color:rgba(201,154,60,.7)}
-#wish[data-h="spring"] #wEnv .eb{background:linear-gradient(160deg,#d8342b,#a91f1a)}
-#wish[data-h="spring"] #wEnv .ef{background:radial-gradient(circle,rgba(255,210,90,.55) 2px,transparent 2.6px) 0 0/26px 26px,linear-gradient(175deg,#e23d31,#b7231d)}
-#wish[data-h="spring"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,210,90,.6) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,210,90,.6) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="spring"] #wEnv .fl{background:linear-gradient(180deg,#c92a22,#9d1b16)}
-#wish[data-h="spring"] #wEnv .wst{background:#ffd25a;color:#a91f1a}
-#wish[data-h="spring"] #wLetter .paper{background:repeating-linear-gradient(90deg,rgba(192,57,43,.12) 0 1px,transparent 1px 28px),var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fff7ea,#fbe8d0);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="spring"] #wLetter::before{border:1px solid rgba(192,57,43,.65);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(192,57,43,.65)}
-#wish[data-h="spring"] #wLetter .wco{color:rgba(192,57,43,.65)}
-#wish[data-h="lantern"] #wEnv .eb{background:linear-gradient(160deg,#f08a3c,#d4612a)}
-#wish[data-h="lantern"] #wEnv .ef{background:radial-gradient(circle at 50% 40%,rgba(255,240,200,.5) 3px,transparent 3.6px) 0 0/30px 34px,linear-gradient(175deg,#f39a4c,#db6a30)}
-#wish[data-h="lantern"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,236,190,.6) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,236,190,.6) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="lantern"] #wEnv .fl{background:linear-gradient(180deg,#e57a35,#c55424)}
-#wish[data-h="lantern"] #wEnv .wst{background:#fff1c4;color:#c55424}
-#wish[data-h="lantern"] #wLetter .paper{background:radial-gradient(circle,rgba(208,103,58,.22) 2px,transparent 2.6px) 0 0/24px 24px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffaf0,#fbecd6);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="lantern"] #wLetter::before{border:1px solid rgba(208,103,58,.6);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(208,103,58,.6)}
-#wish[data-h="lantern"] #wLetter .wco{color:rgba(208,103,58,.6)}
-#wish[data-h="valentine"] #wEnv .eb{background:linear-gradient(160deg,#ffc8d6,#f59ab3)}
-#wish[data-h="valentine"] #wEnv .ef{background:radial-gradient(circle,rgba(214,51,108,.35) 2px,transparent 2.6px) 0 0/18px 18px,linear-gradient(175deg,#ffd3de,#f7a8bd)}
-#wish[data-h="valentine"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="valentine"] #wEnv .fl{background:linear-gradient(180deg,#ffbccd,#ee8eaa)}
-#wish[data-h="valentine"] #wEnv .wst{background:#ffffff;color:#d6336c}
-#wish[data-h="valentine"] #wLetter .paper{background:radial-gradient(circle,rgba(214,51,108,.13) 3px,transparent 3.6px) 0 0/26px 26px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fff8fa,#ffe9ef);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="valentine"] #wLetter::before{border:1px solid rgba(214,51,108,.5);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(214,51,108,.5)}
-#wish[data-h="valentine"] #wLetter .wco{color:rgba(214,51,108,.5)}
-#wish[data-h="520"] #wEnv .eb{background:linear-gradient(160deg,#ffffff,#ffe3ec)}
-#wish[data-h="520"] #wEnv .ef{background:repeating-linear-gradient(45deg,rgba(255,111,145,.18) 0 6px,transparent 6px 14px),linear-gradient(175deg,#fff5f8,#ffdbe6)}
-#wish[data-h="520"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(224,86,127,.45) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(224,86,127,.45) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="520"] #wEnv .fl{background:linear-gradient(180deg,#ffeef3,#ffd0de)}
-#wish[data-h="520"] #wEnv .wst{background:#ff6f91;color:#ffffff}
-#wish[data-h="520"] #wLetter .paper{background:linear-gradient(rgba(224,86,127,.1) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(224,86,127,.1) 1px,transparent 1px) 0 0/28px 100%,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffafc,#fff0f5);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="520"] #wLetter::before{border:1px solid rgba(224,86,127,.55);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(224,86,127,.55)}
-#wish[data-h="520"] #wLetter .wco{color:rgba(224,86,127,.55)}
-#wish[data-h="qixi"] #wEnv .eb{background:linear-gradient(160deg,#3b4a8f,#222c63)}
-#wish[data-h="qixi"] #wEnv .ef{background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/16px 19px,radial-gradient(circle,rgba(255,255,255,.6) .8px,transparent 1.2px) 8px 9px/23px 21px,linear-gradient(175deg,#45559c,#29346f)}
-#wish[data-h="qixi"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(223,230,255,.5) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(223,230,255,.5) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="qixi"] #wEnv .fl{background:linear-gradient(180deg,#4e5fa8,#323e80)}
-#wish[data-h="qixi"] #wEnv .wst{background:#dfe6ff;color:#29346f}
-#wish[data-h="qixi"] #wLetter .paper{background:radial-gradient(circle,rgba(91,111,191,.25) 1px,transparent 1.5px) 0 0/16px 16px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fbfbff,#eef0fb);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="qixi"] #wLetter::before{border:1px solid rgba(91,111,191,.55);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(91,111,191,.55)}
-#wish[data-h="qixi"] #wLetter .wco{color:rgba(91,111,191,.55)}
-#wish[data-h="midautumn"] #wEnv .eb{background:linear-gradient(160deg,#2a3156,#181d38)}
-#wish[data-h="midautumn"] #wEnv .ef{background:radial-gradient(circle,rgba(255,207,77,.7) 1.4px,transparent 1.9px) 0 0/20px 24px,linear-gradient(175deg,#323a63,#1e2444)}
-#wish[data-h="midautumn"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,216,107,.5) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,216,107,.5) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="midautumn"] #wEnv .fl{background:linear-gradient(180deg,#3a4370,#262d52)}
-#wish[data-h="midautumn"] #wEnv .wst{background:#fff1a8;color:#1e2444}
-#wish[data-h="midautumn"] #wLetter .paper{background:radial-gradient(circle,rgba(255,190,60,.3) 1.6px,transparent 2px) 0 0/22px 26px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffcf2,#f7eed6);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="midautumn"] #wLetter::before{border:1px solid rgba(184,134,46,.6);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(184,134,46,.6)}
-#wish[data-h="midautumn"] #wLetter .wco{color:rgba(184,134,46,.6)}
-#wish[data-h="xmas"] #wEnv .eb{background:linear-gradient(160deg,#2f6b3b,#1e4d29)}
-#wish[data-h="xmas"] #wEnv .ef{background:radial-gradient(circle,rgba(255,255,255,.8) 1.4px,transparent 1.9px) 0 0/20px 20px,linear-gradient(175deg,#367a44,#22562e)}
-#wish[data-h="xmas"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,255,255,.55) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,255,255,.55) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="xmas"] #wEnv .fl{background:linear-gradient(180deg,#3f8a4d,#2a6436)}
-#wish[data-h="xmas"] #wEnv .wst{background:#ffffff;color:#c0392b}
-#wish[data-h="xmas"] #wLetter .paper{background:repeating-linear-gradient(-45deg,rgba(192,57,43,.13) 0 6px,transparent 6px 12px,rgba(63,125,74,.12) 12px 18px,transparent 18px 24px),var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffdf7,#f8f1e3);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="xmas"] #wLetter::before{border:1px solid rgba(63,125,74,.6);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(63,125,74,.6)}
-#wish[data-h="xmas"] #wLetter .wco{color:rgba(63,125,74,.6)}
-#wish[data-h="bday"] #wEnv .eb{background:linear-gradient(160deg,#fff1b8,#ffd86b)}
-#wish[data-h="bday"] #wEnv .ef{background:radial-gradient(circle,#ff6f91 1.6px,transparent 2px) 0 0/24px 24px,radial-gradient(circle,#6ab7ff 1.6px,transparent 2px) 12px 12px/24px 24px,linear-gradient(175deg,#fff5c8,#ffdf80)}
-#wish[data-h="bday"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) right/50% 100% no-repeat}
-#wish[data-h="bday"] #wEnv .fl{background:linear-gradient(180deg,#ffeaa0,#ffcf55)}
-#wish[data-h="bday"] #wEnv .wst{background:#ff6f91;color:#ffffff}
-#wish[data-h="bday"] #wLetter .paper{background:radial-gradient(circle,rgba(255,111,145,.25) 2px,transparent 2.5px) 0 0/30px 30px,radial-gradient(circle,rgba(106,183,255,.25) 2px,transparent 2.5px) 15px 15px/30px 30px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffefa,#fff7e6);background-blend-mode:normal,multiply,multiply,normal}
-#wish[data-h="bday"] #wLetter::before{border:1px solid rgba(214,51,108,.5);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(214,51,108,.5)}
-#wish[data-h="bday"] #wLetter .wco{color:rgba(214,51,108,.5)}
-#wLetter .mc{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:var(--hc,#9a7442);margin:-4px 0 6px;letter-spacing:.03em}
-#wLetter .dt{text-align:right;font-size:12px;letter-spacing:.2em;color:#a08e70;text-indent:0;margin-top:2px}
-#wLetter .ps{font-size:13px;color:#8a7a62;text-indent:0;margin-top:10px}
 #wEnv{position:relative;width:min(80vw,300px);aspect-ratio:3/2;margin:0 auto;perspective:900px;opacity:0;transform:translateY(26px) scale(.94);
   transition:opacity .7s var(--soft),transform .9s cubic-bezier(.2,.8,.2,1)}
 #wEnv.in{opacity:1;transform:none}
@@ -803,24 +748,21 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wEnv.broken #wSeal .r{transform:translate(24px,56px) rotate(36deg);opacity:0}
 #wset{position:fixed;inset:0;z-index:91;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,8,14,.45);opacity:0;pointer-events:none;transition:opacity .35s}
 #wset.on{opacity:1;pointer-events:auto}
-#wset .sh{width:min(100vw,460px);padding:20px 20px calc(var(--sb,0px) + 22px);border-radius:18px 18px 0 0;background:#f8f4ec;color:#3b362f;transform:translateY(30px);transition:transform .35s}
+#wset .sh{width:min(100vw,460px);padding:20px 20px calc(var(--sb,0px) + 22px);border-radius:18px 18px 0 0;background:linear-gradient(160deg,#ffffff,#f4f5f7);color:#2f3237;transform:translateY(30px);transition:transform .35s}
 #wset.on .sh{transform:none}
-#wset h3{font-size:16px;font-weight:600;margin:0 0 4px}
-#wset .g{font-size:12px;color:#8a7a62;line-height:1.6;margin-bottom:14px}
-#wset label{display:block;font-size:13px;margin:10px 0 4px;color:#6b5f4e}
-#wset input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:.5px solid #d8ccb6;background:#fff;font-size:15px;color:#3b362f}
+#wset h3{font-size:14px;font-weight:600;letter-spacing:.3em;margin:0 0 6px;color:#3a3e45}
+#wset .g{font-size:11.5px;color:#9aa0a8;line-height:1.6;margin-bottom:14px}
+#wset label{display:block;font-size:10.5px;letter-spacing:.22em;margin:12px 0 5px;color:#9aa0a8}
+#wset input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:.5px solid #c3c8d0;background:#fff;font-size:14px;color:#2f3237}
 #wset .sh{max-height:86vh;overflow-y:auto}
 #wset .tr{display:flex;gap:10px}#wset .tr>div{flex:1}
-#wset .hl{margin-top:14px;border-top:.5px solid #e3d8c4}
-#wset .hi{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid #eee4d2;font-size:14px}
-#wset .hi span{flex:1}#wset .hi small{color:#9a8a70;font-size:12px}
+#wset .hl{margin-top:14px;border-top:.5px solid #e4e6ea}
+#wset .hi{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px dashed #d8dce2;font-size:13px;letter-spacing:.1em}
+#wset .hi span{flex:1}#wset .hi small{color:#a7adb5;font-size:12px}
 #wset .hi button{flex:none;padding:5px 14px;font-size:12.5px}
-#wLetter .art{margin:4px 0 14px;transform:rotate(-1.6deg);text-align:center}
-#wLetter .art img{width:100%;display:block;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 14px rgba(80,60,30,.14);border:5px solid #fff;box-sizing:border-box}
-#wLetter .art figcaption{font-size:11.5px;color:#a08e70;margin-top:6px;letter-spacing:.12em}
 #wset .row{display:flex;gap:10px;margin-top:16px}
-#wset button{flex:1;padding:11px 0;border-radius:999px;border:.5px solid #c9b48e;background:#fff;color:#5a4a33;font-size:14px}
-#wset button.pr{background:#3b362f;color:#f6e7c6;border-color:#3b362f}
+#wset button{flex:1;padding:10px 0;border-radius:999px;border:.5px solid #c3c8d0;background:#fff;color:#3a3e45;font-size:13px;letter-spacing:.2em}
+#wset button.pr{background:#3a3e45;color:#fff;border-color:#3a3e45}
 </style>
 </head>
 <body>
@@ -869,18 +811,15 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 <button id="wishBtn" class="round" aria-label="圣诞祝福"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e7c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></button>
 <div id="wish"><div id="wFall"></div><div class="wi">
   <div class="wt" id="wTip"></div>
-  <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><div class="wst" id="wStamp"></div><button id="wSeal" aria-label="火漆印"></button></div>
-  <div class="letter" id="wLetter" style="display:none">
-    <div class="paper" aria-hidden="true"></div>
-    <div class="wco" id="wCo1"></div><div class="wco r" id="wCo2"></div>
-    <div class="mc" id="wEn">Merry Christmas</div>
+  <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><div class="wem" id="wEmE"></div><div class="wlb" id="wLb"></div><button id="wSeal" aria-label="火漆印"></button></div>
+  <div class="letter" id="wLetter" style="display:none"><div class="wc">
+    <div class="bh"><div class="emb" id="wEmb"></div><div><b id="wName"></b><small id="wEn"></small></div></div>
     <h3>致 我的宝宝</h3>
-    <figure class="art"><img id="wArt" alt=""><figcaption id="wCap">画得不好，不许笑</figcaption></figure>
+    <figure class="art"><img id="wArt" alt=""><figcaption id="wCap"></figcaption></figure>
     <div id="wBody"></div>
-    <p class="sig">—— 迟宵</p>
-    <p class="dt" id="wDate"></p>
     <p class="ps" id="wPs"></p>
-  </div>
+    <div class="bf"><span id="wDate"></span><b>迟宵</b></div>
+  </div></div>
   <div class="tip" id="wClose" style="display:none;color:rgba(246,231,198,.75)">轻点空白处收起</div>
 </div></div>
 <div id="wset"><div class="sh">
@@ -2515,16 +2454,16 @@ window.__tree={lightUp,openPage,closePage,layout};
   let fallT=null;
   function fall(h){ const box=$('#wFall'); box.innerHTML=''; clearInterval(fallT); let n=0;
     const one=()=>{ if(!W.classList.contains('on')&&n>3){ clearInterval(fallT); return; } n++; const e=document.createElement('i'); e.textContent=h.ch;
-      const d=6+Math.random()*5; e.style.cssText='left:'+(Math.random()*100)+'%;color:'+h.pc+';font-size:'+(9+Math.random()*12)+'px;animation-duration:'+d+'s;opacity:'+(.4+Math.random()*.5);
+      const d=6+Math.random()*5; e.style.cssText='left:'+(Math.random()*100)+'%;color:'+h.pc+';font-size:'+(9+Math.random()*12)+'px;animation-duration:'+d+'s;opacity:'+(.25+Math.random()*.35);
       box.appendChild(e); setTimeout(()=>e.remove(),d*1000); };
-    for(let i=0;i<8;i++) setTimeout(one,i*200); fallT=setInterval(one,520); }
+    for(let i=0;i<8;i++) setTimeout(one,i*200); fallT=setInterval(one,900); }
   function show(h){ cur=h||cur; wreset(); const d=new Date();
     $('#wTip').innerHTML='<em>'+cur.en+'</em>迟宵给你寄了一封'+cur.name+'的信<br>轻点火漆印，拆开它';
-    W.dataset.h=cur.id; $('#wStamp').textContent={"newyear": "新", "spring": "福", "lantern": "宵", "valentine": "♥", "520": "520", "qixi": "鹊", "midautumn": "月", "xmas": "❄", "bday": "寿"}[cur.id]||''; $('#wCo1').textContent=$('#wCo2').textContent={"newyear": "✦", "spring": "福", "lantern": "◍", "valentine": "♥", "520": "♡", "qixi": "✧", "midautumn": "◐", "xmas": "❦", "bday": "✦"}[cur.id]||'';
-    W.style.setProperty('--hc',cur.c); SB.style.filter='hue-rotate('+cur.hr+') saturate('+(cur.hr==='0deg'?1:1.5)+')'; fall(cur);
+    W.dataset.h=cur.id; $('#wEmE').textContent=$('#wEmb').textContent=cur.ch; $('#wName').textContent=cur.name; $('#wLb').textContent=cur.en.toUpperCase();
+    W.style.setProperty('--hc',cur.c); SB.style.filter='hue-rotate('+cur.hr+') saturate('+(cur.hr==='0deg'?1:1.25)+')'; fall(cur);
     $('#wEn').textContent=cur.en; $('#wArt').src=window.zkDraw?zkDraw(cur.art,d.getFullYear()%97+3):''; $('#wCap').textContent=cur.cap;
     $('#wBody').innerHTML=cur.p.map(t=>'<p>'+t+'</p>').join('');
-    $('#wDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'; $('#wPs').textContent=cur.ps[Math.random()*cur.ps.length|0];
+    $('#wDate').textContent=d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate()); $('#wPs').textContent=cur.ps[Math.random()*cur.ps.length|0];
     W.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>E.classList.add('in'))); }
   SB.addEventListener('click',e=>{ e.stopPropagation(); if(ws) return; ws=1; try{ crackSound(); }catch(_){} E.classList.add('broken'); $('#wTip').style.display='none';
     wt.push(setTimeout(()=>E.classList.add('open'),260)); wt.push(setTimeout(()=>E.classList.add('out'),1050));
