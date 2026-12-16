@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
-<link rel="preload" as="image" href="tree.jpg">
+<link rel="preload" as="image" href="tree.jpg?v=2">
 <style>
 :root{
   --gold:#e6c891;--gold2:#b99257;--gold3:#f6e7c6;--silver:#e8ecf1;--ink:#f8f3ea;--mute:rgba(248,243,234,.66);
@@ -33,7 +33,7 @@ canvas{display:block}
 #home{position:fixed;inset:0;z-index:1;overflow:hidden;background:#0a0b10;touch-action:none;
   transition:transform .6s var(--ease),filter .6s var(--ease)}
 #home.away{transform:scale(1.14);filter:blur(5px) brightness(.55)}
-#world{position:absolute;left:0;top:0;will-change:transform}
+#world{position:absolute;left:0;top:0}
 #world img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 #dim{filter:brightness(.3) saturate(.5) contrast(1.05)}
 #lit{filter:brightness(1.04) saturate(1.04);-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000);opacity:0}
@@ -184,7 +184,7 @@ canvas{display:block}
 .page{position:fixed;inset:0;z-index:20;visibility:hidden;opacity:0;transform:scale(.18);
   transition:transform .6s var(--ease),opacity .45s var(--soft),visibility 0s .6s;overflow:hidden}
 .page.on{visibility:visible;opacity:1;transform:none;transition:transform .6s var(--ease),opacity .4s var(--soft),visibility 0s}
-.page::before{content:"";position:absolute;inset:-60px;background:url(tree.jpg) center 40%/cover;filter:blur(26px) brightness(.42) saturate(.85);transform:scale(1.1)}
+.page::before{content:"";position:absolute;inset:-60px;background:url(tree.jpg?v=2) center 40%/cover;filter:blur(26px) brightness(.42) saturate(.85);transform:scale(1.1)}
 .page::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(90% 60% at 50% 30%,rgba(255,236,200,.1),transparent 70%),linear-gradient(to bottom,rgba(6,8,14,.35),rgba(6,8,14,.1) 30%,rgba(6,8,14,.55))}
 .pin{position:absolute;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
@@ -793,8 +793,8 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 <!-- ================= HOME ================= -->
 <div id="home">
   <div id="world">
-    <img id="dim" src="tree.jpg" alt="" draggable="false">
-    <img id="lit" src="tree.jpg" alt="" draggable="false">
+    <img id="dim" src="tree.jpg?v=2" alt="" draggable="false">
+    <img id="lit" src="tree.jpg?v=2" alt="" draggable="false">
     <svg id="sketch" viewBox="0 0 1199 1312" aria-hidden="true"><g id="skG"></g></svg>
 <div id="plate" aria-hidden="true">
       <svg viewBox="0 0 187 177" preserveAspectRatio="none">
