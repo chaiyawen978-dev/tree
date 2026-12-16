@@ -524,8 +524,21 @@ body.inpage #snow{z-index:22}
 #pNote.ok{color:#8d95a3;letter-spacing:.2em}
 /* sketchbook hairpin + silver */
 #drawLeaf{position:absolute}
+
+#pinStage{position:relative;width:min(88vw,360px);aspect-ratio:900/477;margin:18px 0 6px;touch-action:none;cursor:grab;perspective:900px}
+#pinImg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;transform-origin:50% 50%;will-change:transform;
+  filter:drop-shadow(0 0 1px rgba(120,90,50,.45)) drop-shadow(0 16px 16px rgba(80,60,40,.25));animation:pinFloat 4.2s ease-in-out infinite}
+#pinStage .pshadow{position:absolute;left:12%;right:12%;bottom:-6%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(80,60,40,.28),transparent)}
+@keyframes pinFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+#pinStage.tap #pinImg{animation:pinTap .7s cubic-bezier(.3,1.4,.5,1),pinFloat 4.2s ease-in-out infinite .7s}
+@keyframes pinTap{0%{scale:1}40%{scale:1.06;filter:drop-shadow(0 0 14px rgba(255,236,200,.9)) drop-shadow(0 16px 16px rgba(80,60,40,.25))}100%{scale:1}}
+#pinSay{max-width:min(86vw,340px);text-align:center;line-height:1.8;font-size:14px;margin-top:10px}
+#pinSay .who{display:block;margin-top:6px;font-size:12px;opacity:.7}
+.pinDraw{margin-top:14px;padding:10px 22px;border-radius:999px;border:.5px solid rgba(176,138,82,.5);background:rgba(255,255,255,.55);color:#9a7442;font:inherit;font-size:13px;letter-spacing:.2em;cursor:pointer}
+.pinDraw:active{transform:scale(.96)}
 .hpin{position:absolute;right:14px;top:12px;width:92px;height:22px;border:0;padding:0;background:none;cursor:pointer;overflow:visible;z-index:2}
-.hpin svg{width:100%;height:100%;overflow:visible;transform-origin:84% 50%;transition:transform .3s var(--ease)}
+.hpin svg,.hpin img{width:100%;overflow:visible;transform-origin:84% 50%;transition:transform .3s var(--ease)}
+.hpin.spin img{animation:pinspin 1s cubic-bezier(.2,.8,.2,1)}
 .hpin.spin svg{animation:pinspin 1s cubic-bezier(.2,.8,.2,1)}
 @keyframes pinspin{0%{transform:rotate(0)}60%{transform:rotate(372deg) scale(1.08)}100%{transform:rotate(360deg)}}
 .hpin .shim{opacity:0}
@@ -898,7 +911,7 @@ body.inpage #zoomCtl{opacity:0;pointer-events:none}
         <p class="cap">《想你的时候》。线乱成一团，最后都绕回到同一个地方。</p>
         <p class="cmt"><b>评论区：</b>……太太突然好会，我不行了（520 赞）</p>
       </div>
-      <div class="leaf nofx" id="drawLeaf"><div class="no">No.13 · 换你画</div><button class="hpin" id="hpin" aria-label="木簪"><svg viewBox="0 0 120 24" aria-hidden="true"><defs><linearGradient id="hpW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe4cf"/><stop offset=".5" stop-color="#d4bf9b"/><stop offset="1" stop-color="#b59c74"/></linearGradient><linearGradient id="hpS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M4 12 L94 9.2 Q99 12 94 14.8 Z" fill="url(#hpW)" stroke="#a88e66" stroke-width=".5"/><circle cx="101" cy="12" r="7.5" fill="url(#silverG)" stroke="#9ea6b2" stroke-width=".6"/><g stroke="#8f97a4" stroke-width=".8" stroke-linecap="round" transform="translate(101 12)"><path d="M0-5V5M-4.3-2.5 4.3 2.5M-4.3 2.5 4.3-2.5"/></g><rect class="shim" x="30" y="4" width="22" height="16" fill="url(#hpS)"/></svg></button>
+      <div class="leaf nofx" id="drawLeaf"><div class="no">No.13 · 换你画</div><button class="hpin" id="hpin" aria-label="木簪"><img src="hairpin.png" alt="" draggable="false" style="width:100%;height:auto;display:block;transform:translateY(-30%);pointer-events:none"></button>
         <p class="cap" style="font-size:13.5px;margin:4px 0 8px">用我的木簪画吧。画得比我好也没关系……反正，一定比我好。</p>
         <canvas id="drawc"></canvas>
         <div class="drawbar"><button class="sw silver on" data-c="silver" aria-label="银色"></button><button class="sw" data-c="#3b3732" style="background:#3b3732"></button><button class="sw" data-c="#c9594f" style="background:#c9594f"></button><button class="sw" data-c="#b99257" style="background:#b99257"></button><button class="sw" data-c="#5f9a52" style="background:#5f9a52"></button><button class="clr" id="clr">清空</button></div>
@@ -913,6 +926,16 @@ body.inpage #zoomCtl{opacity:0;pointer-events:none}
   </div>
 </section>
 
+<section class="page" id="p-pin">
+  <button class="round back" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e7c6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="ph"><h2>木簪</h2><p>Wooden Hairpin</p></div>
+  <div class="pin">
+    <div id="pinStage"><div class="pshadow"></div><img id="pinImg" src="hairpin.png" alt="木簪" draggable="false"></div>
+    <p class="tip" id="pinTip">轻点木簪 · 左右拖动转一转</p>
+    <div class="card" id="pinSay"><p id="pinQ">这是我平时挽头发用的木簪。<br>……你想看看？那借你，小心别扎到手。</p><span class="who">— 迟宵</span></div>
+    <button class="pinDraw" id="pinDraw">用它画一画</button>
+  </div>
+</section>
 <section class="page" id="p-horse">
   <button class="round back" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e7c6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="ph"><h2>午好</h2><p>The Old White Horse</p></div>
@@ -1675,8 +1698,8 @@ function onHot(h,b,e){
   b.dataset.busy=1; b.classList.remove('sway'); void b.offsetWidth; b.classList.add('sway'); burst(cx,cy,22); setTimeout(()=>burst(cx,cy,10,true),120);
   if(ac()){ bell(2093,AC.currentTime,.05,1); bell(2637,AC.currentTime+.08,.04,1); } buzz(8);
   setTimeout(()=>{ delete b.dataset.busy; b.classList.remove('sway'); },700);
-  const map={hairpin:'book',marimo:'marimo',book:'book',horse:'horse',piano:'piano',cat:'cat',watch:'watch',name:'name',gift:'gift'};
-  setTimeout(()=>{ if(!curPage) openPage(map[h.k],cx,cy,h.k==='hairpin'?{draw:true}:{}); },400);
+  const map={hairpin:'pin',marimo:'marimo',book:'book',horse:'horse',piano:'piano',cat:'cat',watch:'watch',name:'name',gift:'gift'};
+  setTimeout(()=>{ if(!curPage) openPage(map[h.k],cx,cy,{}); },400);
 }
 
 /* ================= PAGES ================= */
@@ -1730,6 +1753,23 @@ $('#music').style.zIndex=41;
     else if(drag.moved&&AC) bell(740+Math.random()*120,AC.currentTime,.03,.5); drag=null; jar.style.cursor=''; };
   jar.addEventListener('pointerup',up); jar.addEventListener('pointercancel',up);
   hooks.marimo={open(){ run=true; last=performance.now(); x=0;vx=0;y=0;vy=0;ty=0;px=0;jig=.05;jt=0; requestAnimationFrame(step);}, close(){run=false; clearTimeout(liftT);}};
+})();
+
+
+/* ---- hairpin ---- */
+(function(){
+  const st=$('#pinStage'), img=$('#pinImg'), q=$('#pinQ');
+  const L=['这是我平时挽头发用的木簪。<br>……你想看看？那借你，小心别扎到手。','梨花木的，外婆留给我的。<br>簪头那朵是梅花，中间那颗是小玉珠。','头发长了懒得剪，就拿它挽起来。<br>……你喜欢我散着头发，还是挽起来？','画画找不到笔的时候，就把它拔下来。<br>头发会散一肩膀，你别笑。','木头会记住手的温度。<br>……你握久一点，它就也记得你了。','嘘。别还给我了。<br>就当是……我给你的圣诞礼物。'];
+  let i=0, rot=0, vr=0, drag=null, raf=0;
+  const apply=()=>{ img.style.transform=`rotateY(${(rot*.35).toFixed(1)}deg) rotate(${(rot*.12).toFixed(1)}deg)`; };
+  const step=()=>{ if(drag){ raf=requestAnimationFrame(step); return; } vr*=.9; rot+=vr; rot*=.94; apply(); if(Math.abs(rot)>.05||Math.abs(vr)>.05) raf=requestAnimationFrame(step); else raf=0; };
+  st.addEventListener('pointerdown',e=>{ e.stopPropagation(); try{st.setPointerCapture(e.pointerId)}catch(_){} drag={x:e.clientX,r:rot,t:performance.now(),mv:0}; cancelAnimationFrame(raf); raf=requestAnimationFrame(step); });
+  st.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag.x; drag.mv=Math.max(drag.mv,Math.abs(dx)); const nr=clamp(drag.r+dx*.6,-120,120); vr=nr-rot; rot=nr; apply(); });
+  const up=e=>{ if(!drag) return; const tap=drag.mv<6; drag=null; if(tap){ i=(i+1)%L.length; q.innerHTML=L[i]; st.classList.remove('tap'); void st.offsetWidth; st.classList.add('tap');
+      const r=st.getBoundingClientRect(); burst(r.left+r.width*.82,r.top+r.height*.25,14); if(ac()){ const t=AC.currentTime; [1568,2093].forEach((f,k)=>bell(f,t+k*.08,.05,1)); } buzz(8); } };
+  st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
+  $('#pinDraw').addEventListener('click',e=>{ e.stopPropagation(); const r=e.target.getBoundingClientRect(); closePage(); setTimeout(()=>openPage('book',r.left+r.width/2,r.top,{draw:true}),450); });
+  hooks.pin={open(){ i=0; q.innerHTML=L[0]; rot=0; vr=0; apply(); st.classList.remove('tap'); }, close(){ cancelAnimationFrame(raf); raf=0; drag=null; }};
 })();
 
 /* ---- book ---- */
