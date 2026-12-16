@@ -694,7 +694,14 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wish .wi{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(var(--st,0px) + 40px) 22px 40px}
 #wish .wt{font-size:13px;letter-spacing:.24em;color:rgba(246,231,198,.9);text-align:center;line-height:1.9}
 #wish .wt em{display:block;font-family:"Cormorant Garamond",serif;font-size:22px;letter-spacing:.06em;color:#f6e7c6}
-#wLetter .mc{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:#9a7442;margin:-4px 0 6px;letter-spacing:.03em}
+#wFall{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#wFall i{position:absolute;top:-30px;font-style:normal;animation:wfall linear forwards;text-shadow:0 0 6px currentColor}
+@keyframes wfall{to{transform:translate(40px,110vh) rotate(260deg)}}
+#wish .wi{position:relative}
+#wish .wt em{color:var(--hc2,#f6e7c6)}
+#wLetter h3,#wLetter .sig{color:var(--hc,#8a6a3e)}
+#wLetter::before{border-color:color-mix(in srgb,var(--hc,#b99257) 40%,transparent)}
+#wLetter .mc{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:var(--hc,#9a7442);margin:-4px 0 6px;letter-spacing:.03em}
 #wLetter .dt{text-align:right;font-size:12px;letter-spacing:.2em;color:#a08e70;text-indent:0;margin-top:2px}
 #wLetter .ps{font-size:13px;color:#8a7a62;text-indent:0;margin-top:10px}
 #wEnv{position:relative;width:min(80vw,300px);aspect-ratio:3/2;margin:0 auto;perspective:900px;opacity:0;transform:translateY(26px) scale(.94);
@@ -783,7 +790,7 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 </button>
 <div id="zoomCtl" aria-label="缩放"><button id="zIn" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 6.5v11M6.5 12h11"/></svg></button><i></i><button id="zOut" aria-label="缩小" disabled><svg viewBox="0 0 24 24"><path d="M6.5 12h11"/></svg></button><i></i><button id="zFit" aria-label="复原"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M10 19H5v-5M19 5l-5.2 5.2M5 19l5.2-5.2"/></svg></button></div>
 <button id="wishBtn" class="round" aria-label="圣诞祝福"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e7c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></button>
-<div id="wish"><div class="wi">
+<div id="wish"><div id="wFall"></div><div class="wi">
   <div class="wt" id="wTip"></div>
   <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><button id="wSeal" aria-label="火漆印"></button></div>
   <div class="letter" id="wLetter" style="display:none">
@@ -2390,33 +2397,33 @@ window.__tree={lightUp,openPage,closePage,layout};
   const $=q=>document.querySelector(q);
   const LUNAR={2026:{spring:'02-17',lantern:'03-03',qixi:'08-19',midautumn:'09-25'},2027:{spring:'02-06',lantern:'02-20',qixi:'08-08',midautumn:'09-15'},2028:{spring:'01-26',lantern:'02-09',qixi:'08-26',midautumn:'10-03'},2029:{spring:'02-13',lantern:'02-27',qixi:'08-16',midautumn:'09-22'},2030:{spring:'02-03',lantern:'02-17',qixi:'08-05',midautumn:'09-12'}};
   const HOL=[
-   {id:'newyear',name:'元旦',en:'Happy New Year',d:()=>'01-01',art:'holnewyear',cap:'烟花放了三次才点着',
-    p:['新年快乐，宝宝。','零点那一下，我想第一个跟你说。去年最好的事是遇见你，今年最想做的事是继续喜欢你。','新的一年，你负责开心，剩下的麻烦都交给我。'],
-    ps:['P.S. 新年愿望我许了，内容保密，反正跟你有关。','P.S. 今年也请多多指教，老婆。']},
-   {id:'spring',name:'春节',en:'Happy Spring Festival',d:y=>(LUNAR[y]||{}).spring,art:'holspring',cap:'饺子是我包的，黑的那个别吃',
-    p:['过年好，宝宝。','我妈说今年的红包要给你包一个最厚的，我说我自己来。饺子我也包了，有一个煮破了，有一个……颜色深了一点。','新的一年，岁岁平安，年年有我。'],
-    ps:['P.S. 福字我贴倒了，是故意的，福到了。','P.S. 红包在枕头底下，记得找。']},
-   {id:'lantern',name:'元宵',en:'Lantern Festival',d:y=>(LUNAR[y]||{}).lantern,art:'hollantern',cap:'灯笼画得有点歪',
-    p:['元宵快乐。','汤圆我煮了黑芝麻的，特意问过你喜欢哪种。灯会人多，晚上我牵着你，别走丢了。','月亮很圆，我们也是。'],
-    ps:['P.S. 灯谜我一个都没猜出来，你帮我。','P.S. 煮破了两个，我自己吃了。']},
-   {id:'valentine',name:'情人节',en:"Happy Valentine's Day",d:()=>'02-14',art:'holvalentine',cap:'花是我自己挑的',
-    p:['情人节快乐，宝宝。','花店老板问我送给谁，我说送给我老婆，他笑了好久。我也不知道他笑什么。','以前觉得这种节日很奇怪，现在觉得，一年只有一天太少了。'],
-    ps:['P.S. 今天你哪儿都别去，陪我。','P.S. 巧克力我没自己做，怕你吃坏肚子。']},
-   {id:'520',name:'520',en:'5 · 2 · 0',d:()=>'05-20',art:'hol520',cap:'数字比人画得好',
-    p:['520，我爱你。','这三个字我平时说得很多，但今天想认真写下来：我爱你，不只是今天。','另外……明天是我生日。我没有提醒你的意思，真的没有。'],
-    ps:['P.S. 好吧，有一点点提醒的意思。','P.S. 抱抱。就抱一会儿，好吧，抱很久。']},
-   {id:'qixi',name:'七夕',en:'Qixi Festival',d:y=>(LUNAR[y]||{}).qixi,art:'holqixi',cap:'喜鹊画成了乌鸦',
-    p:['七夕快乐。','牛郎织女一年才见一次，我连一天见不到你都受不了。','所以不用搭什么鹊桥，你在哪，我就去哪。'],
-    ps:['P.S. 喜鹊真的是喜鹊，不是乌鸦。','P.S. 今晚一起看星星吧，我开着灯陪你看。']},
-   {id:'midautumn',name:'中秋',en:'Mid-Autumn Festival',d:y=>(LUNAR[y]||{}).midautumn,art:'holmidautumn',cap:'右边那个是兔子，真的',
-    p:['中秋快乐，宝宝。','月饼我挑了你喜欢的口味，五仁的那盒我留给陈致了。','以前中秋是看月亮，现在是看你。月亮很好看，你更好看。'],
-    ps:['P.S. 兔子是照着小猫画的，所以有点像猫。','P.S. 今晚早点回家，我等你一起赏月。']},
-   {id:'xmas',name:'圣诞节',en:'Merry Christmas',d:()=>'12-25',art:'holxmas',cap:'帽子歪了不重要',
-    p:['圣诞快乐。','树上的灯我都点亮了，星星挂在最高的那根树枝上，你一抬头就能看见。外面在下雪，屋子里很暖，因为你在。','我不太会说好听的话，礼物也挑了很久。最后想了想，最想送你的，其实是往后每一个圣诞节的我。'],
-    ps:['P.S. 礼物在树下，最大的那个是我。','P.S. 今年的初雪，是和你一起看的。','P.S. 我把这封信折了三次，每次都想再多写一句。']},
-   {id:'bday',name:'你的生日',en:'Happy Birthday',d:(y,v)=>v.bd?v.bd.slice(5):'',art:'holbday',cap:'蛋糕是买的，蜡烛是我插的',
-    p:['生日快乐，我的宝宝。','谢谢你在这一天来到这个世界，然后在某一天来到我身边。','今年的愿望你先许，许完了我负责一个一个帮你实现。如果许不完，明年接着许，后年也是。'],
-    ps:['P.S. 今天你是寿星，你说什么都对。','P.S. 蛋糕上的字是我写的，有点歪，别嫌弃。']}];
+   {id:'newyear',c:'#c99a3c',hr:'0deg',ch:'✦',pc:'#ffe08a',name:'元旦',en:'Happy New Year',d:()=>'01-01',art:'holnewyear',cap:'烟花放了三次才点着',
+    p:["新年快乐，宝宝。", "倒数的时候我数错了，喊到“一”的时候大家已经在放烟花了。陈致笑了我五分钟，但我没管他，因为我在看你。", "去年最好的事是遇见你。今年我想学会做一道真正能吃的菜，想把海藻球养过一整年，还想每天都比昨天更喜欢你一点。", "新的一年，你负责开心，剩下的麻烦都交给我。"],
+    ps:["P.S. 新年愿望我许了，内容保密，反正每一条都跟你有关。", "P.S. 今年也请多多指教，老婆。", "P.S. 零点那一下，我想第一个跟你说。"]},
+   {id:'spring',c:'#c0392b',hr:'-38deg',ch:'✿',pc:'#ff6b5b',name:'春节',en:'Happy Spring Festival',d:y=>(LUNAR[y]||{}).spring,art:'holspring',cap:'饺子是我包的，黑的那个别吃',
+    p:["过年好，宝宝。", "我妈说今年的红包要给你包一个最厚的，我说我自己来。我爸偷偷问我你喜欢什么，我说喜欢我，他让我出去。", "饺子我也包了，有一个煮破了，有一个……颜色深了一点。不过里面我包了硬币，吃到的人今年会很幸运，我希望是你。", "新的一年，岁岁平安，年年有我。"],
+    ps:["P.S. 福字我贴倒了，是故意的，福到了。", "P.S. 红包在你枕头底下，记得找。", "P.S. 守岁的时候你要是困了，就靠在我身上睡。"]},
+   {id:'lantern',c:'#d0673a',hr:'-25deg',ch:'●',pc:'#ffb35c',name:'元宵',en:'Lantern Festival',d:y=>(LUNAR[y]||{}).lantern,art:'hollantern',cap:'灯笼画得有点歪',
+    p:["元宵快乐。", "汤圆我煮了黑芝麻的，特意问过你喜欢哪种。煮破了两个，我自己吃了，剩下好看的都是你的。", "晚上灯会人多，你要牵紧我。不是怕你走丢，是我怕黑，灯会散了以后路很暗。", "月亮很圆，我们也是。"],
+    ps:["P.S. 灯谜我一个都没猜出来，你帮我。", "P.S. 那盏兔子灯我买下来了，挂在你房间门口。"]},
+   {id:'valentine',c:'#d6336c',hr:'-50deg',ch:'♥',pc:'#ff7a9c',name:'情人节',en:"Happy Valentine's Day",d:()=>'02-14',art:'holvalentine',cap:'花是我自己挑的',
+    p:["情人节快乐，宝宝。", "花店老板问我送给谁，我说送给我老婆，他笑了好久，我也不知道他笑什么。花是我一枝一枝自己挑的，挑了四十分钟。", "十五岁的时候我还问别人“你的喜欢为什么要告诉我”。现在我懂了：喜欢一个人，是藏不住的，就是想让你知道。", "以前觉得这种节日很奇怪，现在觉得，一年只有一天太少了。"],
+    ps:["P.S. 今天你哪儿都别去，陪我。", "P.S. 巧克力我没自己做，怕你吃坏肚子。", "P.S. 画里我是在哭，因为太高兴了，不许笑。"]},
+   {id:'520',c:'#e0567f',hr:'-48deg',ch:'♥',pc:'#ff9ab5',name:'520',en:'5 · 2 · 0',d:()=>'05-20',art:'hol520',cap:'数字比人画得好',
+    p:["520，我爱你。", "这三个字我平时说得很多，但今天想认真地写下来：我爱你，不只是今天，也不只是今年。", "我以前不太懂“爱”是怎么来的，看不见也摸不着。后来遇见你，就懂了——它是早上醒来第一个想到的人，是开会走神时想见的人，是一个人在黑屋子里时最想抱的人。", "另外……明天是我生日。我没有提醒你的意思，真的没有。"],
+    ps:["P.S. 好吧，有一点点提醒的意思。", "P.S. 抱抱。就抱一会儿——好吧，抱很久。"]},
+   {id:'qixi',c:'#5b6fbf',hr:'180deg',ch:'✧',pc:'#dfe6ff',name:'七夕',en:'Qixi Festival',d:y=>(LUNAR[y]||{}).qixi,art:'holqixi',cap:'喜鹊画成了乌鸦',
+    p:["七夕快乐。", "牛郎织女一年才见一次，我连一天见不到你都受不了。今天开会的时候我看了十七次手机，陈致说我像在等录取通知书。", "所以不用搭什么鹊桥。你在哪，我就去哪；你不想动，我就过来找你。", "今晚星星很多，我想和你一颗一颗地数。"],
+    ps:["P.S. 喜鹊真的是喜鹊，不是乌鸦。", "P.S. 今晚一起看星星吧，我把客厅的灯开着，陪你看。"]},
+   {id:'midautumn',c:'#b8862e',hr:'0deg',ch:'✧',pc:'#ffd86b',name:'中秋',en:'Mid-Autumn Festival',d:y=>(LUNAR[y]||{}).midautumn,art:'holmidautumn',cap:'右边那个是兔子，真的',
+    p:["中秋快乐，宝宝。", "月饼我挑了你喜欢的口味，五仁的那盒我留给陈致了。我爸妈今年又在外地旅游，他们让我替他们抱抱你，我答应了，抱多久由我定。", "以前中秋是一家人看月亮，现在多了一个你，家就更完整了。", "月亮很好看，你更好看。"],
+    ps:["P.S. 兔子是照着小猫画的，所以有点像猫。", "P.S. 今晚早点回家，我泡好茶等你一起赏月。", "P.S. 院子里的桂花开了，我摘了一小把放在你床头。"]},
+   {id:'xmas',c:'#3f7d4a',hr:'70deg',ch:'❄',pc:'#ffffff',name:'圣诞节',en:'Merry Christmas',d:()=>'12-25',art:'holxmas',cap:'帽子歪了不重要',
+    p:["圣诞快乐。", "树上的灯我都点亮了，星星挂在最高的那根树枝上，你一抬头就能看见。外面在下雪，屋子里很暖，因为你在。", "我还是画不好画，做饭还是会把厨房弄得一团糟，一个人待在没开灯的屋子里也还是会有点怕。可是只要你在，灯就是暖的。", "我不太会说好听的话，礼物也挑了很久。最后想了想，最想送你的，其实是往后每一个圣诞节的我。"],
+    ps:["P.S. 礼物在树下，最大的那个是我。", "P.S. 今年的初雪，是和你一起看的。", "P.S. 我把这封信折了三次，每次都想再多写一句。"]},
+   {id:'bday',c:'#d6336c',hr:'-48deg',ch:'✦',pc:'#ffc2d1',name:'你的生日',en:'Happy Birthday',d:(y,v)=>v.bd?v.bd.slice(5):'',art:'holbday',cap:'蛋糕是买的，蜡烛是我插的',
+    p:["生日快乐，我的宝宝。", "谢谢你在这一天来到这个世界，然后在某一天来到我身边。", "今天的行程我全推掉了，谁打电话都不接。蛋糕是买的，因为我试着烤了一个，它塌了；蜡烛是我一根一根插上去的，插歪的那根是最用心的。", "今年的愿望你先许，许完了我负责一个一个帮你实现。如果许不完，明年接着许，后年也是。"],
+    ps:["P.S. 今天你是寿星，你说什么都对。", "P.S. 蛋糕上的字是我写的，有点歪，别嫌弃。", "P.S. 今天要比平时多亲我三下，这是我的生日愿望——不对，是你的。"]}];
   const K='cx_wish_v2';
   const def={a:'00:00',b:'23:59',bd:'',done:{}};
   const get=()=>{try{return Object.assign({},def,JSON.parse(localStorage.getItem(K))||{});}catch(e){return Object.assign({},def);}};
@@ -2427,8 +2434,15 @@ window.__tree={lightUp,openPage,closePage,layout};
   const W=$('#wish'), E=$('#wEnv'), SB=$('#wSeal'), WL=$('#wLetter'); let ws=0, wt=[];
   (function(){ const sv=document.querySelector('#letter .seal')||document.querySelector('#sealBtn .sh svg'); if(sv){ const h=sv.outerHTML.replace(/id="waxG2?"/,'id="waxW1"').replace(/url\(#waxG2?\)/,'url(#waxW1)'); SB.innerHTML=`<span class="sh l">${h}</span><span class="sh r">${h.replace(/waxW1/g,'waxW2')}</span>`; } })();
   function wreset(){ wt.forEach(clearTimeout); wt=[]; ws=0; E.className=''; E.style.display=''; WL.classList.remove('in'); WL.style.display='none'; $('#wTip').style.display=''; $('#wClose').style.display='none'; W.scrollTop=0; }
+  let fallT=null;
+  function fall(h){ const box=$('#wFall'); box.innerHTML=''; clearInterval(fallT); let n=0;
+    const one=()=>{ if(!W.classList.contains('on')&&n>3){ clearInterval(fallT); return; } n++; const e=document.createElement('i'); e.textContent=h.ch;
+      const d=6+Math.random()*5; e.style.cssText='left:'+(Math.random()*100)+'%;color:'+h.pc+';font-size:'+(9+Math.random()*12)+'px;animation-duration:'+d+'s;opacity:'+(.4+Math.random()*.5);
+      box.appendChild(e); setTimeout(()=>e.remove(),d*1000); };
+    for(let i=0;i<8;i++) setTimeout(one,i*200); fallT=setInterval(one,520); }
   function show(h){ cur=h||cur; wreset(); const d=new Date();
     $('#wTip').innerHTML='<em>'+cur.en+'</em>迟宵给你寄了一封'+cur.name+'的信<br>轻点火漆印，拆开它';
+    W.style.setProperty('--hc',cur.c); SB.style.filter='hue-rotate('+cur.hr+') saturate('+(cur.hr==='0deg'?1:1.5)+')'; fall(cur);
     $('#wEn').textContent=cur.en; $('#wArt').src=window.zkDraw?zkDraw(cur.art,d.getFullYear()%97+3):''; $('#wCap').textContent=cur.cap;
     $('#wBody').innerHTML=cur.p.map(t=>'<p>'+t+'</p>').join('');
     $('#wDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'; $('#wPs').textContent=cur.ps[Math.random()*cur.ps.length|0];
