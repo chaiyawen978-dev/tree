@@ -73,13 +73,13 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 .set button,.bk{background:none;border:1px solid #b89c62;color:#d8b46a;padding:6px 12px;font-size:13px;border-radius:2px}
 #env.op::before{transition:transform .5s;transform-origin:top;transform:scaleY(-1)}
 /* splash */
-#splash{position:fixed;inset:0;z-index:30;background:#050607;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.2s}
+#splash{position:fixed;inset:0;z-index:30;background:#060708;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s}
 #splash.out{opacity:0;pointer-events:none}
-#splash .t{font-size:13px;letter-spacing:.6em;color:#8b7d62;font-family:Georgia,serif;opacity:0;animation:fi 1.6s .3s forwards}
-#splash .n{font-family:Georgia,serif;font-size:30px;letter-spacing:.12em;color:#efe5cf;margin:14px 0 8px;opacity:0;animation:fi 1.6s .9s forwards}
-#splash .c{font-size:15px;letter-spacing:.5em;color:#b89c62;opacity:0;animation:fi 1.6s 1.6s forwards}
-#splash .line{width:0;height:1px;background:#b89c62;margin-top:22px;animation:ln 1.4s 2.2s forwards}
-#splash .tap{position:absolute;bottom:60px;font-size:12px;letter-spacing:.3em;color:#6f644f;opacity:0;animation:fi 1s 3s forwards}
+#splash svg{width:64px;height:96px;overflow:visible}
+#splash .tr{fill:none;stroke:#b89c62;stroke-width:1;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:dr 1.6s .2s ease forwards}
+#splash .sd{fill:#e6c98a;opacity:0;animation:fi .6s 1.7s forwards}
+#splash .n{font-family:Georgia,serif;font-size:13px;letter-spacing:.55em;color:#9a8a68;margin-top:22px;padding-left:.55em;opacity:0;animation:fi 1s 1.9s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
 @keyframes fi{to{opacity:1}}@keyframes ln{to{width:120px}}
 </style></head><body>
 <div id="view"><div id="world"><div id="scene"><div id="vign"></div></div></div></div>
@@ -88,7 +88,7 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 <button id="snowBtn" class="rb" aria-label="雪">❄</button><button id="mailBtn" class="rb" aria-label="节日的信">✉</button><div id="zoom"><button class="rb" id="zIn" aria-label="放大">＋</button><button class="rb" id="zOut" aria-label="缩小">－</button></div>
 <div id="hint">点一点发光的地方 · 双指可缩放<small>Domaine Augustine · Yvelines</small></div>
 <div id="sheet"><div class="card" id="card"></div></div>
-<div id="splash"><div class="t">DOMAINE AUGUSTINE</div><div class="n">Raymond Augustine</div><div class="c">沉默者的冬夜</div><div class="line"></div><div class="tap">轻点进入</div></div>
+<div id="splash"><svg viewBox="0 0 64 96"><path class="tr" d="M32 10L16 36h8L10 60h10L4 86h56L44 60h10L40 36h8z"/><circle class="sd" cx="32" cy="6" r="2"/></svg><div class="n">RAYMOND</div></div>
 <script>
 const W=1086,H=1448;
 // x,y in source pixels; crop center & zoom for detail
@@ -213,7 +213,7 @@ document.getElementById('mailBtn').onclick=()=>window.openBox();
 // auto deliver on festival day (once per date)
 setTimeout(()=>{const t=ld();const L=LET.find(L=>dOf(L,+t.slice(0,4))===t);if(L&&st['r_'+L.k]!==t)window.readLetter(L,t)},5600);
 // splash
-const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,5200);
+const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,3400);
 // snow (behind UI, above scene; no overlay on text sheets)
 const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],on=true;
 function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
