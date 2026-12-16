@@ -1222,6 +1222,7 @@ const home=$('#home'), world=$('#world'), lit=$('#lit'), band=$('#band'), plateE
 const HOT=[
   {k:'star',x:605,y:92,r:70,lb:'点亮'},
   {k:'hairpin',x:430,y:370,r:55,lb:'木簪'},
+  {k:'x',x:775,y:400,r:60,lb:'推特'},
   {k:'marimo',x:595,y:545,r:85,lb:'海藻球'},
   {k:'book',x:360,y:668,r:110,lb:'画册'},
   {k:'horse',x:815,y:710,r:85,lb:'午好'},
@@ -1669,6 +1670,7 @@ function glintAll(){ HOT.filter(h=>h.k!=='star').forEach((h,i)=>setTimeout(()=>{
 function onHot(h,b,e){
   const r=b.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
   if(h.k==='star'){ burst(cx,cy,30,true); if(!isLit) lightUp(); else { if(ac()) bell(1568,AC.currentTime,.12,2.6); twinkleWave(); } return; }
+  if(h.k==='x'){ if(!isLit) return; burst(cx,cy,22,true); setTimeout(()=>{ location.href='x/#/home'; },380); return; }
   if(!isLit||b.dataset.busy) return;
   b.dataset.busy=1; b.classList.remove('sway'); void b.offsetWidth; b.classList.add('sway'); burst(cx,cy,22); setTimeout(()=>burst(cx,cy,10,true),120);
   if(ac()){ bell(2093,AC.currentTime,.05,1); bell(2637,AC.currentTime+.08,.04,1); } buzz(8);
