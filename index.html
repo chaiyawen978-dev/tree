@@ -701,6 +701,83 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wish .wt em{color:var(--hc2,#f6e7c6)}
 #wLetter h3,#wLetter .sig{color:var(--hc,#8a6a3e)}
 #wLetter::before{border-color:color-mix(in srgb,var(--hc,#b99257) 40%,transparent)}
+#wEnv .wst{position:absolute;right:8%;top:58%;width:15%;aspect-ratio:4/5;z-index:3;display:grid;place-items:center;font:600 clamp(11px,4vw,17px)/1 "Noto Serif SC",serif;transform:rotate(6deg);box-shadow:0 1px 2px rgba(0,0,0,.25);-webkit-mask:radial-gradient(circle 2.6px at 3px 3px,transparent 98%,#000) -3px -3px/7px 7px;mask:radial-gradient(circle 2.6px at 3px 3px,transparent 98%,#000) -3px -3px/7px 7px}
+#wEnv .wst::after{content:"";position:absolute;inset:3px;border:1px solid currentColor;opacity:.5}
+#wLetter .wco{position:absolute;left:18px;top:14px;font-size:18px;opacity:.55;transform:rotate(-10deg)}
+#wLetter .wco.r{left:auto;right:18px;top:auto;bottom:14px;transform:rotate(12deg)}
+#wEnv.broken .wst,#wEnv.open .wst{opacity:0;transition:opacity .4s}
+#wish[data-h="newyear"] #wEnv .eb{background:linear-gradient(160deg,#26305a,#141a36)}
+#wish[data-h="newyear"] #wEnv .ef{background:radial-gradient(circle,#ffe08a 1.2px,transparent 1.6px) 0 0/22px 22px,linear-gradient(175deg,#2c376a,#1a2146)}
+#wish[data-h="newyear"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,224,138,.55) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,224,138,.55) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="newyear"] #wEnv .fl{background:linear-gradient(180deg,#34407a,#222a55)}
+#wish[data-h="newyear"] #wEnv .wst{background:#ffe08a;color:#1a2146}
+#wish[data-h="newyear"] #wLetter .paper{background:radial-gradient(circle,rgba(201,154,60,.35) 1px,transparent 1.5px) 0 0/18px 18px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffdf6,#f6eedb);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="newyear"] #wLetter::before{border:1px solid rgba(201,154,60,.7);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(201,154,60,.7)}
+#wish[data-h="newyear"] #wLetter .wco{color:rgba(201,154,60,.7)}
+#wish[data-h="spring"] #wEnv .eb{background:linear-gradient(160deg,#d8342b,#a91f1a)}
+#wish[data-h="spring"] #wEnv .ef{background:radial-gradient(circle,rgba(255,210,90,.55) 2px,transparent 2.6px) 0 0/26px 26px,linear-gradient(175deg,#e23d31,#b7231d)}
+#wish[data-h="spring"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,210,90,.6) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,210,90,.6) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="spring"] #wEnv .fl{background:linear-gradient(180deg,#c92a22,#9d1b16)}
+#wish[data-h="spring"] #wEnv .wst{background:#ffd25a;color:#a91f1a}
+#wish[data-h="spring"] #wLetter .paper{background:repeating-linear-gradient(90deg,rgba(192,57,43,.12) 0 1px,transparent 1px 28px),var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fff7ea,#fbe8d0);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="spring"] #wLetter::before{border:1px solid rgba(192,57,43,.65);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(192,57,43,.65)}
+#wish[data-h="spring"] #wLetter .wco{color:rgba(192,57,43,.65)}
+#wish[data-h="lantern"] #wEnv .eb{background:linear-gradient(160deg,#f08a3c,#d4612a)}
+#wish[data-h="lantern"] #wEnv .ef{background:radial-gradient(circle at 50% 40%,rgba(255,240,200,.5) 3px,transparent 3.6px) 0 0/30px 34px,linear-gradient(175deg,#f39a4c,#db6a30)}
+#wish[data-h="lantern"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,236,190,.6) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,236,190,.6) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="lantern"] #wEnv .fl{background:linear-gradient(180deg,#e57a35,#c55424)}
+#wish[data-h="lantern"] #wEnv .wst{background:#fff1c4;color:#c55424}
+#wish[data-h="lantern"] #wLetter .paper{background:radial-gradient(circle,rgba(208,103,58,.22) 2px,transparent 2.6px) 0 0/24px 24px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffaf0,#fbecd6);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="lantern"] #wLetter::before{border:1px solid rgba(208,103,58,.6);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(208,103,58,.6)}
+#wish[data-h="lantern"] #wLetter .wco{color:rgba(208,103,58,.6)}
+#wish[data-h="valentine"] #wEnv .eb{background:linear-gradient(160deg,#ffc8d6,#f59ab3)}
+#wish[data-h="valentine"] #wEnv .ef{background:radial-gradient(circle,rgba(214,51,108,.35) 2px,transparent 2.6px) 0 0/18px 18px,linear-gradient(175deg,#ffd3de,#f7a8bd)}
+#wish[data-h="valentine"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="valentine"] #wEnv .fl{background:linear-gradient(180deg,#ffbccd,#ee8eaa)}
+#wish[data-h="valentine"] #wEnv .wst{background:#ffffff;color:#d6336c}
+#wish[data-h="valentine"] #wLetter .paper{background:radial-gradient(circle,rgba(214,51,108,.13) 3px,transparent 3.6px) 0 0/26px 26px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fff8fa,#ffe9ef);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="valentine"] #wLetter::before{border:1px solid rgba(214,51,108,.5);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(214,51,108,.5)}
+#wish[data-h="valentine"] #wLetter .wco{color:rgba(214,51,108,.5)}
+#wish[data-h="520"] #wEnv .eb{background:linear-gradient(160deg,#ffffff,#ffe3ec)}
+#wish[data-h="520"] #wEnv .ef{background:repeating-linear-gradient(45deg,rgba(255,111,145,.18) 0 6px,transparent 6px 14px),linear-gradient(175deg,#fff5f8,#ffdbe6)}
+#wish[data-h="520"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(224,86,127,.45) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(224,86,127,.45) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="520"] #wEnv .fl{background:linear-gradient(180deg,#ffeef3,#ffd0de)}
+#wish[data-h="520"] #wEnv .wst{background:#ff6f91;color:#ffffff}
+#wish[data-h="520"] #wLetter .paper{background:linear-gradient(rgba(224,86,127,.1) 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,rgba(224,86,127,.1) 1px,transparent 1px) 0 0/28px 100%,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffafc,#fff0f5);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="520"] #wLetter::before{border:1px solid rgba(224,86,127,.55);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(224,86,127,.55)}
+#wish[data-h="520"] #wLetter .wco{color:rgba(224,86,127,.55)}
+#wish[data-h="qixi"] #wEnv .eb{background:linear-gradient(160deg,#3b4a8f,#222c63)}
+#wish[data-h="qixi"] #wEnv .ef{background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/16px 19px,radial-gradient(circle,rgba(255,255,255,.6) .8px,transparent 1.2px) 8px 9px/23px 21px,linear-gradient(175deg,#45559c,#29346f)}
+#wish[data-h="qixi"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(223,230,255,.5) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(223,230,255,.5) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="qixi"] #wEnv .fl{background:linear-gradient(180deg,#4e5fa8,#323e80)}
+#wish[data-h="qixi"] #wEnv .wst{background:#dfe6ff;color:#29346f}
+#wish[data-h="qixi"] #wLetter .paper{background:radial-gradient(circle,rgba(91,111,191,.25) 1px,transparent 1.5px) 0 0/16px 16px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fbfbff,#eef0fb);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="qixi"] #wLetter::before{border:1px solid rgba(91,111,191,.55);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(91,111,191,.55)}
+#wish[data-h="qixi"] #wLetter .wco{color:rgba(91,111,191,.55)}
+#wish[data-h="midautumn"] #wEnv .eb{background:linear-gradient(160deg,#2a3156,#181d38)}
+#wish[data-h="midautumn"] #wEnv .ef{background:radial-gradient(circle,rgba(255,207,77,.7) 1.4px,transparent 1.9px) 0 0/20px 24px,linear-gradient(175deg,#323a63,#1e2444)}
+#wish[data-h="midautumn"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,216,107,.5) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,216,107,.5) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="midautumn"] #wEnv .fl{background:linear-gradient(180deg,#3a4370,#262d52)}
+#wish[data-h="midautumn"] #wEnv .wst{background:#fff1a8;color:#1e2444}
+#wish[data-h="midautumn"] #wLetter .paper{background:radial-gradient(circle,rgba(255,190,60,.3) 1.6px,transparent 2px) 0 0/22px 26px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffcf2,#f7eed6);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="midautumn"] #wLetter::before{border:1px solid rgba(184,134,46,.6);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(184,134,46,.6)}
+#wish[data-h="midautumn"] #wLetter .wco{color:rgba(184,134,46,.6)}
+#wish[data-h="xmas"] #wEnv .eb{background:linear-gradient(160deg,#2f6b3b,#1e4d29)}
+#wish[data-h="xmas"] #wEnv .ef{background:radial-gradient(circle,rgba(255,255,255,.8) 1.4px,transparent 1.9px) 0 0/20px 20px,linear-gradient(175deg,#367a44,#22562e)}
+#wish[data-h="xmas"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(255,255,255,.55) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(255,255,255,.55) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="xmas"] #wEnv .fl{background:linear-gradient(180deg,#3f8a4d,#2a6436)}
+#wish[data-h="xmas"] #wEnv .wst{background:#ffffff;color:#c0392b}
+#wish[data-h="xmas"] #wLetter .paper{background:repeating-linear-gradient(-45deg,rgba(192,57,43,.13) 0 6px,transparent 6px 12px,rgba(63,125,74,.12) 12px 18px,transparent 18px 24px),var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffdf7,#f8f1e3);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="xmas"] #wLetter::before{border:1px solid rgba(63,125,74,.6);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(63,125,74,.6)}
+#wish[data-h="xmas"] #wLetter .wco{color:rgba(63,125,74,.6)}
+#wish[data-h="bday"] #wEnv .eb{background:linear-gradient(160deg,#fff1b8,#ffd86b)}
+#wish[data-h="bday"] #wEnv .ef{background:radial-gradient(circle,#ff6f91 1.6px,transparent 2px) 0 0/24px 24px,radial-gradient(circle,#6ab7ff 1.6px,transparent 2px) 12px 12px/24px 24px,linear-gradient(175deg,#fff5c8,#ffdf80)}
+#wish[data-h="bday"] #wEnv .ef::after{background:linear-gradient(to top right,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(214,51,108,.4) 50%,transparent 50.6%) right/50% 100% no-repeat}
+#wish[data-h="bday"] #wEnv .fl{background:linear-gradient(180deg,#ffeaa0,#ffcf55)}
+#wish[data-h="bday"] #wEnv .wst{background:#ff6f91;color:#ffffff}
+#wish[data-h="bday"] #wLetter .paper{background:radial-gradient(circle,rgba(255,111,145,.25) 2px,transparent 2.5px) 0 0/30px 30px,radial-gradient(circle,rgba(106,183,255,.25) 2px,transparent 2.5px) 15px 15px/30px 30px,var(--fiber),var(--grain),radial-gradient(circle at 20% 0%,#fffefa,#fff7e6);background-blend-mode:normal,multiply,multiply,normal}
+#wish[data-h="bday"] #wLetter::before{border:1px solid rgba(214,51,108,.5);inset:10px;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgba(214,51,108,.5)}
+#wish[data-h="bday"] #wLetter .wco{color:rgba(214,51,108,.5)}
 #wLetter .mc{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:var(--hc,#9a7442);margin:-4px 0 6px;letter-spacing:.03em}
 #wLetter .dt{text-align:right;font-size:12px;letter-spacing:.2em;color:#a08e70;text-indent:0;margin-top:2px}
 #wLetter .ps{font-size:13px;color:#8a7a62;text-indent:0;margin-top:10px}
@@ -792,9 +869,10 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 <button id="wishBtn" class="round" aria-label="圣诞祝福"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e7c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></button>
 <div id="wish"><div id="wFall"></div><div class="wi">
   <div class="wt" id="wTip"></div>
-  <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><button id="wSeal" aria-label="火漆印"></button></div>
+  <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><div class="wst" id="wStamp"></div><button id="wSeal" aria-label="火漆印"></button></div>
   <div class="letter" id="wLetter" style="display:none">
     <div class="paper" aria-hidden="true"></div>
+    <div class="wco" id="wCo1"></div><div class="wco r" id="wCo2"></div>
     <div class="mc" id="wEn">Merry Christmas</div>
     <h3>致 我的宝宝</h3>
     <figure class="art"><img id="wArt" alt=""><figcaption id="wCap">画得不好，不许笑</figcaption></figure>
@@ -2442,6 +2520,7 @@ window.__tree={lightUp,openPage,closePage,layout};
     for(let i=0;i<8;i++) setTimeout(one,i*200); fallT=setInterval(one,520); }
   function show(h){ cur=h||cur; wreset(); const d=new Date();
     $('#wTip').innerHTML='<em>'+cur.en+'</em>迟宵给你寄了一封'+cur.name+'的信<br>轻点火漆印，拆开它';
+    W.dataset.h=cur.id; $('#wStamp').textContent={"newyear": "新", "spring": "福", "lantern": "宵", "valentine": "♥", "520": "520", "qixi": "鹊", "midautumn": "月", "xmas": "❄", "bday": "寿"}[cur.id]||''; $('#wCo1').textContent=$('#wCo2').textContent={"newyear": "✦", "spring": "福", "lantern": "◍", "valentine": "♥", "520": "♡", "qixi": "✧", "midautumn": "◐", "xmas": "❦", "bday": "✦"}[cur.id]||'';
     W.style.setProperty('--hc',cur.c); SB.style.filter='hue-rotate('+cur.hr+') saturate('+(cur.hr==='0deg'?1:1.5)+')'; fall(cur);
     $('#wEn').textContent=cur.en; $('#wArt').src=window.zkDraw?zkDraw(cur.art,d.getFullYear()%97+3):''; $('#wCap').textContent=cur.cap;
     $('#wBody').innerHTML=cur.p.map(t=>'<p>'+t+'</p>').join('');
