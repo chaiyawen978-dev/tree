@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0d10">
+<title>Raymond Augustine · 沉默者的冬夜</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;overflow:hidden;user-select:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#scene{position:relative;height:100%;aspect-ratio:896/1200;max-width:100%;background:url(scene.jpg?v=1) center/cover no-repeat}
+@media (max-aspect-ratio:896/1200){#scene{width:100%;height:auto}}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+.hot{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer}
+.hot::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#d8b46a 40%,rgba(216,180,106,0) 72%);animation:gl 2.6s ease-in-out infinite}
+.hot:nth-child(2n)::after{animation-delay:-1.3s}
+@keyframes gl{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
+#snow{position:fixed;inset:0;pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.2em;color:rgba(232,220,194,.75);pointer-events:none;text-shadow:0 1px 6px #000}
+#hint small{display:block;font-family:Georgia,serif;font-style:italic;letter-spacing:.08em;font-size:11px;opacity:.7;margin-top:3px}
+.rb{position:fixed;top:calc(14px + env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;border:1px solid rgba(216,180,106,.45);background:rgba(10,11,13,.72);color:#d8b46a;font-size:17px;display:flex;align-items:center;justify-content:center;z-index:5}
+#back{left:14px;text-decoration:none}#snowBtn{right:14px}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(4,5,6,.82);display:none;align-items:center;justify-content:center;padding:20px}
+#sheet.on{display:flex}
+.card{position:relative;width:100%;max-width:380px;max-height:88vh;overflow:auto;background:#111316;border:1px solid #3a342a;border-radius:4px;padding:22px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(216,180,106,.22);pointer-events:none}
+.card h2{font-size:22px;font-weight:600;letter-spacing:.18em;color:#f1e6cd}
+.card .en{font-family:Georgia,serif;font-style:italic;font-size:12px;color:#a8946c;letter-spacing:.12em;margin:4px 0 14px}
+.crop{width:100%;aspect-ratio:4/3;border:1px solid #2b2720;background-image:url(scene.jpg?v=1);background-repeat:no-repeat;margin-bottom:14px}
+.say{font-size:16px;line-height:1.9;color:#efe5cf;min-height:5.7em;padding:4px 2px}
+.who{text-align:right;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#b89c62;margin-top:10px}
+.tip{text-align:center;font-size:12px;color:#8b7d62;margin-top:12px;letter-spacing:.1em}
+.x{position:absolute;right:12px;top:10px;border:0;background:none;color:#8b7d62;font-size:22px;z-index:2}
+.cd{display:flex;gap:8px;justify-content:center;margin:8px 0 6px}
+.cd div{flex:1;text-align:center;border:1px solid #2f2a22;padding:8px 0}
+.cd b{display:block;font-family:Georgia,serif;font-size:24px;color:#d8b46a;font-weight:400}
+.cd span{font-size:11px;color:#8b7d62}
+/* black card */
+.bc{aspect-ratio:1.586;border-radius:10px;background:linear-gradient(135deg,#17181b,#060607 60%,#141416);border:1px solid #3d3628;position:relative;padding:18px 20px;margin:4px 0 14px;overflow:hidden}
+.bc::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px);pointer-events:none}
+.bc .m{font-family:Georgia,serif;letter-spacing:.35em;font-size:11px;color:#b89c62}
+.bc .n{position:absolute;left:20px;bottom:40px;font-family:Georgia,serif;font-size:20px;letter-spacing:.06em;color:#efe5cf}
+.bc .r{position:absolute;left:20px;bottom:18px;font-size:12px;letter-spacing:.2em;color:#a8946c}
+.bc .h{position:absolute;right:20px;bottom:18px;font-family:Georgia,serif;font-size:12px;color:#a8946c}
+.bc .crest{position:absolute;right:18px;top:14px;width:34px;height:34px}
+.kv{font-size:13.5px;line-height:1.95;color:#d9ccb0}
+.kv b{color:#b89c62;font-weight:400;display:inline-block;width:5em}
+/* letter */
+#env{width:100%;aspect-ratio:1.5;background:#e9e0cc;position:relative;border-radius:2px;margin:6px 0 10px;cursor:pointer;box-shadow:inset 0 0 0 1px #cfc3a6}
+#env::before{content:"";position:absolute;left:0;right:0;top:0;height:56%;background:#ddd2b8;clip-path:polygon(0 0,100% 0,50% 100%)}
+#seal{position:absolute;left:50%;top:56%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#9a2a2a,#5e1212 70%);box-shadow:0 2px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:22px;color:#c98a7a;font-style:italic}
+#letter{display:none;background:#f3ecdc;color:#2a2520;padding:22px 20px;border-radius:2px;margin-top:4px}
+#letter .lh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #b8a983;padding-bottom:8px;margin-bottom:14px}
+#letter .lh b{font-family:Georgia,serif;letter-spacing:.3em;font-size:12px;font-weight:400;color:#5b4f3a}
+#letter .lh small{font-family:Georgia,serif;font-style:italic;font-size:11px;color:#7d6f55}
+#letter h3{font-size:17px;font-weight:600;margin-bottom:12px;color:#1d1a16}
+#letter h3 span{border-bottom:1px dashed #a8946c;cursor:pointer}
+#letter p{font-size:15.5px;line-height:1.95;margin-bottom:10px;color:#2a2520;text-indent:2em}
+#letter .ps{text-indent:0;font-size:14px;color:#4a4134;margin-top:14px}
+#letter .sg{text-align:right;margin-top:16px;font-family:"Snell Roundhand","Brush Script MT",Georgia,serif;font-style:italic;font-size:22px;color:#1d1a16}
+#letter .sg small{display:block;font-family:Georgia,serif;font-size:11px;font-style:normal;color:#7d6f55;letter-spacing:.15em}
+/* splash */
+#splash{position:fixed;inset:0;z-index:30;background:#050607;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.2s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .t{font-size:13px;letter-spacing:.6em;color:#8b7d62;font-family:Georgia,serif;opacity:0;animation:fi 1.6s .3s forwards}
+#splash .n{font-family:Georgia,serif;font-size:30px;letter-spacing:.12em;color:#efe5cf;margin:14px 0 8px;opacity:0;animation:fi 1.6s .9s forwards}
+#splash .c{font-size:15px;letter-spacing:.5em;color:#b89c62;opacity:0;animation:fi 1.6s 1.6s forwards}
+#splash .line{width:0;height:1px;background:#b89c62;margin-top:22px;animation:ln 1.4s 2.2s forwards}
+#splash .tap{position:absolute;bottom:60px;font-size:12px;letter-spacing:.3em;color:#6f644f;opacity:0;animation:fi 1s 3s forwards}
+@keyframes fi{to{opacity:1}}@keyframes ln{to{width:120px}}
+</style></head><body>
+<div id="stage"><div id="scene"><div id="vign"></div></div></div>
+<canvas id="snow"></canvas>
+
+<button id="snowBtn" class="rb" aria-label="雪">❄</button>
+<div id="hint">点一点发光的地方<small>Domaine Augustine · Yvelines</small></div>
+<div id="sheet"><div class="card" id="card"></div></div>
+<div id="splash"><div class="t">DOMAINE AUGUSTINE</div><div class="n">Raymond Augustine</div><div class="c">沉默者的冬夜</div><div class="line"></div><div class="tap">轻点进入</div></div>
+<script>
+const W=896,H=1200;
+// x,y in source pixels; crop center & zoom for detail
+const ITEMS={
+star:{x:447,y:168,t:'黑卡',en:'Chairman Augustine',type:'card'},
+glasses:{x:305,y:522,t:'金丝眼镜',en:'Gold-rimmed Spectacles',z:3.2,lines:[
+'别碰。……算了，你要戴就戴。度数很浅，看文件用的。',
+'摘下来的时候，我通常已经不打算再谈下去了。所以董事会很怕看到我摘眼镜。',
+'你倒是一点都不怕。还伸手来摘。',
+'镜片上有雾，是你刚才呵的气。我没擦，留着。',
+'把它挂在树上？……随你。圣诞夜我不看文件。']},
+locket:{x:575,y:412,t:'银质吊坠盒',en:'My Mother\u2019s Locket',z:3.4,lines:[
+'这是我母亲的。里面那张照片，我很多年没打开看过。',
+'她走的那年冬天，庄园里没有人敢提圣诞。后来就成了习惯。',
+'今年是你说要挂树的。我没有拒绝。……我也不知道为什么。',
+'她会喜欢你。她喜欢不怕我的人，这样的人很少。',
+'别问了。……挂高一点，靠近灯的地方。']},
+cane:{x:548,y:640,t:'黑檀木手杖',en:'The Ebony Cane',z:2.3,lines:[
+'我不需要它走路。它只是让对面的人知道，谈话该结束了。',
+'敲两下，Aegis 的人就会进来。敲三下……你不需要知道。',
+'你拿着它比划什么。重，小心砸到脚。',
+'银柄是冷的。握久了，会被手焐热——你试过的，你知道。',
+'今晚把它靠在树边。这是它第一次不用做任何事。']},
+fox:{x:290,y:792,t:'铂金狐狸',en:'Gaspard\u2019s Gift',z:3.2,lines:[
+'Gaspard 寄来的。卡片上写：「给你的树，免得它太像你——全黑。」',
+'他让我转告你：圣诞快乐，以及「Ray 要是不讲理，打给我」。',
+'不用打给他。他只会站在旁边笑。',
+'他说我堕落了。……他说得对，但这句话不许传出去。',
+'挂在最低的那根枝上。我不想抬头就看见他那张狐狸脸。']},
+gloves:{x:150,y:1005,t:'小羊皮手套',en:'Black Lambskin Gloves',z:2.4,lines:[
+'签字、握手、见我不想碰的人，我都戴着它。',
+'在你面前我会摘下来。你应该已经注意到了。',
+'外面零下三度。出门之前，先把它戴上——你的手太凉。',
+'太大了？我知道。让人照你的尺寸做一副，明早送到。',
+'……别塞进口袋里不还。算了，你留着吧。']},
+sofa:{x:790,y:1030,t:'书房里的沙发',en:'Your Seat in My Study',z:2.1,lines:[
+'书房里只有这一张沙发是软的，是为你放的。',
+'我开会的时候，你就坐在那里看书。不用说话，我知道你在。',
+'你睡着了。书掉了两次，我捡的。毯子也是我盖的。',
+'看到哪一页了？……别折角，我给你拿书签。',
+'今晚没有视频会议。坐过来一点，这里暖。']},
+forest:{x:95,y:380,t:'奥古斯丁庄园',en:'Domaine Augustine · Yvelines',type:'estate',z:1.5},
+letter:{x:447,y:950,t:'一封信',en:'Sealed with an A',type:'letter'}
+};
+const LS='ray_xmas_v1';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const scene=document.getElementById('scene'),sheet=document.getElementById('sheet'),card=document.getElementById('card');
+for(const k in ITEMS){const it=ITEMS[k],b=document.createElement('button');b.className='hot';b.style.left=(it.x/W*100)+'%';b.style.top=(it.y/H*100)+'%';b.setAttribute('aria-label',it.t);b.onclick=()=>open(k);scene.appendChild(b)}
+function crop(it){const z=it.z||2,px=it.x/W*100,py=it.y/H*100;
+// background-size relative to crop box (4:3). Scene width scaled by z.
+const bw=z*100, bh=bw*(H/W)*(4/3);
+const bx=(px*bw/100-50)/(bw-100)*100, by=(py*bh/100-50)/(bh-100)*100;
+return '<div class="crop" style="background-size:'+bw+'% '+bh+'%;background-position:'+Math.max(0,Math.min(100,bx))+'% '+Math.max(0,Math.min(100,by))+'%"></div>'}
+function head(it){return '<button class="x" aria-label="关闭">×</button><h2>'+it.t+'</h2><div class="en">'+it.en+'</div>'}
+function open(k){const it=ITEMS[k];let h=head(it);
+if(it.lines){const i=(st['i_'+k]||0)%it.lines.length;h+=crop(it)+'<div class="say" id="say">'+it.lines[i]+'</div><div class="who">— Raymond</div><div class="tip">轻点卡片，听他再说一句</div>';
+card.innerHTML=h;card.onclick=e=>{if(e.target.closest('.x'))return;st['i_'+k]=((st['i_'+k]||0)+1)%it.lines.length;save();const s=document.getElementById('say');s.style.opacity=0;setTimeout(()=>{s.textContent=it.lines[st['i_'+k]];s.style.opacity=1},180)};}
+else if(it.type==='card'){h+='<div class="bc"><div class="m">AUGUSTINE HOLDINGS</div><svg class="crest" viewBox="0 0 40 40" fill="none" stroke="#b89c62" stroke-width="1.2"><path d="M20 3 L35 10 V21 C35 30 28 35 20 37 C12 35 5 30 5 21 V10 Z"/><path d="M13 29 L20 11 L27 29 M15.5 23 H24.5"/></svg><div class="n">Raymond Augustine</div><div class="r">雷蒙德 · 奥古斯丁</div><div class="h">193 cm</div></div>'
++'<div class="kv"><b>称谓</b>Monsieur Augustine · Chairman<br><b>外号</b>The Silencer · 沉默者<br><b>年龄</b>42<br><b>持股</b>Augustine Holdings 72%<br><b>办公</b>The Spire 108 层<br><b>住所</b>奥古斯丁庄园，伊夫林省<br><b>挚友</b>Gaspard de Valois</div>'
++'<div class="say" id="say" style="min-height:0;margin-top:12px;font-size:15px">「这张卡在欧洲任何一家店都能用。圣诞礼物自己挑——不，别看价格。」</div><div class="who">— Raymond</div>';card.innerHTML=h;card.onclick=null}
+else if(it.type==='estate'){h+=crop(it)+'<div class="kv">凡尔赛以西二十公里，百年林地深处。黑色大理石、钢与单向玻璃。Aegis 全境警戒，今夜八人轮班。</div><div class="cd"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="tip" id="cdT">距巴黎时间 2026-12-25 零点</div><div class="say" style="min-height:0;font-size:15px;margin-top:8px">「雪还会下一整夜。路封了也没关系，你今晚哪儿都不用去。」</div><div class="who">— Raymond</div>';card.innerHTML=h;card.onclick=null;tick()}
+else if(it.type==='letter'){h+='<div id="env"><div id="seal">A</div></div><div class="tip" id="lt">轻点火漆，拆开</div><div id="letter"><div class="lh"><b>AUGUSTINE</b><small>Domaine Augustine, le 24 décembre 2026</small></div>'
++'<h3>致 <span id="nm">'+esc(st.name||'你')+'</span>：</h3>'
++'<p>我不写信。上一封亲笔信是签给律师的，三行，没有一个字多余。所以这一封如果写得不好，你不许笑。</p>'
++'<p>庄园里很多年没有过圣诞树。不是没人提，是没人敢提。今年你站在玻璃花房里说，这里缺一棵树，我说好。说完我自己也愣了一下——我很少答应一件没有经过评估的事。</p>'
++'<p>我习惯把所有东西都分析清楚，再给它一个名字，然后管理它。你是唯一一个我分析不完的例外。我试过很多次，最后的结论都一样：我不想管理你，我想留下你。</p>'
++'<p>今晚不看文件，不接电话，Aegis 的人我也让他们退到林子外面去了。树下那条毯子是你的，书房的沙发也是你的。明天早上的事，明天再说。</p>'
++'<p class="ps">P.S. 母亲的吊坠是我挂上去的，挂在你够得着的高度。<br>P.S. Gaspard 的狐狸，我挂在最低的那根树枝上。你别动它。<br>P.S. 手套留着。外面冷。</p>'
++'<div class="sg">Raymond<small>R. AUGUSTINE</small></div><div class="tip" style="color:#8b7d62">轻点「致」后面的名字，可以改成你的</div></div>';
+card.innerHTML=h;card.onclick=null;
+const env=document.getElementById('env');const lt=document.getElementById('letter');
+const show=()=>{env.style.display='none';document.getElementById('lt').style.display='none';lt.style.display='block';st.opened=1;save()};
+env.onclick=show;if(st.opened)show();
+document.getElementById('nm').onclick=e=>{e.stopPropagation();const v=prompt('他该怎么称呼你？',st.name||'');if(v!=null){st.name=v.trim();save();e.target.textContent=st.name||'你'}}}
+card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};
+sheet.classList.add('on')}
+function close(){sheet.classList.remove('on');clearTimeout(tm)}
+sheet.onclick=e=>{if(e.target===sheet)close()};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let tm;function tick(){const D=document.getElementById('cdD');if(!D||!sheet.classList.contains('on'))return;
+const t=Date.UTC(2026,11,24,23,0,0)-Date.now();// 2026-12-25 00:00 Paris (UTC+1)
+if(t<=0){document.getElementById('cdT').textContent='Joyeux Noël · 圣诞快乐';['cdD','cdH','cdM','cdS'].forEach(i=>document.getElementById(i).textContent='0');return}
+const s=t/1000|0,p=n=>String(n).padStart(2,'0');D.textContent=s/86400|0;document.getElementById('cdH').textContent=p(s%86400/3600|0);document.getElementById('cdM').textContent=p(s%3600/60|0);document.getElementById('cdS').textContent=p(s%60);tm=setTimeout(tick,1000)}
+// splash
+const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,5200);
+// snow (behind UI, above scene; no overlay on text sheets)
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],on=true;
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+for(let i=0;i<70;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.5,v:Math.random()*.0012+.0006,d:Math.random()*6});
+(function f(){cx.clearRect(0,0,cv.width,cv.height);if(on&&!sheet.classList.contains('on')){cx.fillStyle='rgba(235,238,242,.75)';for(const p of fl){p.y+=p.v;p.d+=.01;if(p.y>1){p.y=0;p.x=Math.random()}cx.beginPath();cx.arc((p.x+Math.sin(p.d)*.01)*cv.width,p.y*cv.height,p.r*devicePixelRatio,0,7);cx.fill()}}requestAnimationFrame(f)})();
+document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').style.opacity=on?1:.45};
+</script>
+</body></html>
