@@ -525,7 +525,7 @@ body.inpage #snow{z-index:22}
 /* sketchbook hairpin + silver */
 #drawLeaf{position:absolute}
 
-#pinStage{position:relative;width:min(88vw,360px);aspect-ratio:900/447;margin:18px 0 6px;touch-action:none;cursor:grab;perspective:900px}
+#pinStage{position:relative;width:min(88vw,360px);aspect-ratio:900/415;margin:18px 0 6px;touch-action:none;cursor:grab;perspective:900px}
 #pinImg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;transform-origin:50% 50%;will-change:transform;
   filter:drop-shadow(0 0 1px rgba(120,90,50,.45)) drop-shadow(0 16px 16px rgba(80,60,40,.25));animation:pinFloat 4.2s ease-in-out infinite}
 #pinStage .pshadow{position:absolute;left:12%;right:12%;bottom:-6%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(80,60,40,.28),transparent)}
@@ -1759,7 +1759,7 @@ $('#music').style.zIndex=41;
 /* ---- hairpin ---- */
 (function(){
   const st=$('#pinStage'), img=$('#pinImg'), q=$('#pinQ');
-  const L=['这是我平时挽头发用的木簪。<br>……你想看看？那借你，小心别扎到手。','梨花木的，外婆留给我的。<br>簪头那朵是梅花，中间那颗是小玉珠。','头发长了懒得剪，就拿它挽起来。<br>……你喜欢我散着头发，还是挽起来？','画画找不到笔的时候，就把它拔下来。<br>头发会散一肩膀，你别笑。','木头会记住手的温度。<br>……你握久一点，它就也记得你了。','嘘。别还给我了。<br>就当是……我给你的圣诞礼物。'];
+  const L=['这是我平时挽头发用的木簪。<br>……你想看看？那借你，小心别扎到手。','紫光檀的，外婆留给我的。<br>簪头刻的是一朵小云，摸起来凉凉的。','头发长了懒得剪，就拿它挽起来。<br>……你喜欢我散着头发，还是挽起来？','画画找不到笔的时候，就把它拔下来。<br>头发会散一肩膀，你别笑。','木头会记住手的温度。<br>……你握久一点，它就也记得你了。','嘘。别还给我了。<br>就当是……我给你的圣诞礼物。'];
   let i=0, rot=0, vr=0, drag=null, raf=0;
   const apply=()=>{ img.style.transform=`rotateY(${(rot*.35).toFixed(1)}deg) rotate(${(rot*.12).toFixed(1)}deg)`; };
   const step=()=>{ if(drag){ raf=requestAnimationFrame(step); return; } vr*=.9; rot+=vr; rot*=.94; apply(); if(Math.abs(rot)>.05||Math.abs(vr)>.05) raf=requestAnimationFrame(step); else raf=0; };
