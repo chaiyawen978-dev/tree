@@ -2010,10 +2010,10 @@ function openPage(id,ox,oy,opt={}){
   p.querySelector('.pin').scrollTop=0;
   hooks[id]&&hooks[id].open&&hooks[id].open(opt);
   requestAnimationFrame(()=>{ p.classList.add('on'); home.classList.add('away'); });
-  curPage=id; document.body.classList.add('inpage'); $('#hint').classList.remove('show'); $('#music').style.zIndex=41;
+  curPage=id; clearTimeout(window._hideHome); window._hideHome=setTimeout(()=>{ if(curPage) home.style.visibility='hidden'; },950); document.body.classList.add('inpage'); $('#hint').classList.remove('show'); $('#music').style.zIndex=41;
 }
 function closePage(){
-  if(!curPage) return; const id=curPage, p=$('#p-'+id); p.classList.remove('on'); home.classList.remove('away'); document.body.classList.remove('inpage');
+  if(!curPage) return; const id=curPage, p=$('#p-'+id); p.classList.remove('on'); clearTimeout(window._hideHome); home.style.visibility=''; home.classList.remove('away'); document.body.classList.remove('inpage');
   hooks[id]&&hooks[id].close&&hooks[id].close(); curPage=null; setTimeout(()=>{ if(!curPage&&!hintDone) $('#hint').classList.add('show'); },500);
 }
 $$('.back').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();closePage();}));
