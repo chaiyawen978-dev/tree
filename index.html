@@ -726,11 +726,17 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wLetter .bf b{font:500 13px/1 "Noto Serif SC",serif;letter-spacing:.3em;color:#3a3e45}
 #wEnv .wmo{position:absolute;right:4%;top:6%;width:46%;height:46%;z-index:3;pointer-events:none;transition:opacity .4s}
 #wEnv.broken .wmo{opacity:0}
-#wLetter .wc{background:var(--fiber),var(--grain),linear-gradient(160deg,#ffffff,var(--ht,#f6f7f8))}
+#wLetter .wc{background-color:#ffffff;background-image:linear-gradient(160deg,#ffffff,var(--ht,#f6f7f8))}
 #wLetter .wmo1{position:absolute;right:-6px;top:-4px;width:46%;height:90px;pointer-events:none;opacity:.9}
 #wLetter .wmo2{position:absolute;left:-6px;bottom:-6px;width:38%;height:74px;pointer-events:none;opacity:.55;transform:scaleX(-1)}
 #wLetter .wc>*:not(.wmo1):not(.wmo2){position:relative;z-index:1}
 #wLetter .bh{justify-content:flex-start}
+
+/* solid fallbacks: never transparent */
+.leaf{background-color:#f8f3e8}
+#wEnv .eb,#wEnv .ef,#wEnv .fl,#wEnv .ep{background-color:#f4f5f7}
+.leaf.nx{visibility:hidden;transition:transform .85s cubic-bezier(.35,.7,.25,1),visibility 0s .85s}
+.leaf.cur{visibility:visible!important;transition:transform .85s cubic-bezier(.35,.7,.25,1),visibility 0s 0s}
 #wFall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 #wFall i{position:absolute;top:-30px;font-style:normal;animation:wfall linear forwards;text-shadow:0 0 6px currentColor}
 @keyframes wfall{to{transform:translate(40px,110vh) rotate(260deg)}}
@@ -2198,7 +2204,7 @@ function sizeDraw(){ const r=drawc.getBoundingClientRect(); if(!r.width) return;
   const leaves=$$('#book .leaf'), N=leaves.length; let bookI0=0;
   const lz=l=>l.querySelectorAll('.xart:not([src])').forEach(im=>{try{if(window.Art)im.src=Art.url(im.dataset.art);}catch(_){}});
   leaves.forEach((l,i)=>{l.style.zIndex=N-i;if(i>1)l.classList.add('far');else lz(l);});
-  function go(i){ bookI=clamp(i,0,N-1); leaves.forEach((l,j)=>{l.classList.toggle('flip',j<bookI);l.classList.toggle('cur',j===bookI);const nb=j>=bookI-1&&j<=bookI+1;l.classList.toggle('far',!nb);if(j>=bookI-2&&j<=bookI+2)lz(l);}); const prev=bookI0; bookI0=bookI; $('#bPg').textContent=`${bookI+1} / ${N}`;
+  function go(i){ bookI=clamp(i,0,N-1); leaves.forEach((l,j)=>{l.classList.toggle('flip',j<bookI);l.classList.toggle('cur',j===bookI);l.classList.toggle('nx',j>bookI);const nb=j>=bookI-1&&j<=bookI+1;l.classList.toggle('far',!nb);if(j>=bookI-2&&j<=bookI+2)lz(l);}); const prev=bookI0; bookI0=bookI; $('#bPg').textContent=`${bookI+1} / ${N}`;
     $('#bPrev').style.opacity=bookI?1:.35; $('#bNext').style.opacity=bookI<N-1?1:.35; if(AC&&prev!==bookI) pageSound();
     if(bookI===N-1) setTimeout(sizeDraw,50); }
   $('#bPrev').onclick=e=>{e.stopPropagation();go(bookI-1)}; $('#bNext').onclick=e=>{e.stopPropagation();go(bookI+1)};
