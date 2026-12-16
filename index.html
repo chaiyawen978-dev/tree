@@ -231,6 +231,7 @@ canvas{display:block}
   box-shadow:inset 0 0 0 1px rgba(160,140,110,.18)}
 .leaf.flip{transform:rotateY(-178deg)}
 .leaf{isolation:isolate}
+.leaf.far{display:none}
 .leaf.cur{box-shadow:0 2px 6px rgba(0,0,0,.15),inset 0 0 0 1px rgba(160,140,110,.18)}
 .book::before{content:"";position:absolute;left:-7px;top:16px;bottom:16px;width:16px;z-index:50;pointer-events:none;
   background:radial-gradient(circle at 8px 8px,transparent 3.5px,#c9c2b4 4px,#8d867a 5.5px,transparent 6px) 0 0/16px 22px repeat-y}
@@ -2077,10 +2078,10 @@ function sizeDraw(){ const r=drawc.getBoundingClientRect(); if(!r.width) return;
   drawc.width=r.width*DPR; drawc.height=r.height*DPR; dctx=drawc.getContext('2d'); dctx.setTransform(DPR,0,0,DPR,0,0); dctx.lineCap='round'; dctx.lineJoin='round';
   if(img&&drawc.dataset.has){ const im=new Image(); im.onload=()=>dctx.drawImage(im,0,0,r.width,r.height); im.src=img; } }
 (function(){
-  $$('#book .xart').forEach(im=>{ try{ if(window.Art) im.src=Art.url(im.dataset.art); }catch(_){} });
   const leaves=$$('#book .leaf'), N=leaves.length; let bookI0=0;
-  leaves.forEach((l,i)=>{l.style.zIndex=N-i;if(i>1)l.style.visibility='hidden';});
-  function go(i){ bookI=clamp(i,0,N-1); leaves.forEach((l,j)=>{l.classList.toggle('flip',j<bookI);l.classList.toggle('cur',j===bookI);l.style.visibility=(j>=bookI-1&&j<=bookI+1)?'':'hidden';}); const prev=bookI0; bookI0=bookI; $('#bPg').textContent=`${bookI+1} / ${N}`;
+  const lz=l=>l.querySelectorAll('.xart:not([src])').forEach(im=>{try{if(window.Art)im.src=Art.url(im.dataset.art);}catch(_){}});
+  leaves.forEach((l,i)=>{l.style.zIndex=N-i;if(i>1)l.classList.add('far');else lz(l);});
+  function go(i){ bookI=clamp(i,0,N-1); leaves.forEach((l,j)=>{l.classList.toggle('flip',j<bookI);l.classList.toggle('cur',j===bookI);const nb=j>=bookI-1&&j<=bookI+1;l.classList.toggle('far',!nb);if(j>=bookI-2&&j<=bookI+2)lz(l);}); const prev=bookI0; bookI0=bookI; $('#bPg').textContent=`${bookI+1} / ${N}`;
     $('#bPrev').style.opacity=bookI?1:.35; $('#bNext').style.opacity=bookI<N-1?1:.35; if(AC&&prev!==bookI) pageSound();
     if(bookI===N-1) setTimeout(sizeDraw,50); }
   $('#bPrev').onclick=e=>{e.stopPropagation();go(bookI-1)}; $('#bNext').onclick=e=>{e.stopPropagation();go(bookI+1)};
