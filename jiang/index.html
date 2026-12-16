@@ -133,6 +133,13 @@ background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' 
 #ob .st.swing img{animation:sw 1.1s ease}@keyframes sw{20%{transform:rotate(14deg)}45%{transform:rotate(-10deg)}70%{transform:rotate(5deg)}}
 #ob .st.spin img{animation:sp 1s ease}@keyframes sp{to{transform:rotateY(360deg)}}
 #ob .st.tilt img{animation:tl .9s ease}@keyframes tl{30%{transform:rotate(-7deg) scale(1.04)}65%{transform:rotate(4deg)}}
+#ob{overflow-y:auto;justify-content:safe center;padding:60px 0 70px;box-sizing:border-box}#ob .st.sm{width:min(50vw,210px);height:min(50vw,210px)}
+#ob .st.w2{width:min(88vw,400px);height:min(58vw,260px)}
+#ob .cd2{display:flex;gap:18px;margin-top:16px}#ob .cd2 div{text-align:center}#ob .cd2 b{display:block;font-family:Georgia,serif;font-weight:400;font-size:24px;color:#3a3c40;letter-spacing:.05em}#ob .cd2 span{font-size:11px;letter-spacing:.3em;color:#a6abb3}
+#ob .cdt{font-size:12px;letter-spacing:.25em;color:#9aa0a8;margin-top:10px}
+#ob .ph{width:150px;padding:6px 6px 8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 18px rgba(60,60,70,.1);transform:rotate(-2deg);margin-top:4px}
+#ob .ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+#ob .ag2{font-size:12px;letter-spacing:.3em;color:#9aa0a8;margin-top:14px}
 #ob .st.w{width:min(90vw,400px);height:min(60vw,270px)}
 #ob .st.hop img{animation:hp .7s ease}@keyframes hp{30%{transform:translateY(-22px)}55%{transform:translateY(0)}75%{transform:translateY(-7px)}}
 #ob h2{font-weight:400;font-size:21px;letter-spacing:.55em;padding-left:.55em;margin:34px 0 0;color:#3a3c40}
@@ -167,21 +174,21 @@ bunny:{x:460,y:588,t:'小兔挂件',type:'obj',img:'o_bunny.png',en:'little bunn
 '救助站新来一只兔子，我用你的名字叫它。',
 '它不怎么理人。挺像你的。',
 '挂件是照着它买的。一只给树，一只给你。']},
-bridge:{x:845,y:470,t:'清溪大桥',type:'estate',z:1.8},
-camera:{x:442,y:1146,t:'旧相册',type:'album'},
+bridge:{x:845,y:470,t:'清溪大桥',type:'obj',sub:'estate',img:'o_bridge.png',en:'qingxi bridge',fx:'glow',lines:['雪下大了。今晚哪儿都不去，就在家。','桥上的灯今晚亮到两点。','零点那会儿，我在你旁边。']},
+camera:{x:442,y:1146,t:'旧相册',type:'obj',sub:'album',img:'o_album.png',en:'old album',fx:'tilt',lines:['']},
 slippers:{x:260,y:1170,t:'两双拖鞋',type:'obj',img:'o_slip.png',en:'two pairs, one home',fx:'hop',lines:[
 '大的是我的，小的是你的。',
 '光脚踩瓷砖，凉。穿上。',
 '睡前门窗我都看过了。你睡吧。']},
-bowl:{x:537,y:1178,t:'双皮奶',z:3,lines:[
+bowl:{x:537,y:1178,t:'双皮奶',type:'obj',img:'o_bowl.png',en:'third try',fx:'hop',lines:[
 '第三次，这次成了。',
 '先尝一口。……甜不甜？',
 '小兔那只碗，只给你用。']},
-gift:{x:645,y:1132,t:'礼物',z:2.8,lines:[
+gift:{x:645,y:1132,t:'礼物',type:'obj',img:'o_gift.png',en:'not yet',fx:'tilt',lines:[
 '圣诞之前不许拆。',
 '摇也没用，听不出来。',
 '……给个提示。你在橱窗前停了五秒的那个。']},
-keys:{x:778,y:1322,t:'车钥匙',z:3,lines:[
+keys:{x:778,y:1322,t:'车钥匙',type:'obj',img:'o_keys.png',en:'always on time',fx:'swing',lines:[
 '周五三点半，校门口。',
 '下雨也去，下雪也去。',
 '车上睡着了也没事，到家我叫你。']},
@@ -219,7 +226,7 @@ sheet.classList.add('on')}
 function close(){sheet.classList.remove('on');clearTimeout(tm)}
 sheet.onclick=e=>{if(e.target===sheet)close()};
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-let tm;function tick(){const D=document.getElementById('cdD');if(!D||!sheet.classList.contains('on'))return;
+let tm;function tick(){const D=document.getElementById('cdD');if(!D||!(sheet.classList.contains('on')||ob.classList.contains('on')))return;
 const t=Date.UTC(2026,11,24,16,0,0)-Date.now();// 2026-12-25 00:00 UTC+8
 if(t<=0){document.getElementById('cdT').textContent='圣诞快乐，宝宝';['cdD','cdH','cdM','cdS'].forEach(i=>document.getElementById(i).textContent='0');return}
 const s=t/1000|0,p=n=>String(n).padStart(2,'0');D.textContent=s/86400|0;document.getElementById('cdH').textContent=p(s%86400/3600|0);document.getElementById('cdM').textContent=p(s%3600/60|0);document.getElementById('cdS').textContent=p(s%60);tm=setTimeout(tick,1000)}
@@ -227,11 +234,15 @@ const s=t/1000|0,p=n=>String(n).padStart(2,'0');D.textContent=s/86400|0;document
 
 // ===== object pages =====
 const ob=document.getElementById('ob');
-function openObj(k){const it=ITEMS[k];const n=(st['i_'+k]||0)%it.lines.length;
-ob.innerHTML='<button class="cl">关闭</button><div class="st'+(k==='slippers'?' w':'')+'" id="obS"><img src="'+it.img+'?v=2" alt="'+it.t+'"></div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln"></div><div class="sy" id="obY">'+it.lines[n]+'</div><div class="wh">—— 江寂川</div><div class="ds">'+it.lines.map((_,j)=>'<i'+(j===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻触它</div>';
-ob.classList.add('on');ob.querySelector('.cl').onclick=()=>ob.classList.remove('on');
+function openObj(k){const it=ITEMS[k];if(it.sub==='album')return openAlbum(k);const n=(st['i_'+k]||0)%it.lines.length;
+ob.innerHTML='<button class="cl">关闭</button><div class="st'+(k==='slippers'?' w':k==='bridge'?' w2':'')+'" id="obS"><img src="'+it.img+'?v=2" alt="'+it.t+'"></div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln"></div><div class="sy" id="obY">'+it.lines[n]+'</div><div class="wh">—— 江寂川</div><div class="ds">'+it.lines.map((_,j)=>'<i'+(j===n?' class="on"':'')+'></i>').join('')+'</div>'+(it.sub==='estate'?'<div class="cd2"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="cdt" id="cdT">距 2026-12-25 零点</div>':'')+'<div class="tp">轻触它</div>';
+ob.classList.add('on');if(it.sub==='estate')setTimeout(tick,30);ob.querySelector('.cl').onclick=()=>ob.classList.remove('on');
 const S=ob.querySelector('#obS'),Y=ob.querySelector('#obY');
 S.onclick=()=>{S.classList.remove(it.fx);void S.offsetWidth;S.classList.add(it.fx);const m=((st['i_'+k]||0)+1)%it.lines.length;st['i_'+k]=m;save();Y.style.opacity=0;setTimeout(()=>{Y.textContent=it.lines[m];Y.style.opacity=1;ob.querySelectorAll('.ds i').forEach((d,j)=>d.classList.toggle('on',j===m))},220)};}
+function openAlbum(k){const it=ITEMS[k];const n=(st.al||0)%ALBUM.length,A=ALBUM[n];
+ob.innerHTML='<button class="cl">关闭</button><div class="st sm" id="obS"><img src="'+it.img+'?v=2" alt="旧相册"></div><h2>旧相册</h2><div class="en">old album</div><div class="ln"></div><div class="ph" id="obP"><img src="'+A.i+'" alt=""></div><div class="ag2">'+A.a+'</div><div class="sy" style="min-height:3.2em;margin-top:8px">'+A.t+'</div><div class="ds">'+ALBUM.map((_,j)=>'<i'+(j===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻触相册，翻下一页</div>';
+ob.classList.add('on');ob.querySelector('.cl').onclick=()=>ob.classList.remove('on');
+const S=ob.querySelector('#obS');const go=()=>{S.classList.remove('tilt');void S.offsetWidth;S.classList.add('tilt');st.al=(n+1)%ALBUM.length;save();setTimeout(()=>openAlbum(k),300)};S.onclick=go;ob.querySelector('#obP').onclick=go;}
 // ===== zoom / pan =====
 const view=document.getElementById('view'),world=document.getElementById('world');scene.style.width=W+'px';scene.style.height=H+'px';
 let sc=1,tx=0,ty=0,mn=1,mx=3,moved=false;
