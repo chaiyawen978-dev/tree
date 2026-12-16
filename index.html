@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>初雪 · 迟宵的圣诞树</title>
-<link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" id="mf" href="manifest.json">
+<link rel="icon" href="favicon-tree.png">
+<link rel="apple-touch-icon" href="icon-tree-180.png">
+<link rel="manifest" id="mf" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
@@ -1514,15 +1514,20 @@ function musicTick(){
     mT+=b*BEAT; mIdx++; if(mIdx>=JB.length){mIdx=0; mStart+=mT; mT=0;}
   }
 }
+let mUser=false;
 function setMusic(on){
   musicOn=on; $('#music').classList.toggle('off',!on);
+  if(!on){ if(mTimer){clearInterval(mTimer);mTimer=null;}
+    if(AC&&musicG){ const old=musicG, t=AC.currentTime; try{ old.gain.cancelScheduledValues(t); old.gain.setValueAtTime(0,t); }catch(e){} setTimeout(()=>{ try{old.disconnect();}catch(e){} },80);
+      musicG=AC.createGain(); musicG.gain.value=0; musicG.connect(bus); }
+    return; }
   if(!ac()) return;
-  const t=AC.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setValueAtTime(musicG.gain.value,t);
-  if(on){ musicG.gain.linearRampToValueAtTime(ducked?0:.9,t+.8); if(!mTimer){mStart=t+.1;mIdx=0;mT=0;mTimer=setInterval(musicTick,90);musicTick();} }
-  else { musicG.gain.linearRampToValueAtTime(0,t+.5); setTimeout(()=>{ if(!musicOn&&mTimer){clearInterval(mTimer);mTimer=null;} },600); }
+  const t=AC.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setValueAtTime(0,t);
+  musicG.gain.linearRampToValueAtTime(ducked?0:.9,t+.8); if(!mTimer){mStart=t+.1;mIdx=0;mT=0;mTimer=setInterval(musicTick,90);musicTick();}
 }
 function duck(d){ ducked=d; if(!AC||!musicOn) return; const t=AC.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setValueAtTime(musicG.gain.value,t); musicG.gain.linearRampToValueAtTime(d?0:.9,t+.6); }
-$('#music').addEventListener('click',e=>{e.stopPropagation(); setMusic(!musicOn);});
+document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden){ try{AC.suspend();}catch(e){} } else { try{AC.resume();}catch(e){} } });
+$('#music').addEventListener('click',e=>{e.stopPropagation(); mUser=true; setMusic(!musicOn);});
 
 /* ================= CANVAS HELPERS ================= */
 function fitCanvas(c){ const w=innerWidth,h=innerHeight; c.width=w*DPR; c.height=h*DPR; c.style.width=w+'px'; c.style.height=h+'px'; const x=c.getContext('2d'); x.setTransform(DPR,0,0,DPR,0,0); return x; }
@@ -1608,7 +1613,7 @@ const audioOK=()=>AC&&AC.state==='running';
 // first touch anywhere: silently unlock audio, start music (never blocks)
 let unlocked=false;
 addEventListener('pointerdown',e=>{ if(unlocked) return; unlocked=true; ac();
-  if(!e.target.closest('#music')) setTimeout(()=>{ if(!musicOn) setMusic(true); },300); },{capture:true,passive:true});
+  if(!e.target.closest('#music')) setTimeout(()=>{ if(!musicOn&&!mUser) setMusic(true); },300); },{capture:true,passive:true});
 
 /* ================= TREE HOME ================= */
 const home=$('#home'), world=$('#world'), lit=$('#lit'), band=$('#band'), plateEl=$('#plate');
