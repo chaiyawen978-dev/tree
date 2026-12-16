@@ -10,7 +10,6 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" id="mf" href="manifest.json">
-<script>try{if(localStorage.getItem('cx_icon')==='pin'){document.getElementById('mf').href='manifest-pin.json';document.querySelector('link[rel=apple-touch-icon]').href='icon-pin-192.png';}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
@@ -690,18 +689,34 @@ body.inpage #zoomCtl{opacity:0;pointer-events:none}
 #wishBtn{top:calc(var(--st) + 12px);right:calc(var(--sr) + 158px);opacity:0;pointer-events:none;z-index:41}
 #wishBtn.show{opacity:1;pointer-events:auto}
 body.inpage #wishBtn{opacity:0;pointer-events:none}
-#wish{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(6,8,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .6s}
+#wish{position:fixed;inset:0;z-index:90;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(6,8,14,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .6s}
 #wish.on{opacity:1;pointer-events:auto}
-#wish .card{position:relative;width:min(84vw,330px);padding:34px 26px 24px;border-radius:6px;text-align:center;color:#3b362f;
-  background:radial-gradient(circle at 70% 15%,#fffdf8,#f6efe0 70%,#ede2cc);box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(160,140,110,.4);
-  transform:translateY(24px) scale(.96);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-#wish.on .card{transform:none}
-#wish .card::before{content:"";position:absolute;inset:8px;border:.5px solid rgba(176,138,82,.45);border-radius:3px;pointer-events:none}
-#wish .mc{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:30px;color:#9a7442;letter-spacing:.04em}
-#wish .star{font-size:20px;color:#b08a52;margin-bottom:6px}
-#wish .msg{margin:16px 0 18px;font-size:15px;line-height:1.95;letter-spacing:.05em;white-space:pre-line}
-#wish .sig{font-size:13px;color:#8a7a62;letter-spacing:.2em}
-#wish .tip{margin-top:16px;font-size:11px;color:#a99a80;letter-spacing:.2em}
+#wish .wi{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(var(--st,0px) + 40px) 22px 40px}
+#wish .wt{font-size:13px;letter-spacing:.24em;color:rgba(246,231,198,.9);text-align:center;line-height:1.9}
+#wish .wt em{display:block;font-family:"Cormorant Garamond",serif;font-size:22px;letter-spacing:.06em;color:#f6e7c6}
+#wLetter .mc{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:#9a7442;margin:-4px 0 6px;letter-spacing:.03em}
+#wLetter .dt{text-align:right;font-size:12px;letter-spacing:.2em;color:#a08e70;text-indent:0;margin-top:2px}
+#wLetter .ps{font-size:13px;color:#8a7a62;text-indent:0;margin-top:10px}
+#wEnv{position:relative;width:min(80vw,300px);aspect-ratio:3/2;margin:0 auto;perspective:900px;opacity:0;transform:translateY(26px) scale(.94);
+  transition:opacity .7s var(--soft),transform .9s cubic-bezier(.2,.8,.2,1)}
+#wEnv.in{opacity:1;transform:none}
+#wEnv.out{opacity:0;transform:translateY(46px) scale(.95)}
+#wEnv .eb{position:absolute;inset:0;border-radius:6px;background:linear-gradient(160deg,#fdfdfc,#e9e8e4);box-shadow:0 0 0 .5px rgba(150,155,165,.55),0 18px 36px rgba(80,70,60,.18)}
+#wEnv .ep{position:absolute;left:7%;right:7%;top:7%;height:70%;border-radius:3px;background:linear-gradient(#fffdf8,#f6f0e3);box-shadow:0 0 0 .5px rgba(185,146,87,.35);transition:transform .9s cubic-bezier(.2,.8,.2,1) .25s}
+#wEnv.open .ep{transform:translateY(-38%);z-index:1}
+#wEnv .ef{position:absolute;inset:0;border-radius:6px;background:linear-gradient(175deg,#ffffff,#f0efeb);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);z-index:2}
+#wEnv .ef::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.6%,rgba(150,155,165,.35) 50%,transparent 50.4%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,rgba(150,155,165,.35) 50%,transparent 50.4%) right/50% 100% no-repeat}
+#wEnv .fl{position:absolute;left:0;right:0;top:0;height:56%;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#f4f3f0,#e4e2dd);transform-origin:50% 0;z-index:3;
+  transition:transform .75s cubic-bezier(.4,0,.2,1),z-index 0s .38s,opacity .45s var(--soft) .3s}
+#wEnv.open .fl{transform:rotateX(180deg);z-index:0;opacity:0}
+#wSeal{position:absolute;left:50%;top:56%;width:60px;height:60px;margin:-30px 0 0 -30px;z-index:4;background:none;border:0;padding:0;cursor:pointer;animation:sealp 2.4s ease-in-out infinite}
+#wSeal .sh{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s var(--soft)}
+#wSeal .sh svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1.5px 1px rgba(70,45,15,.35)) drop-shadow(0 4px 6px rgba(70,45,15,.15))}
+#wSeal .l{clip-path:polygon(0 0,53% 0,46% 27%,57% 45%,44% 66%,54% 100%,0 100%)}
+#wSeal .r{clip-path:polygon(53% 0,100% 0,100% 100%,54% 100%,44% 66%,57% 45%,46% 27%)}
+#wEnv.broken #wSeal{animation:none;pointer-events:none}
+#wEnv.broken #wSeal .l{transform:translate(-22px,50px) rotate(-40deg);opacity:0}
+#wEnv.broken #wSeal .r{transform:translate(24px,56px) rotate(36deg);opacity:0}
 #wset{position:fixed;inset:0;z-index:91;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,8,14,.45);opacity:0;pointer-events:none;transition:opacity .35s}
 #wset.on{opacity:1;pointer-events:auto}
 #wset .sh{width:min(100vw,460px);padding:20px 20px calc(var(--sb,0px) + 22px);border-radius:18px 18px 0 0;background:#f8f4ec;color:#3b362f;transform:translateY(30px);transition:transform .35s}
@@ -713,10 +728,6 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wset .row{display:flex;gap:10px;margin-top:16px}
 #wset button{flex:1;padding:11px 0;border-radius:999px;border:.5px solid #c9b48e;background:#fff;color:#5a4a33;font-size:14px}
 #wset button.pr{background:#3b362f;color:#f6e7c6;border-color:#3b362f}
-#wset .ic{display:flex;gap:12px;margin-top:6px}
-#wset .ic div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:12px;border:1px solid transparent;font-size:12px;color:#6b5f4e}
-#wset .ic div.on{border-color:#b08a52;background:#fff}
-#wset .ic img{width:56px;height:56px;border-radius:14px}
 </style>
 </head>
 <body>
@@ -763,13 +774,27 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 </button>
 <div id="zoomCtl" aria-label="缩放"><button id="zIn" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 6.5v11M6.5 12h11"/></svg></button><i></i><button id="zOut" aria-label="缩小" disabled><svg viewBox="0 0 24 24"><path d="M6.5 12h11"/></svg></button><i></i><button id="zFit" aria-label="复原"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M10 19H5v-5M19 5l-5.2 5.2M5 19l5.2-5.2"/></svg></button></div>
 <button id="wishBtn" class="round" aria-label="圣诞祝福"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e7c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></button>
-<div id="wish"><div class="card"><div class="star">✦</div><div class="mc">Merry Christmas</div><div class="msg" id="wishMsg"></div><div class="sig">—— 迟宵</div><div class="tip">轻点任意处收起</div></div></div>
+<div id="wish"><div class="wi">
+  <div class="wt" id="wTip"><em>Merry Christmas</em>迟宵给你寄了一封信<br>轻点火漆印，拆开它</div>
+  <div id="wEnv"><div class="eb"></div><div class="ep"></div><div class="ef"></div><div class="fl"></div><button id="wSeal" aria-label="火漆印"></button></div>
+  <div class="letter" id="wLetter" style="display:none">
+    <div class="paper" aria-hidden="true"></div>
+    <div class="mc">Merry Christmas</div>
+    <h3>致 我的宝宝</h3>
+    <p>圣诞快乐。</p>
+    <p>树上的灯我都点亮了，星星挂在最高的那根树枝上，你一抬头就能看见。外面在下雪，屋子里很暖，因为你在。</p>
+    <p>我不太会说好听的话，礼物也挑了很久。最后想了想，最想送你的，其实是往后每一个圣诞节的我。</p>
+    <p>今天不许熬夜，不许不吃饭，想我的时候就看看这棵树。</p>
+    <p class="sig">—— 迟宵</p>
+    <p class="dt" id="wDate"></p>
+    <p class="ps" id="wPs"></p>
+  </div>
+  <div class="tip" id="wClose" style="display:none;color:rgba(246,231,198,.75)">轻点空白处收起</div>
+</div></div>
 <div id="wset"><div class="sh">
   <h3>圣诞祝福</h3><div class="g">在这个时间段里打开圣诞树，迟宵会给你一句圣诞快乐（每天一次）。</div>
   <label>开始</label><input type="datetime-local" id="wsA">
   <label>结束</label><input type="datetime-local" id="wsB">
-  <label>桌面图标（下次「添加到主屏幕」时生效）</label>
-  <div class="ic"><div data-i="star"><img src="icon-star-192.png" alt="">水晶星</div><div data-i="pin"><img src="icon-pin-192.png" alt="">星星和木簪</div></div>
   <div class="row"><button id="wsPrev">现在看看</button><button class="pr" id="wsSave">保存</button></div>
 </div></div>
 <a id="xBtn" class="round" href="x/#/home" aria-label="初雪的推特"><svg viewBox="0 0 24 24" fill="#f6e7c6"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
@@ -2350,29 +2375,31 @@ window.__tree={lightUp,openPage,closePage,layout};
 <script>
 (function(){
   const $=q=>document.querySelector(q);
-  const LINES=['圣诞快乐。\n今年的第一场雪，是和你一起看的。\n以后每一场都想这样。','圣诞快乐，宝宝。\n星星我挂在最高那根了，\n你一抬头就能看到。','圣诞快乐。\n礼物在树下，\n最大的那个是我。','今天不许熬夜。\n圣诞快乐。\n明年、后年，也要跟我说这句。','圣诞快乐。\n我不太会说好听的话，\n只会一直在。'];
+  const PS=['P.S. 礼物在树下，最大的那个是我。','P.S. 明年、后年，也要跟我说圣诞快乐。','P.S. 今年的初雪，是和你一起看的。','P.S. 我把这封信折了三次，每次都想再多写一句。'];
   const K='cx_wish_v1';
   const def={a:'2026-12-25T00:00',b:'2026-12-25T23:59',last:''};
   const get=()=>{try{return Object.assign({},def,JSON.parse(localStorage.getItem(K))||{});}catch(e){return Object.assign({},def);}};
   const put=v=>{try{localStorage.setItem(K,JSON.stringify(v));}catch(e){}};
   const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-  function show(){ $('#wishMsg').textContent=LINES[Math.random()*LINES.length|0]; $('#wish').classList.add('on'); }
-  $('#wish').addEventListener('click',()=>$('#wish').classList.remove('on'));
+  const W=$('#wish'), E=$('#wEnv'), SB=$('#wSeal'), WL=$('#wLetter'); let ws=0, wt=[];
+  (function(){ const sv=document.querySelector('#letter .seal')||document.querySelector('#sealBtn .sh svg'); if(sv){ const h=sv.outerHTML.replace(/id="waxG2?"/,'id="waxW1"').replace(/url\(#waxG2?\)/,'url(#waxW1)'); SB.innerHTML=`<span class="sh l">${h}</span><span class="sh r">${h.replace(/waxW1/g,'waxW2')}</span>`; } })();
+  function wreset(){ wt.forEach(clearTimeout); wt=[]; ws=0; E.className=''; E.style.display=''; WL.classList.remove('in'); WL.style.display='none'; $('#wTip').style.display=''; $('#wClose').style.display='none'; W.scrollTop=0; }
+  function show(){ wreset(); const d=new Date(); $('#wDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'; $('#wPs').textContent=PS[Math.random()*PS.length|0];
+    W.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>E.classList.add('in'))); }
+  SB.addEventListener('click',e=>{ e.stopPropagation(); if(ws) return; ws=1; try{ crackSound(); }catch(_){} E.classList.add('broken'); $('#wTip').style.display='none';
+    wt.push(setTimeout(()=>E.classList.add('open'),260)); wt.push(setTimeout(()=>E.classList.add('out'),1050));
+    wt.push(setTimeout(()=>{ E.style.display='none'; WL.style.display=''; $('#wClose').style.display=''; requestAnimationFrame(()=>requestAnimationFrame(()=>WL.classList.add('in'))); },1550)); });
+  W.addEventListener('click',e=>{ if(e.target.closest('#wLetter,#wEnv')) return; W.classList.remove('on'); setTimeout(wreset,600); });
   window.wishCheck=function(){ const v=get(); const now=Date.now(), A=new Date(v.a).getTime(), B=new Date(v.b).getTime();
     if(isNaN(A)||isNaN(B)||now<A||now>B||v.last===today()||document.body.classList.contains('inpage')) return;
     v.last=today(); put(v); show(); };
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&$('#wishBtn').classList.contains('show')) wishCheck(); });
-  let icon='star'; try{ icon=localStorage.getItem('cx_icon')||'star'; }catch(e){}
-  const paintIc=()=>document.querySelectorAll('#wset .ic div').forEach(d=>d.classList.toggle('on',d.dataset.i===icon));
-  document.querySelectorAll('#wset .ic div').forEach(d=>d.addEventListener('click',()=>{icon=d.dataset.i;paintIc();}));
-  $('#wishBtn').addEventListener('click',e=>{ e.stopPropagation(); const v=get(); $('#wsA').value=v.a; $('#wsB').value=v.b; paintIc(); $('#wset').classList.add('on'); });
+  $('#wishBtn').addEventListener('click',e=>{ e.stopPropagation(); const v=get(); $('#wsA').value=v.a; $('#wsB').value=v.b; $('#wset').classList.add('on'); });
   $('#wset').addEventListener('click',e=>{ if(e.target.id==='wset') $('#wset').classList.remove('on'); });
   $('#wsPrev').addEventListener('click',()=>{ $('#wset').classList.remove('on'); setTimeout(show,250); });
   $('#wsSave').addEventListener('click',()=>{ const v=get(); const a=$('#wsA').value, b=$('#wsB').value;
     if(!a||!b||new Date(b)<=new Date(a)){ alert('结束时间要晚于开始时间'); return; }
     if(a!==v.a||b!==v.b) v.last=''; v.a=a; v.b=b; put(v);
-    try{ localStorage.setItem('cx_icon',icon); }catch(e){}
-    $('#mf').href=icon==='pin'?'manifest-pin.json':'manifest.json'; document.querySelector('link[rel=apple-touch-icon]').href=icon==='pin'?'icon-pin-192.png':'apple-touch-icon.png';
     $('#wset').classList.remove('on'); setTimeout(wishCheck,300); });
   if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
