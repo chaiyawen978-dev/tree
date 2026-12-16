@@ -5,6 +5,9 @@
 <meta name="theme-color" content="#0b0d10">
 <title>Raymond Augustine · 沉默者的冬夜</title>
 <link rel="icon" href="icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#060708">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png?v=2">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -222,4 +225,5 @@ for(let i=0;i<70;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.
 document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').style.opacity=on?1:.45};
 </script>
 <script src="letters.js?v=1"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
