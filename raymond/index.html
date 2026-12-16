@@ -84,11 +84,38 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #splash .n{font-family:Georgia,serif;font-size:13px;letter-spacing:.55em;color:#9a8a68;margin-top:22px;padding-left:.55em;opacity:0;animation:fi 1s 1.9s forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
 @keyframes fi{to{opacity:1}}@keyframes ln{to{width:120px}}
+
+#top{position:fixed;left:18px;right:18px;top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between;font-family:Georgia,serif;font-size:10.5px;letter-spacing:.32em;color:#d9c9a3;padding-bottom:10px;border-bottom:.5px solid rgba(216,180,106,.4);z-index:6;pointer-events:none;text-shadow:0 1px 6px #000}
+#bar{position:fixed;right:16px;top:calc(48px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px;z-index:6}
+#bar button{width:40px;height:40px;border-radius:50%;border:.6px solid rgba(216,180,106,.55);background:rgba(8,9,11,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;transition:opacity .3s,background .3s}
+#bar svg{width:18px;height:18px;fill:none;stroke:#d8b46a;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+#bar button.off{opacity:.4}#bar button.pl{background:rgba(216,180,106,.18)}
+#np{position:fixed;right:64px;top:calc(148px + env(safe-area-inset-top));display:none;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border:.6px solid rgba(216,180,106,.4);border-radius:20px;background:rgba(8,9,11,.6);z-index:6;font-size:12px;letter-spacing:.15em;color:#e8dcc2}
+#np.on{display:flex}#np button{border:0;background:none;color:#d8b46a;font-size:12px;letter-spacing:.1em;padding:0 8px;height:40px}
+#ob{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;overflow-y:auto;justify-content:safe center;padding:64px 0 60px;background:radial-gradient(ellipse at 50% 35%,#16151a,#07080a 70%);color:#e8dcc2}
+#ob>*{flex-shrink:0}#ob.on{display:flex;animation:obi .5s ease}@keyframes obi{from{opacity:0}}
+#ob .cl{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:.6px solid rgba(216,180,106,.55);background:rgba(8,9,11,.6);color:#d8b46a;font-size:18px;z-index:2}
+#ob .st{width:min(78vw,330px);aspect-ratio:1;cursor:pointer;position:relative}
+#ob .st img{width:100%;height:100%;display:block;animation:fl 5s ease-in-out infinite;transform-origin:50% 0}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#ob .st.glow img{animation:gw 1s ease}@keyframes gw{40%{filter:brightness(1.35) drop-shadow(0 0 18px rgba(255,214,140,.6))}}
+#ob .st.swing img{animation:sw 1.2s ease}@keyframes sw{20%{transform:rotate(9deg)}45%{transform:rotate(-7deg)}70%{transform:rotate(3deg)}}
+#ob .st.spin img{animation:sp 1s ease}@keyframes sp{to{transform:rotateY(360deg)}}
+#ob .st.tilt img{animation:tl .9s ease}@keyframes tl{30%{transform:rotate(-6deg) scale(1.04)}65%{transform:rotate(3deg)}}
+#ob .st.hop img{animation:hp .7s ease}@keyframes hp{30%{transform:translateY(-16px)}60%{transform:none}80%{transform:translateY(-5px)}}
+#ob .ey{font-family:Georgia,serif;font-size:10px;letter-spacing:.45em;color:#a8946c;margin-top:8px}
+#ob h2{font-weight:500;font-size:22px;letter-spacing:.5em;padding-left:.5em;margin-top:10px;color:#f1e6cd}
+#ob .en{font-family:Georgia,serif;font-style:italic;font-size:12.5px;letter-spacing:.14em;color:#b89c62;margin-top:8px}
+#ob .ln{display:flex;align-items:center;gap:10px;margin:20px 0 18px;color:#b89c62;font-size:9px}#ob .ln:before,#ob .ln:after{content:"";width:56px;height:.5px;background:rgba(216,180,106,.45)}
+#ob .sy{max-width:310px;min-height:4.4em;text-align:center;font-size:16px;line-height:2;letter-spacing:.06em;padding:0 22px;transition:opacity .25s;color:#efe5cf}
+#ob .wh{font-family:Georgia,serif;font-style:italic;font-size:14px;color:#b89c62;margin-top:10px}
+#ob .ds{display:flex;gap:7px;margin-top:18px}#ob .ds i{width:4px;height:4px;border-radius:50%;background:#3a342a}#ob .ds i.on{background:#d8b46a}
+#ob .tp{margin-top:16px;font-size:11px;letter-spacing:.35em;color:#6f6450}
 </style></head><body>
 <div id="view"><div id="world"><div id="scene"><div id="vign"></div></div></div></div>
 <canvas id="snow"></canvas>
 
-<button id="snowBtn" class="rb" aria-label="雪">❄</button><button id="mailBtn" class="rb" aria-label="节日的信">✉</button><div id="zoom"><button class="rb" id="zIn" aria-label="放大">＋</button><button class="rb" id="zOut" aria-label="缩小">－</button></div>
+<div id="top"><span>DOMAINE AUGUSTINE</span><span>DECEMBER · 2026</span></div><div id="bar"><button id="mailBtn" aria-label="信匣"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="1"/><path d="M4 6.5l8 6 8-6"/></svg></button><button id="snowBtn" aria-label="雪"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.6 4.6L12 6l2.4-1.4M9.6 19.4L12 18l2.4 1.4"/></svg></button><button id="musBtn" aria-label="音乐"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button></div><div id="np"><span id="npT"></span><button id="npN">下一首 ›</button></div><audio id="au" preload="none"></audio><div id="ob"></div><div id="zoom"><button class="rb" id="zIn" aria-label="放大">＋</button><button class="rb" id="zOut" aria-label="缩小">－</button></div>
 <div id="hint">点一点发光的地方 · 双指可缩放<small>Domaine Augustine · Yvelines</small></div>
 <div id="sheet"><div class="card" id="card"></div></div>
 <div id="splash"><svg viewBox="0 0 64 96"><path class="tr" d="M32 10L16 36h8L10 60h10L4 86h56L44 60h10L40 36h8z"/><circle class="sd" cx="32" cy="6" r="2"/></svg><div class="n">RAYMOND</div></div>
@@ -96,43 +123,54 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 const W=1086,H=1448;
 // x,y in source pixels; crop center & zoom for detail
 const ITEMS={
-star:{x:500,y:105,t:'黑卡',en:'Chairman Augustine',type:'card'},
-glasses:{x:445,y:478,t:'金丝眼镜',en:'Gold-rimmed Spectacles',z:3.2,lines:[
-'别碰。……算了，你要戴就戴。度数很浅，看文件用的。',
-'摘下来的时候，我通常已经不打算再谈下去了。所以董事会很怕看到我摘眼镜。',
-'你倒是一点都不怕。还伸手来摘。',
-'镜片上有雾，是你刚才呵的气。我没擦，留着。',
-'把它挂在树上？……随你。圣诞夜我不看文件。']},
-locket:{x:541,y:372,t:'银质吊坠盒',en:'My Mother\u2019s Locket',z:3.4,lines:[
-'这是我母亲的。里面那张照片，我很多年没打开看过。',
-'她走的那年冬天，庄园里没有人敢提圣诞。后来就成了习惯。',
-'今年是你说要挂树的。我没有拒绝。……我也不知道为什么。',
-'她会喜欢你。她喜欢不怕我的人，这样的人很少。',
-'别问了。……挂高一点，靠近灯的地方。']},
-cane:{x:350,y:705,t:'黑檀木手杖',en:'The Ebony Cane',z:2.3,lines:[
-'我不需要它走路。它只是让对面的人知道，谈话该结束了。',
-'敲两下，Aegis 的人就会进来。敲三下……你不需要知道。',
-'你拿着它比划什么。重，小心砸到脚。',
-'银柄是冷的。握久了，会被手焐热——你试过的，你知道。',
-'今晚把它靠在树边。这是它第一次不用做任何事。']},
-fox:{x:648,y:962,t:'铂金狐狸',en:'Gaspard\u2019s Gift',z:3.2,lines:[
-'Gaspard 寄来的。卡片上写：「给你的树，免得它太像你——全黑。」',
-'他让我转告你：圣诞快乐，以及「Ray 要是不讲理，打给我」。',
-'不用打给他。他只会站在旁边笑。',
-'他说我堕落了。……他说得对，但这句话不许传出去。',
-'挂在最低的那根枝上。我不想抬头就看见他那张狐狸脸。']},
-gloves:{x:790,y:1076,t:'小羊皮手套',en:'Black Lambskin Gloves',z:2.4,lines:[
-'签字、握手、见我不想碰的人，我都戴着它。',
-'在你面前我会摘下来。你应该已经注意到了。',
-'外面零下三度。出门之前，先把它戴上——你的手太凉。',
-'太大了？我知道。让人照你的尺寸做一副，明早送到。',
-'……别塞进口袋里不还。算了，你留着吧。']},
-sofa:{x:950,y:1275,t:'书房里的沙发',en:'Your Seat in My Study',z:2.1,lines:[
-'书房里只有这一张沙发是软的，是为你放的。',
-'我开会的时候，你就坐在那里看书。不用说话，我知道你在。',
-'你睡着了。书掉了两次，我捡的。毯子也是我盖的。',
-'看到哪一页了？……别折角，我给你拿书签。',
-'今晚没有视频会议。坐过来一点，这里暖。']},
+card:{x:500,y:105,t:'黑卡',en:'Augustine Holdings · Black',type:'obj',img:'o_card.jpg',fx:'spin',lines:[
+'拿着。欧洲任何一家店都认这张卡。',
+'别看价格。看价格是我的事。',
+'密码是你的生日。……不用问我怎么知道的。',
+'刷多少都不会有人打电话给你。有人打，我会处理那个人。',
+'圣诞礼物自己挑。挑不出来，就把店买下来再慢慢挑。']},
+glasses:{x:445,y:478,t:'金丝眼镜',en:'Gold-rimmed Spectacles',type:'obj',img:'o_glasses.jpg',fx:'tilt',lines:[
+'别碰。……算了。度数很浅，看文件用的。',
+'我摘下它的时候，通常是不打算再谈了。董事会都知道。',
+'只有你敢伸手来摘。',
+'镜片上有雾，是你呵的气。我没擦。',
+'挂到树上？随你。今晚我不看文件。']},
+locket:{x:541,y:372,t:'银质吊坠',en:'My Mother\u2019s Locket',type:'obj',img:'o_locket.jpg',fx:'swing',lines:[
+'我母亲的。里面的照片，我很多年没打开过。',
+'她走的那年冬天，庄园里没人再提圣诞。',
+'今年是你说要挂树的。我答应了。',
+'她会喜欢你。她喜欢不怕我的人。',
+'别问了。挂高一点，靠近灯。']},
+cane:{x:350,y:705,t:'黑檀木手杖',en:'The Ebony Cane',type:'obj',img:'o_cane.jpg',fx:'tilt',lines:[
+'我不需要它走路。它只是告诉对面的人，谈话结束了。',
+'敲两下，Aegis 的人会进来。敲三下，你不需要知道。',
+'重。拿稳，别砸到脚。',
+'银柄是冷的。你握过，你知道它后来会变暖。',
+'今晚把它靠在树边。它第一次不用做任何事。']},
+fox:{x:648,y:962,t:'铂金狐狸',en:'Gaspard\u2019s Gift',type:'obj',img:'o_fox.jpg',fx:'swing',lines:[
+'Gaspard 寄的。卡片上写：「免得你的树和你一样，全黑。」',
+'他让我转告你：Ray 要是不讲理，打给他。',
+'不用打。他只会站在旁边笑。',
+'他说我变了。这句话不许传出去。',
+'挂最低那根枝上。我不想一抬头就看见他。']},
+gloves:{x:790,y:1076,t:'小羊皮手套',en:'Black Lambskin Gloves',type:'obj',img:'o_gloves.jpg',fx:'hop',lines:[
+'签字，握手，见不想碰的人，我都戴着。',
+'在你面前我会摘下来。你应该注意到了。',
+'外面零下三度。出门前戴上，你的手太凉。',
+'太大了。我让人按你的尺寸做一副，明早送到。',
+'……不还也行。留着。']},
+sofa:{x:950,y:1275,t:'书房的沙发',en:'Your Seat in My Study',type:'obj',img:'o_sofa.jpg',fx:'hop',lines:[
+'书房里只有这一张是软的。为你放的。',
+'我开会，你看书。不用说话，我知道你在。',
+'你睡着了。书掉了两次，我捡的。毯子也是。',
+'看到哪页了？别折角，书签在扶手上。',
+'今晚没有会议。坐过来，这里暖。']},
+tree:{x:470,y:250,t:'圣诞树',en:'The First Tree in Years',type:'obj',img:'o_tree.jpg',fx:'glow',lines:[
+'庄园十二年没有过树。你说缺一棵，我说好。',
+'我很少答应没评估过的事。这是第一件。',
+'灯是暖色的。你说冷光像我的办公室。',
+'挂歪了。……不用改，就这样。',
+'明年还放。不用再问我。']},
 forest:{x:905,y:330,t:'奥古斯丁庄园',en:'Domaine Augustine · Yvelines',type:'estate',z:1.5},
 letter:{x:387,y:1225,t:'节日的信',en:'Lettres d\u2019Augustine',type:'box'}
 };
@@ -146,7 +184,7 @@ const bw=z*100, bh=bw*(H/W)*(4/3);
 const bx=(px*bw/100-50)/(bw-100)*100, by=(py*bh/100-50)/(bh-100)*100;
 return '<div class="crop" style="background-size:'+bw+'% '+bh+'%;background-position:'+Math.max(0,Math.min(100,bx))+'% '+Math.max(0,Math.min(100,by))+'%"></div>'}
 function head(it){return '<button class="x" aria-label="关闭">×</button><h2>'+it.t+'</h2><div class="en">'+it.en+'</div>'}
-function open(k){const it=ITEMS[k];if(it.type==='box')return window.openBox();let h=head(it);
+function open(k){const it=ITEMS[k];if(it.type==='box')return window.openBox();if(it.type==='obj')return openObj(k);let h=head(it);
 if(it.lines){const i=(st['i_'+k]||0)%it.lines.length;h+=crop(it)+'<div class="say" id="say">'+it.lines[i]+'</div><div class="who">— Raymond</div><div class="tip">轻点卡片，听他再说一句</div>';
 card.innerHTML=h;card.onclick=e=>{if(e.target.closest('.x'))return;st['i_'+k]=((st['i_'+k]||0)+1)%it.lines.length;save();const s=document.getElementById('say');s.style.opacity=0;setTimeout(()=>{s.textContent=it.lines[st['i_'+k]];s.style.opacity=1},180)};}
 else if(it.type==='card'){h+='<div class="bc"><div class="m">AUGUSTINE HOLDINGS</div><svg class="crest" viewBox="0 0 40 40" fill="none" stroke="#b89c62" stroke-width="1.2"><path d="M20 3 L35 10 V21 C35 30 28 35 20 37 C12 35 5 30 5 21 V10 Z"/><path d="M13 29 L20 11 L27 29 M15.5 23 H24.5"/></svg><div class="n">Raymond Augustine</div><div class="r">雷蒙德 · 奥古斯丁</div><div class="h">193 cm</div></div>'
@@ -222,8 +260,21 @@ const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],on=tru
 function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
 for(let i=0;i<70;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.5,v:Math.random()*.0012+.0006,d:Math.random()*6});
 (function f(){cx.clearRect(0,0,cv.width,cv.height);if(on&&!sheet.classList.contains('on')){cx.fillStyle='rgba(235,238,242,.75)';for(const p of fl){p.y+=p.v;p.d+=.01;if(p.y>1){p.y=0;p.x=Math.random()}cx.beginPath();cx.arc((p.x+Math.sin(p.d)*.01)*cv.width,p.y*cv.height,p.r*devicePixelRatio,0,7);cx.fill()}}requestAnimationFrame(f)})();
-document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').style.opacity=on?1:.45};
+document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').classList.toggle('off',!on)};
+// object pages
+const ob=document.getElementById('ob');
+function openObj(k){const it=ITEMS[k],n=(st['i_'+k]||0)%it.lines.length;
+ob.innerHTML='<button class="cl" aria-label="关闭">×</button><div class="st" id="obS"><img src="'+it.img+'?v=1" alt=""></div><div class="ey">DOMAINE AUGUSTINE</div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln">✦</div><div class="sy" id="obY">「'+it.lines[n]+'」</div><div class="wh">— Raymond</div><div class="ds">'+it.lines.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻点它</div>';
+ob.classList.add('on');ob.scrollTop=0;ob.querySelector('.cl').onclick=()=>ob.classList.remove('on');
+const S=ob.querySelector('#obS'),Y=ob.querySelector('#obY');
+const go=()=>{S.classList.remove(it.fx);void S.offsetWidth;S.classList.add(it.fx);const m=((st['i_'+k]||0)+1)%it.lines.length;st['i_'+k]=m;save();Y.style.opacity=0;setTimeout(()=>{Y.textContent='「'+it.lines[m]+'」';Y.style.opacity=1;ob.querySelectorAll('.ds i').forEach((d,i)=>d.classList.toggle('on',i===m))},220)};
+S.onclick=go;Y.onclick=go}
+// music
+const TR=[['平安夜','music/1.mp3'],['我们祝你圣诞快乐','music/2.mp3'],['圣诞树','music/3.mp3']];let ti=0;const au=document.getElementById('au'),mb=document.getElementById('musBtn'),np=document.getElementById('np');
+function play(i){ti=(i+TR.length)%TR.length;au.src=TR[ti][1];document.getElementById('npT').textContent='♪ '+TR[ti][0];au.play().catch(()=>{});mb.classList.add('pl');np.classList.add('on')}
+mb.onclick=()=>{if(au.paused){au.src?au.play():play(ti);mb.classList.add('pl');np.classList.add('on')}else{au.pause();mb.classList.remove('pl');np.classList.remove('on')}};
+document.getElementById('npN').onclick=()=>play(ti+1);au.onended=()=>play(ti+1);
 </script>
-<script src="letters.js?v=1"></script>
+<script src="letters.js?v=2"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>

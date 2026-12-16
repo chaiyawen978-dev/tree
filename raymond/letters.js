@@ -1,86 +1,89 @@
-// Raymond festival letters: full-screen envelope -> letter, hand-drawn line art
+// Raymond festival letters: archive list -> envelope -> letter (Domaine Augustine style)
 (function(){
-const INK='#3b3329',GOLD='#a8843f';
-const g=(s,c,w)=>'<g fill="none" stroke="'+(c||INK)+'" stroke-width="'+(w||1.1)+'" stroke-linecap="round" stroke-linejoin="round">'+s+'</g>';
-const ART={
-ny:g('<circle cx="100" cy="62" r="30"/><circle cx="100" cy="62" r="26" stroke-width=".6"/><path d="M100 32v-6M96 24h8a4 4 0 0 1-8 0"/><path d="M100 62V42M100 62l9-4"/><path d="M100 39v3M100 82v3M74 62h3M123 62h3M87 39.5l1.5 2.6M113 39.5l-1.5 2.6M87 84.5l1.5-2.6M113 84.5l-1.5-2.6" stroke-width=".8"/><path d="M104 20c14-4 30 2 38 12s10 26 2 34" stroke-dasharray="2 3" stroke-width=".8"/>')+g('<path d="M40 30l4 4M44 30l-4 4M42 26v12M36 32h12M160 22v10M155 27h10M152 21l3 3M168 21l-3 3M150 96v8M146 100h8" stroke-width=".8"/>',GOLD)+'<circle cx="100" cy="62" r="2" fill="'+INK+'"/>',
-val:g('<path d="M100 44c-8 0-12 6-9 11 3 5 12 5 14-1 2-5-3-9-7-7-3 2-2 6 1 6"/><path d="M91 55c-6 4-6 13 0 17 6 4 16 3 20-3 4-6 2-14-3-16"/><path d="M86 52c-6 6-4 20 6 24M114 50c6 6 4 20-6 24"/><path d="M100 76c0 12-2 24-6 34"/><path d="M97 92c-10-6-18-2-20 4 8 2 15 0 20-4zM96 100c8-6 16-4 18 2-8 2-14 0-18-2z"/>')+g('<path d="M60 96c10 10 26 12 34 6M140 96c-10 10-26 12-34 6M88 104l-6 12M112 104l6 12" stroke-width=".9"/>',GOLD),
-spring:g('<rect x="70" y="34" width="44" height="64" rx="3"/><path d="M70 48c14 10 30 10 44 0"/>')+g('<circle cx="92" cy="54" r="7"/><path d="M89 57l3-7 3 7M90 55h4" stroke-width=".8"/><path d="M76 82h32M76 88h32" stroke-width=".6"/>',GOLD)+g('<path d="M140 14v14"/><ellipse cx="140" cy="44" rx="14" ry="16"/><path d="M134 28h12M134 60h12M140 60v12M137 72l3 8 3-8M132 31c-4 8-4 18 0 26M148 31c4 8 4 18 0 26" stroke-width=".9"/>','#9b2a22'),
-lantern:g('<path d="M30 112c2-30 0-60 4-96M36 60c10-6 22-8 34-6M34 40c-8-4-14-4-20 0M170 112c-2-30 0-60-4-96M164 50c-12-4-24-4-36 2M166 34c8-4 14-4 20 0M60 112c1-12 1-22 3-30M140 112c-1-12-1-22-3-30"/><path d="M80 104c6 4 34 4 40 0M84 104c0 6 6 8 16 8s16-2 16-8"/><circle cx="94" cy="102" r="3" stroke-width=".7"/><circle cx="104" cy="101" r="3" stroke-width=".7"/>')+g('<path d="M50 56v8M116 52v8M148 40v8M64 30v6"/><ellipse cx="50" cy="70" rx="5" ry="6"/><ellipse cx="116" cy="66" rx="5" ry="6"/><ellipse cx="148" cy="54" rx="5" ry="6"/><ellipse cx="64" cy="41" rx="4" ry="5"/>',GOLD,.9),
-'520':g('<path d="M64 112L132 26"/><path d="M132 26c4-6 12-8 16-4 3 3 1 8-4 8"/><path d="M128 31l6 3" stroke-width="2.4"/><path d="M62 112l2 4"/>')+g('<path d="M84 56c-6 0-9 5-6 9 3 3 9 3 10-2 1-4-3-6-5-4"/><path d="M78 64c-4 4-2 12 4 13 7 1 12-4 11-10M80 76c-4 10-10 22-18 30M74 92c-8-2-14 2-14 6 6 1 11-1 14-6z"/>','#7a2230'),
-qixi:g('<path d="M10 112L44 20h112l34 92M44 20l20 92M156 20l-20 92M100 20v92M27 66h146" stroke-width=".7"/>')+g('<path d="M50 34c30 20 70 28 110 30" stroke-dasharray="1 4" stroke-width="1.6"/><path d="M70 44l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM134 52l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',GOLD,.9)+g('<path d="M96 92c4-4 10-4 14 0l12-4-10 6c0 4-4 6-8 6l-8 6 4-8c-2-1-4-3-4-6z"/>'),
-mid:g('<circle cx="134" cy="38" r="20"/><path d="M126 30a4 4 0 1 0 1 0M140 44a3 3 0 1 0 1 0" stroke-width=".6"/>',GOLD)+g('<path d="M30 112V70h60v42M30 84h60M44 70V58h32v12M52 96h16"/><path d="M96 112c0-10-4-18-2-30 2 12 8 20 6 30M110 112c0-8-6-16-4-26 3 10 10 18 8 26M150 112c0-12-6-22-4-34 3 12 10 22 8 34M170 112c0-8-4-14-3-22 3 8 7 14 6 22" stroke-width=".9"/><path d="M14 112h176"/>'),
-xmas:g('<path d="M100 22l-24 30h12l-20 26h14l-22 28h80l-22-28h14l-20-26h12z"/><path d="M96 106v8h8v-8"/><path d="M84 72l6 2M110 60l6-2M78 94l8 2M114 92l8-2" stroke-width=".7"/>')+g('<path d="M100 8l2.6 6.4 6.9.4-5.3 4.4 1.7 6.7L100 22.3 94.1 26l1.7-6.7-5.3-4.4 6.9-.4z"/><circle cx="92" cy="66" r="1.8"/><circle cx="108" cy="80" r="1.8"/><circle cx="96" cy="94" r="1.8"/><circle cx="104" cy="50" r="1.5"/>',GOLD,.9)+g('<path d="M150 114L166 46c1-6 8-8 12-4 2 3 0 6-4 5"/><path d="M164 52l6 2" stroke-width="2.2"/>'),
-bd:g('<rect x="70" y="70" width="60" height="34" rx="3"/><path d="M70 82c10 6 20-6 30 0s20-6 30 0M60 108h80"/><path d="M100 70V54"/>')+g('<path d="M100 52c-4-4-2-10 0-14 2 4 4 10 0 14z"/>',GOLD)+g('<ellipse cx="160" cy="88" rx="10" ry="13"/><ellipse cx="160" cy="88" rx="7" ry="10" stroke-width=".6"/><path d="M160 75v-6c0-6 8-10 14-8" stroke-dasharray="1.5 2" stroke-width=".8"/>','#6b6f78')
-};
-const CAP={ny:'零点的怀表。那一刻我在看你，不在看它。',val:'白玫瑰。你嫌红的俗。',spring:'红封，和你说的那种灯笼。',lantern:'林子里挂了一百二十盏灯。',520:'手杖靠在门口，今天不用它。',qixi:'花房的玻璃顶。两颗星，我让人标出来了。',mid:'庄园上空的月亮。',xmas:'今年的树。还有我的手杖。',bd:'一支蜡烛，一只旧吊坠。'};
-const css=`#lw{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 30%,#1b1a18,#08090b 70%);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
-#lw.on{display:block}
-#lw .in{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 18px 40px}
-#lw .cl{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(216,180,106,.45);background:rgba(10,11,13,.7);color:#d8b46a;font-size:20px;z-index:2}
-#lw .bk2{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(216,180,106,.45);background:rgba(10,11,13,.7);color:#d8b46a;font-size:13px;letter-spacing:.15em;z-index:2}
-#lw .tt{text-align:center;color:#e8dcc2;margin-bottom:22px}
-#lw .tt b{display:block;font-size:19px;font-weight:500;letter-spacing:.4em}
-#lw .tt em{display:block;font-family:Georgia,serif;font-size:12px;color:#a8946c;letter-spacing:.18em;margin-top:6px}
-.lv{position:relative;width:100%;max-width:340px;aspect-ratio:1.55;background:linear-gradient(160deg,#fbf8f1,#efe8da);border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden}
-.lv::before{content:"";position:absolute;inset:7px;border:.6px solid rgba(168,132,63,.55);border-radius:2px}
-.lv .fp{position:absolute;left:0;right:0;top:0;height:54%;background:linear-gradient(180deg,#f6f1e6,#e9e1cf);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease;z-index:2}
-.lv .fp::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.6%,rgba(168,132,63,.5) 50%,transparent 50.6%),linear-gradient(to bottom left,transparent 49.6%,rgba(168,132,63,.5) 50%,transparent 50.6%)}
-.lv .em{position:absolute;left:16px;top:14px;z-index:3;font-family:Georgia,serif;font-size:10px;letter-spacing:.3em;color:#7d6f55}
-.lv .to{position:absolute;left:0;right:0;bottom:14px;text-align:center;z-index:3;color:#3b3329}
-.lv .to b{display:block;font-size:15px;letter-spacing:.35em;font-weight:500}
-.lv .to small{display:block;font-family:Georgia,serif;font-size:10px;color:#8b7d62;letter-spacing:.2em;margin-top:4px}
-.lv .sl{position:absolute;left:50%;top:54%;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;z-index:4;border:0;box-shadow:0 3px 6px rgba(0,0,0,.35),inset 0 0 0 4px rgba(0,0,0,.12);font-family:Georgia,serif;font-style:italic;font-size:24px;color:rgba(255,230,210,.55);transition:transform .4s,opacity .4s}
-.lv.op .sl{transform:translate(-50%,-50%) scale(1.3);opacity:0}.lv.op .fp{transform:scaleY(-1)}
-#lw .hint{color:#8b7d62;font-size:12px;letter-spacing:.25em;margin-top:18px}
-.lp{display:none;width:100%;max-width:370px;background:linear-gradient(170deg,#fdfbf6,#f3ede0);color:#2a2520;padding:30px 24px 22px;border-radius:3px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:up .7s ease}
-@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
-.lp::before{content:"";position:absolute;inset:9px;border:.6px solid rgba(168,132,63,.5);pointer-events:none}
-.lp .hd{display:flex;align-items:center;gap:10px;border-bottom:.6px solid rgba(168,132,63,.6);padding-bottom:10px;margin-bottom:16px}
-.lp .hd i{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.3);font-family:Georgia,serif;font-size:14px;color:rgba(255,230,210,.6);display:flex;align-items:center;justify-content:center}
-.lp .hd b{display:block;font-family:Georgia,serif;font-weight:400;font-size:12px;letter-spacing:.38em;color:#3b3329}
-.lp .hd small{display:block;font-size:10px;letter-spacing:.2em;color:#8b7d62;margin-top:3px}
-.lp h3{font-size:16px;font-weight:600;letter-spacing:.2em;margin-bottom:12px;color:#1d1a16}
-.lp h3 span{border-bottom:1px dashed #a8946c}
-.lp figure{margin:4px 0 16px;text-align:center}
-.lp figure svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
-.lp figcaption{font-size:12px;color:#7d6f55;letter-spacing:.08em;margin-top:6px}
-.lp p{font-size:15px;line-height:2;margin-bottom:8px;text-indent:2em;color:#2a2520}
-.lp .ps{text-indent:0;font-size:13.5px;color:#4a4134;margin-top:12px;line-height:1.9}
-.lp .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;border-top:.6px solid rgba(168,132,63,.5);padding-top:10px}
-.lp .ft span{font-family:Georgia,serif;font-size:10.5px;color:#7d6f55;letter-spacing:.06em}
-.lp .ft b{font-family:"Snell Roundhand","Brush Script MT",Georgia,serif;font-style:italic;font-weight:400;font-size:23px;color:#1d1a16}
-.lb{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
-.li{display:flex;align-items:center;gap:14px;background:linear-gradient(160deg,#fbf8f1,#efe8da);border-radius:3px;padding:12px 14px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.45);cursor:pointer}
-.li::before{content:"";position:absolute;inset:5px;border:.5px solid rgba(168,132,63,.5);pointer-events:none}
-.li i{width:36px;height:36px;border-radius:50%;flex:none;box-shadow:0 2px 3px rgba(0,0,0,.3);font-family:Georgia,serif;font-style:italic;font-size:15px;color:rgba(255,230,210,.6);display:flex;align-items:center;justify-content:center}
-.li .t{flex:1}.li .t b{font-size:16px;letter-spacing:.25em;color:#2a2520;font-weight:600}.li .t em{font-family:Georgia,serif;font-size:11px;color:#8b7d62;margin-left:8px}
-.li .t div{font-size:12px;color:#6b5e48;margin-top:4px;letter-spacing:.05em}
-.li.lk{background:linear-gradient(160deg,#2a2722,#1c1a17)}.li.lk .t b{color:#cfc3a6}.li.lk .t div{color:#a8946c}.li.lk i{filter:grayscale(.6) brightness(.7)}
-.li.nw::after{content:"新";position:absolute;right:10px;top:8px;font-size:10px;color:#fff;background:#7a1c1c;padding:0 5px;border-radius:2px}
-#lw .set{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:20px;font-size:13px;color:#a8946c}
-#lw .set input{background:#0b0c0e;border:1px solid #3a342a;color:#e8dcc2;padding:6px 8px;font-size:13px}
-#lw .set button{background:none;border:1px solid #b89c62;color:#d8b46a;padding:6px 12px;font-size:13px}`;
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const css=`#lw{position:fixed;inset:0;z-index:40;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;color:#e8dcc2;
+background:radial-gradient(ellipse at 20% 0%,rgba(60,52,40,.35),transparent 55%),radial-gradient(ellipse at 90% 80%,rgba(40,36,30,.35),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 3px,transparent 3px 9px),#0b0b0c}
+#lw.on{display:block;animation:lwi .45s ease}@keyframes lwi{from{opacity:0}}
+#lw .in{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(84px + env(safe-area-inset-top)) 16px 36px;box-sizing:border-box}
+#lw .tb{position:fixed;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;justify-content:space-between;align-items:center;z-index:3;pointer-events:none}
+#lw .tb>*{pointer-events:auto}
+#lw .pill{height:40px;padding:0 18px 0 14px;border-radius:20px;border:.6px solid rgba(216,180,106,.6);background:rgba(10,10,11,.6);color:#e9dcbc;font-size:14px;letter-spacing:.18em;font-family:inherit}
+#lw .pill b{color:#d8b46a;font-weight:400;margin-right:10px}
+#lw .ci{width:42px;height:42px;border-radius:50%;border:.6px solid rgba(216,180,106,.6);background:rgba(10,10,11,.6);color:#d8b46a;font-size:18px;display:flex;align-items:center;justify-content:center}
+#lw .ci svg{width:20px;height:20px;fill:none;stroke:#d8b46a;stroke-width:1.1}
+#lw .bare{border:0;background:none;color:#e9dcbc;font-size:15px;letter-spacing:.2em;font-family:inherit;height:40px}
+#lw .bare b{font-weight:300;font-size:22px;margin-right:12px;color:#d8c9a6}
+.ah{text-align:center;margin-bottom:22px}
+.ah .k{font-family:Georgia,serif;font-size:11px;letter-spacing:.42em;color:#cbbd9c}
+.ah h1{font-size:26px;font-weight:500;letter-spacing:.32em;padding-left:.32em;color:#f3e9d2;margin-top:12px}
+.ah em{display:block;font-family:Georgia,serif;font-size:15px;letter-spacing:.14em;color:#b89c62;margin-top:10px}
+.sep{display:flex;align-items:center;gap:10px;justify-content:center;color:#b89c62;font-size:9px;margin-top:16px}.sep:before,.sep:after{content:"";flex:1;max-width:130px;height:.5px;background:rgba(216,180,106,.45)}
+.lb{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px}
+.li{display:flex;align-items:center;min-height:74px;border-radius:3px;padding:0 16px;cursor:pointer;color:#2a2520;box-shadow:0 6px 16px rgba(0,0,0,.5);
+background:linear-gradient(170deg,#f4efe4,#e6decd);position:relative}
+.li .d{width:44px;text-align:center;font-family:Georgia,serif}.li .d b{display:block;font-size:22px;font-weight:400;color:#1f1b16;line-height:1}.li .d small{display:block;font-size:10.5px;letter-spacing:.12em;color:#6b5e48;margin-top:5px}
+.li .v{width:.5px;align-self:stretch;margin:16px 16px;background:rgba(80,68,50,.35)}
+.li .t{flex:1}.li .t b{display:block;font-size:18px;letter-spacing:.3em;font-weight:500;color:#1d1a16}.li .t em{display:block;font-family:Georgia,serif;font-size:13px;letter-spacing:.06em;color:#6b5e48;margin-top:4px}
+.li .s{font-size:12.5px;letter-spacing:.12em;color:#5b4f3a}.li .s i{font-style:normal;margin-left:12px;font-size:18px;color:#5b4f3a;font-family:Georgia,serif}
+.li.lk{background:linear-gradient(170deg,#e6dfd0,#d6cdb9);opacity:.6}
+.li.nw .s{color:#7a1c1c}
+.ft2{display:flex;align-items:center;gap:12px;margin-top:22px;font-family:Georgia,serif;font-size:10.5px;letter-spacing:.38em;color:#8b7d62}.ft2:before,.ft2:after{content:"";width:60px;height:.5px;background:rgba(216,180,106,.3)}
+#lw .set{display:none;gap:8px;align-items:center;justify-content:center;margin:0 0 16px;font-size:13px;color:#a8946c}#lw .set.on{display:flex}
+#lw .set input{background:#0b0c0e;border:.6px solid #3a342a;color:#e8dcc2;padding:6px 8px;font-size:13px}
+#lw .set button{background:none;border:.6px solid #b89c62;color:#d8b46a;padding:6px 12px;font-size:13px}
+.et{text-align:center;margin:18px 0 0}.et .h{display:flex;align-items:center;justify-content:center;gap:22px}.et .h:before,.et .h:after{content:"";width:72px;height:.5px;background:rgba(216,180,106,.45)}
+.et b{font-size:28px;font-weight:500;letter-spacing:.5em;padding-left:.5em;color:#f3e9d2}.et em{display:block;font-family:Georgia,serif;font-size:17px;letter-spacing:.16em;color:#b89c62;margin-top:10px}
+.ew{position:relative;width:100%;max-width:380px;margin:64px 0 0;perspective:900px}
+.lv{position:relative;width:100%;aspect-ratio:1.5;cursor:pointer;z-index:2}
+.lv .bd{position:absolute;inset:0;border-radius:2px;background:linear-gradient(165deg,#f3eee4,#e3dbcb);box-shadow:0 22px 44px rgba(0,0,0,.65),0 2px 4px rgba(0,0,0,.4)}
+.lv .sd{position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.7%,rgba(120,105,80,.28) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.7%,rgba(120,105,80,.28) 50%,transparent 50.4%);clip-path:polygon(0 100%,50% 50%,100% 100%)}
+.lv .fp{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:50% 0;transition:transform .8s cubic-bezier(.5,0,.3,1);z-index:3;transform-style:preserve-3d}
+.lv .fp i{position:absolute;inset:0;background:linear-gradient(175deg,#efe9dd,#e2d9c7);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.lv .fp i:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.6%,rgba(120,105,80,.35) 50%,transparent 50.4%),linear-gradient(to bottom left,transparent 49.6%,rgba(120,105,80,.35) 50%,transparent 50.4%)}
+.lv .em{position:absolute;left:9%;top:11%;z-index:4;font-family:Georgia,serif;font-size:11px;letter-spacing:.36em;color:#4a4134}
+.lv .to{position:absolute;left:0;right:0;bottom:8%;text-align:center;z-index:4;color:#2a2520}
+.lv .to b{display:block;font-size:19px;letter-spacing:.45em;padding-left:.45em;font-weight:500}.lv .to small{display:block;font-family:Georgia,serif;font-size:11.5px;color:#4a4134;letter-spacing:.14em;margin-top:8px}
+.lv .sl{position:absolute;left:50%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);z-index:5;transition:transform .5s,opacity .5s}
+.lv .sl svg{width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.lv.op .sl{transform:translate(-50%,-50%) scale(1.25) rotate(-12deg);opacity:0}
+.lv.op .fp{transform:rotateX(178deg);z-index:1}
+.sh{position:absolute;left:6%;right:6%;top:6%;height:84%;background:linear-gradient(170deg,#fbf8f1,#efe8da);border-radius:2px;z-index:1;transition:transform 1s cubic-bezier(.3,0,.2,1) .55s;box-shadow:0 -4px 10px rgba(0,0,0,.15);padding:14% 10% 0}
+.sh:before{content:"AUGUSTINE";font-family:Georgia,serif;font-size:9px;letter-spacing:.36em;color:#4a4134}.sh:after{content:"";position:absolute;left:10%;right:10%;top:34%;height:40%;background:repeating-linear-gradient(#0000 0 12px,rgba(80,68,50,.18) 12px 13px)}
+.ew.op .sh{transform:translateY(-62%)}
+.eh{display:flex;align-items:center;gap:16px;margin-top:64px;font-size:16px;letter-spacing:.2em;color:#cbb88f}.eh:before,.eh:after{content:"";width:70px;height:.5px;background:rgba(216,180,106,.4)}
+.lp{display:none;width:100%;max-width:400px;background:linear-gradient(175deg,#f7f3ea,#ece5d6);color:#2a2520;padding:44px 26px 26px;border-radius:2px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.7);animation:up .8s cubic-bezier(.3,0,.2,1)}
+@keyframes up{from{transform:translateY(80px);opacity:0}to{transform:none;opacity:1}}
+.lp .k{font-family:Georgia,serif;font-size:13px;letter-spacing:.5em;color:#2a2520}.lp .dt{font-family:Georgia,serif;font-size:12px;letter-spacing:.3em;color:#4a4134;margin-top:8px}
+.lp hr{border:0;height:.5px;background:rgba(60,52,40,.45);margin:20px 0 26px}
+.lp h3{font-size:21px;font-weight:500;letter-spacing:.3em;margin-bottom:22px;color:#1d1a16}.lp h3 span{border-bottom:1px dashed rgba(120,105,80,.5)}
+.lp p{font-size:16px;line-height:2.15;margin-bottom:20px;text-indent:2em;color:#2a2520;text-align:justify}
+.lp .ps{text-indent:0;font-size:14.5px;color:#2a2520;line-height:2;margin:8px 0 0}
+.lp .sg{text-align:right;margin-top:8px;font-family:"Snell Roundhand","Brush Script MT",Georgia,serif;font-style:italic;font-size:26px;color:#1d1a16}`;
 const st0=document.createElement('style');st0.textContent=css;document.head.appendChild(st0);
 const lw=document.createElement('div');lw.id='lw';document.body.appendChild(lw);
-const seal=c=>'background:radial-gradient(circle at 38% 32%,'+c+'aa,'+c+' 62%,#000 140%)';
-function shell(inner,back){lw.innerHTML='<button class="cl" aria-label="关闭">×</button>'+(back?'<button class="bk2">‹ 信匣</button>':'')+'<div class="in">'+inner+'</div>';lw.querySelector('.cl').onclick=()=>lw.classList.remove('on');if(back)lw.querySelector('.bk2').onclick=window.openBox;lw.classList.add('on');lw.scrollTop=0}
-window.openBox=function(){const R=window.RAY;let h='<div class="tt"><b>信匣</b><em>Lettres d’Augustine</em></div><div class="lb">';
-for(const L of R.LET){const f=R.info(L);const seen=R.st['r_'+L.k]===(f.date||'');let line;
-if(f.ok)line=f.date+' · 已寄达';else if(!f.date)line='在下面填上你的生日';else{const dd=Math.ceil((new Date(f.date+'T00:00:00')-new Date(R.ld()+'T00:00:00'))/864e5);line=f.date+' 寄达 · 还有 '+dd+' 天'}
-h+='<div class="li'+(f.ok?'':' lk')+(f.ok&&!seen?' nw':'')+'" data-k="'+L.k+'"><i style="'+seal(L.c)+'">A</i><div class="t"><b>'+L.n+'</b><em>'+L.en+'</em><div>'+line+'</div></div></div>'}
-h+='</div><div class="set">你的生日 <input type="date" id="bdI" value="'+(R.st.bd||'')+'"><button id="bdS">保存</button></div>';
-shell(h,false);
-lw.querySelectorAll('.li').forEach(el=>el.onclick=()=>{const L=R.LET.find(x=>x.k===el.dataset.k),f=R.info(L);if(!f.ok){const d=el.querySelector('.t div'),o=d.textContent;d.textContent=L.k==='bd'&&!R.st.bd?'先在下面填你的生日':'还没到日子，那天他会寄来';setTimeout(()=>d.textContent=o,1800);return}window.readLetter(L,f.date)});
+const SEAL='<svg viewBox="0 0 80 80"><defs><radialGradient id="wx" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4a4744"/><stop offset=".55" stop-color="#222120"/><stop offset="1" stop-color="#0c0c0c"/></radialGradient></defs><path fill="url(#wx)" d="M40 3c5 0 7 4 11 5s9-1 12 3 1 8 3 12 6 6 6 11-4 7-5 11 1 9-3 12-8 1-12 3-6 6-11 6-7-4-11-5-9 1-12-3-1-8-3-12-6-6-6-11 4-7 5-11-1-9 3-12 8-1 12-3 6-6 11-6z"/><circle cx="40" cy="40" r="23" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="2"/><circle cx="40" cy="40" r="22" fill="none" stroke="#6a6662" stroke-opacity=".5" stroke-width=".8"/><text x="40" y="50" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="30" fill="#151413" stroke="#5e5a56" stroke-width=".6">A</text></svg>';
+function shell(inner,left,right){lw.innerHTML='<div class="tb">'+left+right+'</div><div class="in">'+inner+'</div>';lw.classList.add('on');lw.scrollTop=0;
+const c=lw.querySelector('[data-x]');if(c)c.onclick=()=>lw.classList.remove('on');const b=lw.querySelector('[data-b]');if(b)b.onclick=window.openBox}
+const CLOSE='<button class="ci" data-x aria-label="关闭">✕</button>';
+window.openBox=function(){const R=window.RAY;
+let h='<div class="ah"><div class="k">DOMAINE AUGUSTINE</div><h1>节日信笺</h1><em>Lettres d’Augustine</em><div class="sep">✦</div></div><div class="set" id="set">你的生日 <input type="date" id="bdI" value="'+(R.st.bd||'')+'"><button id="bdS">保存</button></div><div class="lb">';
+for(const L of R.LET){const f=R.info(L);const seen=R.st['r_'+L.k]===(f.date||'');let dd='--',mm='',s;
+if(f.date){dd=f.date.slice(8,10);mm=MON[+f.date.slice(5,7)-1]}
+if(f.ok)s=seen?'已寄达':'新来信';else if(!f.date)s='设定生日';else{const n=Math.ceil((new Date(f.date+'T00:00:00')-new Date(R.ld()+'T00:00:00'))/864e5);s='还有 '+n+' 天'}
+h+='<div class="li'+(f.ok?'':' lk')+(f.ok&&!seen?' nw':'')+'" data-k="'+L.k+'"><div class="d"><b>'+dd+'</b><small>'+mm+'</small></div><div class="v"></div><div class="t"><b>'+L.n+'</b><em>'+L.en+'</em></div><div class="s">'+s+'<i>›</i></div></div>'}
+h+='</div><div class="ft2">THE ARCHIVE OF AUGUSTINE</div>';
+shell(h,'<button class="bare" data-x><b>‹</b>信匣</button>','<button class="ci" id="gear" aria-label="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.2"/></svg></button>');
+lw.querySelector('#gear').onclick=()=>lw.querySelector('#set').classList.toggle('on');
+lw.querySelectorAll('.li').forEach(el=>el.onclick=()=>{const L=R.LET.find(x=>x.k===el.dataset.k),f=R.info(L);if(!f.ok){const d=el.querySelector('.s'),o=d.innerHTML;d.textContent=L.k==='bd'&&!R.st.bd?'点右上角设定':'那天他会寄来';if(L.k==='bd'&&!R.st.bd)lw.querySelector('#set').classList.add('on');setTimeout(()=>d.innerHTML=o,1800);return}window.readLetter(L,f.date)});
 lw.querySelector('#bdS').onclick=()=>{R.st.bd=lw.querySelector('#bdI').value||'';R.save();window.openBox()}};
 window.readLetter=function(L,date){const R=window.RAY;R.st['r_'+L.k]=date;R.save();const nm=R.esc(R.st.name||'你');
-const h='<div class="tt"><b>'+L.n+'</b><em>'+L.en+'</em></div>'
-+'<div class="lv" id="lv"><div class="fp"></div><div class="em">AUGUSTINE</div><button class="sl" style="'+seal(L.c)+'">A</button><div class="to"><b>致 '+nm+'</b><small>Domaine Augustine · '+date+'</small></div></div><div class="hint" id="lh">轻点火漆，拆开</div>'
-+'<div class="lp" id="lp"><div class="hd"><i style="'+seal(L.c)+'">A</i><div><b>AUGUSTINE</b><small>'+L.n+' · '+L.en+'</small></div></div>'
-+'<h3>致 <span id="nm">'+nm+'</span>：</h3><figure><svg viewBox="0 0 200 120">'+ART[L.k]+'</svg><figcaption>'+CAP[L.k]+'</figcaption></figure>'
-+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p>'
-+'<div class="ft"><span>Domaine Augustine<br>'+R.frD(date)+'</span><b>Raymond</b></div></div>';
-shell(h,true);const lv=lw.querySelector('#lv');
-lv.onclick=()=>{lv.classList.add('op');setTimeout(()=>{lv.style.display='none';lw.querySelector('#lh').style.display='none';lw.querySelector('#lp').style.display='block';lw.scrollTop=0},650)};
+const h='<div class="et"><div class="h"><b>'+L.n.split('').join('')+'</b></div><em>'+L.en+'</em></div>'
++'<div class="ew" id="ew"><div class="sh"></div><div class="lv" id="lv"><div class="bd"></div><div class="sd"></div><div class="fp"><i></i></div><div class="em">AUGUSTINE</div><div class="sl">'+SEAL+'</div><div class="to"><b>致'+nm+'</b><small>Domaine Augustine · '+date+'</small></div></div></div><div class="eh" id="lh">轻点火漆，拆开</div>'
++'<div class="lp" id="lp"><div class="k">AUGUSTINE</div><div class="dt">'+date+'</div><hr><h3>致 <span id="nm">'+nm+'</span>：</h3>'
++L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p><hr style="margin:22px 0 12px"><div class="sg">Raymond</div></div>';
+shell(h,'<button class="pill" data-b><b>‹</b>信匣</button>',CLOSE);
+const lv=lw.querySelector('#lv'),ew=lw.querySelector('#ew');let done=0;
+lv.onclick=()=>{if(done)return;done=1;lv.classList.add('op');setTimeout(()=>ew.classList.add('op'),250);
+setTimeout(()=>{ew.style.display='none';lw.querySelector('.et').style.display='none';lw.querySelector('#lh').style.display='none';lw.querySelector('.in').style.paddingTop='calc(70px + env(safe-area-inset-top))';lw.querySelector('.tb').firstChild.style.visibility='hidden';lw.querySelector('#lp').style.display='block';lw.scrollTop=0},1900)};
 lw.querySelector('#nm').onclick=e=>{const v=prompt('他该怎么称呼你？',R.st.name||'');if(v!=null){R.st.name=v.trim();R.save();e.target.textContent=R.st.name||'你'}}};
 })();
