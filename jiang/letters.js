@@ -46,21 +46,28 @@ const css=`#lw{position:fixed;inset:0;z-index:40;overflow-y:auto;display:none;fo
 #lw .bd2 button{border:.5px solid #c3c7ce;background:transparent;border-radius:16px;padding:5px 14px;font-family:inherit;color:#5a5e66;letter-spacing:.2em}
 .rd{width:100%;max-width:320px;margin-top:14vh}
 #lw .ht{margin-top:26px;font-size:12px;letter-spacing:.5em;color:#a6abb3;animation:pl 2.4s ease-in-out infinite}@keyframes pl{50%{opacity:.4}}
-.lt{display:none;position:relative;width:100%;max-width:380px;padding:40px 30px 34px;box-sizing:border-box;background:${GR},radial-gradient(circle at 20% 0,#fffefb,var(--bg) 70%);background-size:160px,auto;box-shadow:0 1px 1px rgba(80,65,45,.1),0 18px 36px rgba(80,65,45,.14);animation:lup 1s ${EZ}}
-@keyframes lup{from{opacity:0;transform:translateY(60px) scale(.96)}}
-.lt::before{content:"";position:absolute;inset:12px;border:.5px solid var(--c);opacity:.35;pointer-events:none}
-.lt .mt{text-align:center;color:var(--c);font-size:11px;letter-spacing:.9em;padding-left:.9em;opacity:.55}
-.lt h3{text-align:center;font-weight:400;font-size:20px;letter-spacing:.45em;padding-left:.45em;color:var(--c);margin:12px 0 8px}
-.lt .dt{text-align:center;font-family:Georgia,serif;font-style:italic;font-size:12px;letter-spacing:.3em;color:#a6abb3;margin-bottom:24px}
-.lt .pic{padding:6px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.06);transform:rotate(-1deg)}
-.lt .pic img{display:block;width:100%}
-.lt .cp{text-align:center;font-size:12px;letter-spacing:.15em;color:#9aa0a8;margin:12px 0 26px}
-.lt .to2{font-size:15px;letter-spacing:.1em;margin-bottom:8px}.lt .to2 span{border-bottom:.5px dashed #aaa}
-.lt p{font-size:15px;line-height:2.1;letter-spacing:.06em;margin:0 0 6px;text-indent:2em;color:#3a3c40}
-.lt .ps{text-indent:0;font-size:13px;color:#8a8e96;margin-top:18px}
-.lt .sg{text-align:right;margin-top:26px;font-size:15px;letter-spacing:.5em;color:#3a3c40}.lt .sg small{display:block;font-family:Georgia,serif;font-style:italic;font-size:11px;letter-spacing:.25em;color:#a6abb3;margin-top:6px}
-.lt .bs{position:absolute;right:22px;bottom:22px;width:34px;height:34px;opacity:.9;transform:rotate(8deg)}
-.lt .tip2{text-align:center;font-size:11px;letter-spacing:.2em;color:#b8bcc4;margin-top:22px}`;
+.lt{display:none;width:100%;max-width:420px;padding:0 4px 30px;box-sizing:border-box;animation:lup 1s ${EZ};text-align:center}
+@keyframes lup{from{opacity:0;transform:translateY(40px)}}
+#lw.rdm{background:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.75) 42%,transparent 54%),linear-gradient(160deg,transparent 55%,rgba(255,255,255,.6) 66%,transparent 78%),${GR},linear-gradient(180deg,#f6f5f3,#ecebe8);background-size:auto,auto,160px,auto}
+#lw.rdm .in{padding-top:66px}
+#lw.rdm .tb{background:linear-gradient(#f6f5f3 70%,rgba(246,245,243,0))}
+.dv{display:flex;align-items:center;gap:12px;width:100%;color:var(--c);font-size:12px}.dv::before,.dv::after{content:"";flex:1;height:.5px;background:#cfd0d3}
+.dv.s::before,.dv.s::after{flex:0 0 26%}.dv span{opacity:.75}
+.lt h3{font-weight:400;font-size:30px;letter-spacing:.32em;padding-left:.32em;color:#34363a;margin:18px 0 10px}
+.lt .ene{font-family:Georgia,serif;font-style:italic;font-size:11px;letter-spacing:.55em;padding-left:.55em;text-transform:uppercase;color:#a3a6ac}
+.lt .dt2{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 20px;font-family:Georgia,serif;font-size:17px;letter-spacing:.18em;color:#55585e}
+.lt .dt2::before,.lt .dt2::after{content:"";width:28px;height:.5px;background:#bfc1c5}
+.lt .pic{padding:6px;background:rgba(255,255,255,.85);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 24px rgba(60,60,70,.1);margin:0 2px 18px}
+.lt .pic img{display:block;width:100%;border-radius:6px}
+.lt .cp{font-size:14px;letter-spacing:.1em;color:#55585e;margin:14px 0 30px}
+.lt .bd3{text-align:left;padding:0 8px}
+.lt .to2{font-size:16px;letter-spacing:.1em;color:#3a3c40;margin-bottom:16px}.lt .to2 span{cursor:pointer}
+.lt p{font-size:15.5px;line-height:2;letter-spacing:.07em;margin:0 0 18px;padding-left:2em;color:#3e4045}
+.lt .ps{font-size:13px;color:#8a8e96;line-height:1.9}
+.lt .ft{position:relative;margin-top:26px;height:120px}
+.lt .sg{position:absolute;right:10px;top:4px;text-align:right;font-size:17px;letter-spacing:.3em;color:#3a3c40}.lt .sg small{display:block;font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.12em;color:#8a8e96;margin-top:10px}
+.lt .rb{position:absolute;left:0;right:0;bottom:0;height:90px;color:#a9abb0}
+.lt .tip2{font-size:11px;letter-spacing:.2em;color:#b8bcc4;margin-top:16px}`;
 const s0=document.createElement('style');s0.textContent=css;document.head.appendChild(s0);
 const lw=document.createElement('div');lw.id='lw';document.body.appendChild(lw);
 const BUN=`<svg viewBox="0 0 44 44" width="100%" height="100%"><circle cx="22" cy="22" r="21" fill="#fff" stroke="#ececea"/><ellipse cx="16.5" cy="12" rx="3.4" ry="7.5" fill="#fff" stroke="#5a4d40" stroke-width="1.3"/><ellipse cx="27.5" cy="12" rx="3.4" ry="7.5" fill="#fff" stroke="#5a4d40" stroke-width="1.3"/><ellipse cx="22" cy="26.5" rx="10" ry="8.3" fill="#fff" stroke="#5a4d40" stroke-width="1.3"/><circle cx="18.5" cy="25.5" r="1.2" fill="#3d342b"/><circle cx="25.5" cy="25.5" r="1.2" fill="#3d342b"/><path d="M21 29l1 1 1-1" stroke="#3d342b" fill="none" stroke-width=".9"/><circle cx="15.8" cy="28.6" r="1.7" fill="#f2b8b8" opacity=".75"/><circle cx="28.2" cy="28.6" r="1.7" fill="#f2b8b8" opacity=".75"/></svg>`;
@@ -78,13 +85,10 @@ lw.querySelectorAll('.it3').forEach(el=>el.onclick=()=>{const L=R.LET.find(x=>x.
 lw.querySelector('#bdS').onclick=()=>{R.st.bd=lw.querySelector('#bdI').value||'';R.save();window.openBox()}};
 window.readLetter=function(L,date){const R=window.RAY,t=T[L.k];R.st['r_'+L.k]=date;R.save();const nm=R.esc(R.st.name||'宝宝');const mt=(t.d+' ').repeat(5).trim();
 const h='<div class="rd">'+env(L,date)+'</div><div class="ht" id="ht">轻触小兔</div>'
-+'<div class="lt" id="lt" style="--c:'+t.c+';--bg:'+t.bg+'"><div class="mt">'+mt+'</div><h3>'+t.w+'</h3><div class="dt">'+dotD(date)+'</div>'
-+'<div class="pic"><img src="p_'+L.k+'.jpg" alt=""></div><div class="cp">'+CAP[L.k]+'</div>'
-+'<div class="to2"><span id="nm">'+nm+'</span>：</div>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p>'
-+'<div class="sg">江寂川<small>'+dotD(date)+'</small></div><div class="bs">'+BUN+'</div><div class="tip2">点名字，改成你想被叫的</div></div>';
++'<div class="lt" id="lt" style="--c:'+t.c+'"><div class="dv"><span>✦</span></div><h3>'+t.w+'</h3><div class="ene">'+(L.k==='xmas'?'Merry Christmas':'Happy '+L.en)+'</div><div class="dt2">'+dotD(date)+'</div>'+'<div class="pic"><img src="p_'+L.k+'.jpg" alt=""></div><div class="dv s"><span>✦</span></div><div class="cp">'+CAP[L.k]+'</div>'+'<div class="bd3"><div class="to2"><span id="nm">'+nm+'</span>：</div>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p></div>'+'<div class="ft"><div class="sg">— 江寂川<small>'+dotD(date)+'</small></div><svg class="rb" viewBox="0 0 400 90" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 80 C90 66 170 72 240 80 S350 84 394 74"/><path d="M240 76 l2 -6 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2z" fill="currentColor" stroke="none" opacity=".7"/><path d="M38 76 C30 76 26 68 30 60 C33 53 40 50 47 50 C46 42 44 30 42 20 C41 14 46 13 48 19 C50 27 51 36 52 46 C53 38 55 28 58 20 C60 14 65 16 63 22 C61 32 58 41 56 50 C64 52 69 58 68 66 C67 73 61 77 52 77 Z"/><circle cx="61" cy="60" r="1.2" fill="currentColor"/><path d="M66 64.5 l1.5 .8"/><path d="M30 70 c-5 0 -7 4 -4 6 c2 1.5 5 .5 6 -1" /></svg></div><div class="tip2">点名字，改成你想被叫的</div></div>';
 shell(h,true);const e=lw.querySelector('.ev3');
 e.onclick=()=>{if(e.classList.contains('op'))return;e.classList.add('op');lw.querySelector('#ht').style.opacity=0;setTimeout(()=>e.classList.add('op2'),420);setTimeout(()=>e.classList.add('op3'),900);
 setTimeout(()=>{const r=lw.querySelector('.rd');r.style.transition='opacity .5s,transform .6s';r.style.opacity=0;r.style.transform='translateY(40px)'},1900);
-setTimeout(()=>{lw.querySelector('.rd').style.display='none';lw.querySelector('#ht').style.display='none';lw.querySelector('#lt').style.display='block';lw.scrollTop=0},2400)};
+setTimeout(()=>{lw.querySelector('.rd').style.display='none';lw.querySelector('#ht').style.display='none';lw.querySelector('#lt').style.display='block';lw.classList.add('rdm');lw.scrollTop=0},2400)};
 lw.querySelector('#nm').onclick=ev=>{const v=prompt('他该怎么叫你？',R.st.name||'');if(v!=null){R.st.name=v.trim();R.save();ev.target.textContent=R.st.name||'宝宝'}}};
 })();
