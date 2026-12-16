@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0d10">
+<title>江寂川 · 云河公馆的圣诞</title>
+<link rel="icon" href="icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#060708">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.png?v=2">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;overflow:hidden;user-select:none}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+.hot{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer}
+.hot::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#d8b46a 40%,rgba(216,180,106,0) 72%);animation:gl 2.6s ease-in-out infinite}
+.hot:nth-child(2n)::after{animation-delay:-1.3s}
+@keyframes gl{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
+#snow{position:fixed;inset:0;pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.2em;color:rgba(232,220,194,.75);pointer-events:none;text-shadow:0 1px 6px #000}
+#hint small{display:block;font-family:Georgia,serif;font-style:italic;letter-spacing:.08em;font-size:11px;opacity:.7;margin-top:3px}
+.rb{position:fixed;top:calc(14px + env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;border:1px solid rgba(216,180,106,.45);background:rgba(10,11,13,.72);color:#d8b46a;font-size:17px;display:flex;align-items:center;justify-content:center;z-index:5}
+#back{left:14px;text-decoration:none}#snowBtn{right:14px}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(4,5,6,.82);display:none;align-items:center;justify-content:center;padding:20px}
+#sheet.on{display:flex}
+.card{position:relative;width:100%;max-width:380px;max-height:88vh;overflow:auto;background:#111316;border:1px solid #3a342a;border-radius:4px;padding:22px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(216,180,106,.22);pointer-events:none}
+.card h2{font-size:22px;font-weight:600;letter-spacing:.18em;color:#f1e6cd}
+.card .en{font-family:Georgia,serif;font-style:italic;font-size:12px;color:#a8946c;letter-spacing:.12em;margin:4px 0 14px}
+.crop{width:100%;aspect-ratio:4/3;border:1px solid #2b2720;background-image:url(scene.jpg?v=2);background-repeat:no-repeat;margin-bottom:14px}
+.say{font-size:16px;line-height:1.9;color:#efe5cf;min-height:5.7em;padding:4px 2px}
+.who{text-align:right;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#b89c62;margin-top:10px}
+.tip{text-align:center;font-size:12px;color:#8b7d62;margin-top:12px;letter-spacing:.1em}
+.x{position:absolute;right:12px;top:10px;border:0;background:none;color:#8b7d62;font-size:22px;z-index:2}
+.cd{display:flex;gap:8px;justify-content:center;margin:8px 0 6px}
+.cd div{flex:1;text-align:center;border:1px solid #2f2a22;padding:8px 0}
+.cd b{display:block;font-family:Georgia,serif;font-size:24px;color:#d8b46a;font-weight:400}
+.cd span{font-size:11px;color:#8b7d62}
+/* black card */
+.bc{aspect-ratio:1.586;border-radius:10px;background:linear-gradient(135deg,#17181b,#060607 60%,#141416);border:1px solid #3d3628;position:relative;padding:18px 20px;margin:4px 0 14px;overflow:hidden}
+.bc::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px);pointer-events:none}
+.bc .m{font-family:Georgia,serif;letter-spacing:.35em;font-size:11px;color:#b89c62}
+.bc .n{position:absolute;left:20px;bottom:40px;font-family:Georgia,serif;font-size:20px;letter-spacing:.06em;color:#efe5cf}
+.bc .r{position:absolute;left:20px;bottom:18px;font-size:12px;letter-spacing:.2em;color:#a8946c}
+.bc .h{position:absolute;right:20px;bottom:18px;font-family:Georgia,serif;font-size:12px;color:#a8946c}
+.bc .crest{position:absolute;right:18px;top:14px;width:34px;height:34px}
+.kv{font-size:13.5px;line-height:1.95;color:#d9ccb0}
+.kv b{color:#b89c62;font-weight:400;display:inline-block;width:5em}
+/* letter */
+#env{width:100%;aspect-ratio:1.5;background:#e9e0cc;position:relative;border-radius:2px;margin:6px 0 10px;cursor:pointer;box-shadow:inset 0 0 0 1px #cfc3a6}
+#env::before{content:"";position:absolute;left:0;right:0;top:0;height:56%;background:#ddd2b8;clip-path:polygon(0 0,100% 0,50% 100%)}
+#seal{position:absolute;left:50%;top:56%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#9a2a2a,#5e1212 70%);box-shadow:0 2px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:22px;color:#c98a7a;font-style:italic}
+#letter{display:none;background:#f3ecdc;color:#2a2520;padding:22px 20px;border-radius:2px;margin-top:4px}
+#letter .lh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #b8a983;padding-bottom:8px;margin-bottom:14px}
+#letter .lh b{font-family:Georgia,serif;letter-spacing:.3em;font-size:12px;font-weight:400;color:#5b4f3a}
+#letter .lh small{font-family:Georgia,serif;font-style:italic;font-size:11px;color:#7d6f55}
+#letter h3{font-size:17px;font-weight:600;margin-bottom:12px;color:#1d1a16}
+#letter h3 span{border-bottom:1px dashed #a8946c;cursor:pointer}
+#letter p{font-size:15.5px;line-height:1.95;margin-bottom:10px;color:#2a2520;text-indent:2em}
+#letter .ps{text-indent:0;font-size:14px;color:#4a4134;margin-top:14px}
+#letter .sg{text-align:right;margin-top:16px;font-family:"Snell Roundhand","Brush Script MT",Georgia,serif;font-style:italic;font-size:22px;color:#1d1a16}
+#letter .sg small{display:block;font-family:Georgia,serif;font-size:11px;font-style:normal;color:#7d6f55;letter-spacing:.15em}
+
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#scene{position:relative;background:url(scene.jpg?v=2) center/100% 100% no-repeat}
+.hot{width:12%}
+.lab{position:absolute;left:50%;top:calc(50% + 18px);transform:translateX(-50%);white-space:nowrap;font-size:19px;letter-spacing:.12em;color:#f3e7c9;background:rgba(8,9,11,.72);border:1px solid rgba(216,180,106,.5);padding:2px 7px;border-radius:2px;pointer-events:none;text-shadow:none}
+#zoom{position:fixed;right:14px;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
+#zoom button{position:static}
+#mailBtn{right:64px}
+.set{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:13px;color:#a8946c;flex-wrap:wrap}
+.set input{background:#0b0c0e;border:1px solid #3a342a;color:#e8dcc2;padding:6px 8px;font-size:13px;border-radius:2px}
+.set button,.bk{background:none;border:1px solid #b89c62;color:#d8b46a;padding:6px 12px;font-size:13px;border-radius:2px}
+#env.op::before{transition:transform .5s;transform-origin:top;transform:scaleY(-1)}
+.smsh{text-align:center;font-size:14px;color:#efe5cf;letter-spacing:.15em;margin-bottom:12px}.smsh small{display:block;font-size:11px;color:#8b7d62;margin-top:3px}
+.sms{display:flex;flex-direction:column;gap:8px;min-height:120px}
+.bub{align-self:flex-start;max-width:82%;background:#24262a;color:#efe5cf;font-size:15px;line-height:1.6;padding:8px 12px;border-radius:14px 14px 14px 4px;animation:fi2 .3s}
+.bub.me{background:#3a3326;color:#f3e7c9}
+@keyframes fi2{from{opacity:0;transform:translateY(6px)}}
+/* splash */
+#splash{position:fixed;inset:0;z-index:30;background:#14171c;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:64px;height:96px;overflow:visible}
+#splash .tr{fill:none;stroke:#e9dcc0;stroke-width:1;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:dr 1.6s .2s ease forwards}
+#splash .sd{fill:#ffe8b0;opacity:0;animation:fi .6s 1.7s forwards}
+#splash .n{font-family:Georgia,serif;font-size:13px;letter-spacing:.55em;color:#9a8a68;margin-top:22px;padding-left:.55em;opacity:0;animation:fi 1s 1.9s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes fi{to{opacity:1}}@keyframes ln{to{width:120px}}
+</style></head><body>
+<div id="view"><div id="world"><div id="scene"><div id="vign"></div></div></div></div>
+<canvas id="snow"></canvas>
+
+<button id="snowBtn" class="rb" aria-label="雪">❄</button><button id="mailBtn" class="rb" aria-label="节日的信">✉</button><div id="zoom"><button class="rb" id="zIn" aria-label="放大">＋</button><button class="rb" id="zOut" aria-label="缩小">－</button></div>
+<div id="hint">点一点发光的地方 · 双指可缩放<small>云河公馆 · B座24楼</small></div>
+<div id="sheet"><div class="card" id="card"></div></div>
+<div id="splash"><svg viewBox="0 0 64 96"><path class="tr" d="M32 10L16 36h8L10 60h10L4 86h56L44 60h10L40 36h8z"/><circle class="sd" cx="32" cy="6" r="2"/></svg><div class="n">江寂川</div></div>
+<script>
+const W=1086,H=1448;
+// x,y in source pixels; crop center & zoom for detail
+const ITEMS={
+star:{x:450,y:236,t:'树顶的星',en:'The Star on Top',z:3,lines:[
+'你够不着。我抱你上去放？',
+'……还是我放吧。你站下面看，歪没歪。',
+'歪了？那就歪着。你说好看就行。']},
+earring:{x:388,y:495,t:'黑色耳钉',en:'His Earring',z:3.4,lines:[
+'我的。挂上去是你的主意。',
+'你说这样树上就有我了。……那你天天看它，别看我。',
+'骗你的。还是看我。']},
+bunny:{x:460,y:588,t:'小兔挂件',en:'Little Bunny',z:3.4,lines:[
+'看到就买了。像你。',
+'哪里像？刚睡醒，头发翘起来的时候。',
+'下面那根枝上还有一只。一对。']},
+bridge:{x:845,y:470,t:'清溪大桥',en:'Qingxi Bridge · Snow',type:'estate',z:1.8},
+fridge:{x:50,y:330,t:'节日的信',en:'Notes on the Fridge',type:'box'},
+coat:{x:905,y:880,t:'外套和围巾',en:'His Coat, Your Scarf',z:2,lines:[
+'外套是我的，围巾是给你的。',
+'出门就围上，别又塞进包里。',
+'冷就钻我外套里。够大。']},
+phone:{x:1010,y:1102,t:'未知号码',en:'Unknown Number',type:'sms',z:3},
+slippers:{x:260,y:1170,t:'两双拖鞋',en:'Size 43, and Yours',z:2.4,lines:[
+'43码是我的，小的是你的。',
+'你老穿反。左右都分不清。',
+'光脚踩地毯可以，别踩瓷砖，凉。']},
+camera:{x:442,y:1146,t:'相机',en:'Photography Club',z:3,lines:[
+'摄影社的。最近只拍一个人。',
+'别躲。拍你的时候你都知道。',
+'这张留着，等你毕业那天一起看。']},
+bowl:{x:537,y:1178,t:'双皮奶',en:'Double-skin Milk',z:3,lines:[
+'第三次，这次成了。',
+'先尝一口。……甜不甜？',
+'小兔那只碗，只给你用。']},
+gift:{x:645,y:1132,t:'礼物',en:'Not Before Christmas',z:2.8,lines:[
+'圣诞之前不许拆。',
+'摇也没用，听不出来。',
+'……给个提示。你上次在橱窗前停了五秒的那个。']},
+mug:{x:888,y:1250,t:'热可可',en:'Hot Cocoa',z:3,lines:[
+'热可可，放了一点奶。',
+'烫，等会儿再喝。',
+'你的在这儿。别拿错我的咖啡。']},
+keys:{x:778,y:1322,t:'车钥匙',en:'Friday, 3:30 pm',z:3,lines:[
+'周五三点半，校门口。',
+'下雨也去，下雪也去。',
+'车上睡着了也没事，到家我叫你。']},
+warmer:{x:980,y:1340,t:'暖宝宝',en:'Hand Warmers',z:3,lines:[
+'包里两片，口袋里一片。',
+'这几天快到了吧。红糖也备好了。',
+'肚子疼就说，别自己忍。']}
+};
+const SMS=['下雪了。围巾。','晚自习几点下？','今天食堂的菜不好吃吧。少吃点，周五带你去吃好的。','回宿舍说一声。','别熬夜，十一点半熄灯。','……一条都没回。','是我。换了个号码试试，看你会不会理陌生人。还好，不会。'];
+const LS='jiang_xmas_v1';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const scene=document.getElementById('scene'),sheet=document.getElementById('sheet'),card=document.getElementById('card');
+for(const k in ITEMS){const it=ITEMS[k],b=document.createElement('button');b.className='hot';b.style.left=(it.x/W*100)+'%';b.style.top=(it.y/H*100)+'%';b.setAttribute('aria-label',it.t);b.innerHTML='<span class="lab">'+it.t+'</span>';b.onclick=()=>{if(!moved)open(k)};scene.appendChild(b)}
+function crop(it){const z=it.z||2,px=it.x/W*100,py=it.y/H*100;
+// background-size relative to crop box (4:3). Scene width scaled by z.
+const bw=z*100, bh=bw*(H/W)*(4/3);
+const bx=(px*bw/100-50)/(bw-100)*100, by=(py*bh/100-50)/(bh-100)*100;
+return '<div class="crop" style="background-size:'+bw+'% '+bh+'%;background-position:'+Math.max(0,Math.min(100,bx))+'% '+Math.max(0,Math.min(100,by))+'%"></div>'}
+function head(it){return '<button class="x" aria-label="关闭">×</button><h2>'+it.t+'</h2><div class="en">'+it.en+'</div>'}
+function open(k){const it=ITEMS[k];if(it.type==='box')return window.openBox();let h=head(it);
+if(it.lines){const i=(st['i_'+k]||0)%it.lines.length;h+=crop(it)+'<div class="say" id="say">'+it.lines[i]+'</div><div class="who">— 江寂川</div><div class="tip">轻点卡片，听他再说一句</div>';
+card.innerHTML=h;card.onclick=e=>{if(e.target.closest('.x'))return;st['i_'+k]=((st['i_'+k]||0)+1)%it.lines.length;save();const s=document.getElementById('say');s.style.opacity=0;setTimeout(()=>{s.textContent=it.lines[st['i_'+k]];s.style.opacity=1},180)};}
+else if(it.type==='estate'){h+=crop(it)+'<div class="kv">清溪河对岸是老城区。桥上的灯今晚亮到两点，雪一直没停。</div><div class="cd"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="tip" id="cdT">距 2026-12-25 零点</div><div class="say" style="min-height:0;font-size:15px;margin-top:8px">「雪下大了。今晚哪儿都不去，就在家。」</div><div class="who">— 江寂川</div>';card.innerHTML=h;card.onclick=null;setTimeout(tick,30)}
+else if(it.type==='sms'){const n=Math.min(st.sms||1,SMS.length);let b='';for(let i=0;i<n;i++)b+='<div class="bub'+(i===SMS.length-1?' me':'')+'">'+SMS[i]+'</div>';
+h+='<div class="smsh">未知号码<small>清溪 · 移动</small></div><div class="sms">'+b+'</div><div class="tip">'+(n<SMS.length?'轻点，看下一条':'轻点，重新看一遍')+'</div>';card.innerHTML=h;
+card.onclick=e=>{if(e.target.closest('.x'))return;st.sms=(n>=SMS.length)?1:n+1;save();open(k)}}
+card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};
+sheet.classList.add('on')}
+function close(){sheet.classList.remove('on');clearTimeout(tm)}
+sheet.onclick=e=>{if(e.target===sheet)close()};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let tm;function tick(){const D=document.getElementById('cdD');if(!D||!sheet.classList.contains('on'))return;
+const t=Date.UTC(2026,11,24,16,0,0)-Date.now();// 2026-12-25 00:00 UTC+8
+if(t<=0){document.getElementById('cdT').textContent='圣诞快乐，宝宝';['cdD','cdH','cdM','cdS'].forEach(i=>document.getElementById(i).textContent='0');return}
+const s=t/1000|0,p=n=>String(n).padStart(2,'0');D.textContent=s/86400|0;document.getElementById('cdH').textContent=p(s%86400/3600|0);document.getElementById('cdM').textContent=p(s%3600/60|0);document.getElementById('cdS').textContent=p(s%60);tm=setTimeout(tick,1000)}
+
+// ===== zoom / pan =====
+const view=document.getElementById('view'),world=document.getElementById('world');scene.style.width=W+'px';scene.style.height=H+'px';
+let sc=1,tx=0,ty=0,mn=1,mx=3,moved=false;
+function fit(){const vw=innerWidth,vh=innerHeight;mn=Math.min(vw/W,vh/H);const cov=Math.max(vw/W,vh/H);mx=cov*3.2;sc=cov;tx=(vw-W*sc)/2;ty=(vh-H*sc)/2;apply()}
+function clamp(){const vw=innerWidth,vh=innerHeight,w=W*sc,h=H*sc;tx=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,tx));ty=h<=vh?(vh-h)/2:Math.min(0,Math.max(vh-h,ty))}
+function apply(){clamp();world.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
+function zoomAt(f,cx,cy){const n=Math.max(mn,Math.min(mx,sc*f));tx=cx-(cx-tx)*n/sc;ty=cy-(cy-ty)*n/sc;sc=n;apply()}
+fit();addEventListener('resize',fit);
+const pts=new Map();let st0=null;
+view.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){moved=false;st0={x:e.clientX,y:e.clientY,tx,ty}}else if(pts.size===2){const[a,b]=[...pts.values()];st0={d:Math.hypot(a.x-b.x,a.y-b.y),s:sc,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,tx,ty};moved=true}});
+addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(pts.size===1&&st0&&st0.x!=null){const dx=e.clientX-st0.x,dy=e.clientY-st0.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;tx=st0.tx+dx;ty=st0.ty+dy;apply()}
+else if(pts.size===2&&st0&&st0.d){const[a,b]=[...pts.values()];const n=Math.max(mn,Math.min(mx,st0.s*Math.hypot(a.x-b.x,a.y-b.y)/st0.d));const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;tx=cx-(st0.cx-st0.tx)*n/st0.s;ty=cy-(st0.cy-st0.ty)*n/st0.s;sc=n;apply()}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size===0){st0=null;setTimeout(()=>moved=false,50)}else if(pts.size===1){const[a]=[...pts.values()];st0={x:a.x,y:a.y,tx,ty}}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+view.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+document.getElementById('zIn').onclick=()=>zoomAt(1.35,innerWidth/2,innerHeight/2);
+document.getElementById('zOut').onclick=()=>zoomAt(1/1.35,innerWidth/2,innerHeight/2);
+// ===== festival letters =====
+const LUNAR_=0;const LUNAR={2026:{spring:'02-17',lantern:'03-03',qixi:'08-19',mid:'09-25'},2027:{spring:'02-06',lantern:'02-20',qixi:'08-08',mid:'09-15'},2028:{spring:'01-26',lantern:'02-09',qixi:'08-26',mid:'10-03'},2029:{spring:'02-13',lantern:'02-27',qixi:'08-16',mid:'09-22'},2030:{spring:'02-03',lantern:'02-17',qixi:'08-05',mid:'09-12'}};
+const LET=[
+{k:'ny',n:'元旦',en:'New Year',c:'#3c3f46',d:'01-01',p:['零点的时候你在数倒计时，我在看你。烟花从桥那边升起来，你说好看，我说嗯。','新年没什么要许的。车照旧按时去接，饭我接着学，你想吃的我都记着。','今年也把你排第一。不是今年，是一直。'],ps:['你的围巾落在我车上了。没还，故意的。']},
+{k:'val',n:'情人节',en:'Valentine\u2019s Day',c:'#8a3b47',d:'02-14',p:['花买了，放在你房门口，没敢直接给。……都在一起了，还是没敢。','晚饭订了位，又退了，你说外面人多不自在。在家做，蛋包饭，番茄酱我来写字。','情人节快乐，宝宝。这句当面说太难，写下来就容易多了。'],ps:['写的什么字，你自己看。','我只牵过你的手。以后也是。']},
+{k:'spring',n:'春节',en:'Spring Festival',c:'#9b2a22',p:['张姨一早打电话来，问仔仔们吃饺子没有。我说吃了，其实还没包。','爸妈的红包到账了。我又包了一个，比他们的厚。别问为什么，哥哥给的不一样。','新年快乐。今年守岁，你困了就靠着我睡，零点我替你看。'],ps:['有个饺子里包了硬币，在你那盘。','初一不许扫地，所以你的房间今天也不用收拾。']},
+{k:'lantern',n:'元宵',en:'Lantern Festival',c:'#a2652a',p:['汤圆煮破了三个，好的都盛给你了。','灯会人太多，没带你去。阳台挂了一串小灯，从你房门口就能看见。','年过完了。周日晚上送你回学校，周五下午三点半，我照旧在校门口。'],ps:['芝麻的给你，花生的我吃。']},
+{k:'520',n:'520',en:'May 20',c:'#8a5566',d:'05-20',p:['陆星问我今天什么日子，我装作不知道。','其实闹钟早就定好了。早上的双皮奶是我做的，第三次才成，前两次别问。','我爱你。今天说，明天也说。'],ps:['碗是小兔那只。你的。']},
+{k:'qixi',n:'七夕',en:'Qixi',c:'#454b78',p:['那个故事我不喜欢。一年见一次，太少了。','我们一周见三次，我都嫌少。','今晚天晴，阳台能看见星星。你过来，我指给你看哪颗是哪颗。'],ps:['看不清也没关系，靠着我就行。']},
+{k:'mid',n:'中秋',en:'Mid-Autumn',c:'#7a7258',p:['妈从项目上寄了月饼，爸发了条消息。还是没回来。','没关系，家里有你就够了。','阳台的灯我关了，月亮正好挂在大桥上面。你坐过来，两个人也算团圆。'],ps:['蛋黄那块留给你了。']},
+{k:'xmas',n:'圣诞',en:'Christmas',c:'#5e6b5a',d:'12-24',p:['你说想要一棵树，我就搬回来一棵。不大，放在窗边刚好。','树上的东西你认得吗？耳钉是我的，小兔是你的。两双拖鞋放在树下，是想说，这里是我们的家。','圣诞快乐，宝宝。今年的礼物在树下。明年的，后年的，我都会准备。'],ps:['热可可在桌上，喝完再拆。','外套搭在沙发上。冷就穿我的。']},
+{k:'bd',n:'生日',en:'Birthday',c:'#6b5a48',p:['又长大一岁了。这一天我陪你过了很多年，今年第一次是以男朋友的身份。','蛋糕是我做的，奶油抹得不平，不许笑。','生日快乐。想要什么都可以说，我来办。'],ps:['照片拍了好多张，都是你知道的那种。','许的愿告诉我。']}];
+
+const FRM=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function ld(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
+function dOf(L,y){if(L.k==='bd')return st.bd?y+st.bd.slice(4):null;if(L.d)return y+'-'+L.d;const t=LUNAR[y];return t?y+'-'+t[L.k]:null}
+function info(L){const today=ld(),y=+today.slice(0,4);if(L.k==='xmas')return{ok:1,date:y+'-12-24'};const a=dOf(L,y);if(a&&a<=today)return{ok:1,date:a};const nx=dOf(L,y)||null;return{ok:0,date:nx}}
+function frD(d){const[y,m,dd]=d.split('-');return y+'年'+(+m)+'月'+(+dd)+'日'}
+window.RAY={LET,info,ld,dOf,frD,esc,save,get st(){return st}};
+document.getElementById('mailBtn').onclick=()=>window.openBox();
+// auto deliver on festival day (once per date)
+setTimeout(()=>{const t=ld();const L=LET.find(L=>dOf(L,+t.slice(0,4))===t);if(L&&st['r_'+L.k]!==t)window.readLetter(L,t)},5600);
+// splash
+const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,3400);
+// snow (behind UI, above scene; no overlay on text sheets)
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],on=true;
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+for(let i=0;i<70;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.5,v:Math.random()*.0012+.0006,d:Math.random()*6});
+(function f(){cx.clearRect(0,0,cv.width,cv.height);if(on&&!sheet.classList.contains('on')){cx.fillStyle='rgba(235,238,242,.75)';for(const p of fl){p.y+=p.v;p.d+=.01;if(p.y>1){p.y=0;p.x=Math.random()}cx.beginPath();cx.arc((p.x+Math.sin(p.d)*.01)*cv.width,p.y*cv.height,p.r*devicePixelRatio,0,7);cx.fill()}}requestAnimationFrame(f)})();
+document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').style.opacity=on?1:.45};
+</script>
+<script src="letters.js?v=1"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body></html>
