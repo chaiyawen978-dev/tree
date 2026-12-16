@@ -287,12 +287,12 @@ const S=ob.querySelector('#obS'),Y=ob.querySelector('#obY');
 const go=()=>{S.classList.remove(it.fx);void S.offsetWidth;S.classList.add(it.fx);const m=((st['i_'+k]||0)+1)%it.lines.length;st['i_'+k]=m;save();Y.style.opacity=0;setTimeout(()=>{Y.innerHTML=bi(k,m);Y.style.opacity=1;ob.querySelectorAll('.ds i').forEach((d,i)=>d.classList.toggle('on',i===m))},220)};
 S.onclick=go;Y.onclick=go;if(it.sub==='estate')setTimeout(tick,30)}
 // music
-const TR=[['平安夜','music/1.mp3'],['我们祝你圣诞快乐','music/2.mp3'],['圣诞树','music/3.mp3']];let ti=0;const au=document.getElementById('au'),mb=document.getElementById('musBtn'),np=document.getElementById('np');
+const TR=[['Minuit, Chrétiens · 圣善夜','music/1.mp3?v=2'],['Clair de Lune · 月光','music/2.mp3?v=2'],['Gymnopédie No.1','music/3.mp3?v=2']];let ti=0;const au=document.getElementById('au'),mb=document.getElementById('musBtn'),np=document.getElementById('np');
 function play(i){ti=(i+TR.length)%TR.length;au.src=TR[ti][1];document.getElementById('npT').textContent='♪ '+TR[ti][0];au.play().catch(()=>{});mb.classList.add('pl');np.classList.add('on')}
 mb.onclick=()=>{if(au.paused){au.src?au.play():play(ti);mb.classList.add('pl');np.classList.add('on')}else{au.pause();mb.classList.remove('pl');np.classList.remove('on')}};
 document.getElementById('npN').onclick=()=>play(ti+1);au.onended=()=>play(ti+1);
 </script>
 <script src="letters.js?v=3"></script>
-<script src="splash.js?v=1"></script>
+<script src="splash.js?v=2"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
