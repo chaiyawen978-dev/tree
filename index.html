@@ -236,6 +236,7 @@ canvas{display:block}
 .leaf .no{font-size:11px;letter-spacing:.3em;color:#a08e70;font-style:italic}
 .leaf .doodle{flex:1;display:grid;place-items:center;min-height:0}
 .leaf .doodle svg{width:100%;height:100%;max-height:250px}
+.leaf .doodle .xart{display:block;max-width:100%;max-height:min(250px,100%);width:auto;height:auto;object-fit:contain;border-radius:6px;mix-blend-mode:multiply;pointer-events:none;-webkit-user-drag:none}
 .leaf .cap{font-size:15px;line-height:1.75;letter-spacing:.04em;color:#3a352e}
 .leaf .cmt{margin-top:8px;font-size:12px;line-height:1.6;color:#9a8a74;border-top:1px dashed rgba(150,130,100,.35);padding-top:8px}
 .leaf .cmt b{font-weight:400;color:#b07a5a}
@@ -911,7 +912,102 @@ body.inpage #zoomCtl{opacity:0;pointer-events:none}
         <p class="cap">《想你的时候》。线乱成一团，最后都绕回到同一个地方。</p>
         <p class="cmt"><b>评论区：</b>……太太突然好会，我不行了（520 赞）</p>
       </div>
-      <div class="leaf nofx" id="drawLeaf"><div class="no">No.13 · 换你画</div><button class="hpin" id="hpin" aria-label="木簪"><img src="hairpin.png" alt="" draggable="false" style="width:100%;height:auto;display:block;transform:translateY(-30%);pointer-events:none"></button>
+      <div class="leaf"><div class="no">No.13 · 测压感的猫</div>
+        <div class="doodle"><img class="xart" data-art="cat_test" alt="测压感的猫" draggable="false"></div>
+        <p class="cap">新买了板子，画了只猫测试压感。<br>压感没问题。问题是我。</p>
+        <p class="cmt"><b>评论区：</b>板子：我做错了什么（25 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.14 · 心电图</div>
+        <div class="doodle"><img class="xart" data-art="cat_box" alt="心电图" draggable="false"></div>
+        <p class="cap">有人说我的线条像心电图。<br>谢谢，说明它们是活的。</p>
+        <p class="cmt"><b>评论区：</b>是我说的。我收回，心电图也比你稳（70 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.15 · 调好音的钢琴</div>
+        <div class="doodle"><img class="xart" data-art="piano" alt="调好音的钢琴" draggable="false"></div>
+        <p class="cap">钢琴调音了，音色很干净。<br>今天弹得很开心，所以画了一架钢琴。</p>
+        <p class="cmt"><b>评论区：</b>画得像一台老式电视（18 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.16 · 南瓜猫</div>
+        <div class="doodle"><img class="xart" data-art="cat_pumpkin" alt="南瓜猫" draggable="false"></div>
+        <p class="cap">万圣节。不画鬼。为什么要画鬼。<br>画了一只南瓜猫。</p>
+        <p class="cmt"><b>评论区：</b>"为什么要画鬼" 好的知道你怕了（45 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.17 · 闭一只眼的猫</div>
+        <div class="doodle"><img class="xart" data-art="cat_sit" alt="闭一只眼的猫" draggable="false"></div>
+        <p class="cap">聚餐喝了一口果酒，现在看什么都是两个。<br>这只猫是闭着一只眼画的。</p>
+        <p class="cmt"><b>评论区：</b>一口？？？（66 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.18 · 开着的灯</div>
+        <div class="doodle"><img class="xart" data-art="lamp" alt="开着的灯" draggable="false"></div>
+        <p class="cap">停电了五分钟。<br>没有怕。只是刚好想开着灯画画。</p>
+        <p class="cmt"><b>评论区：</b>五分钟画了一幅画，看来很怕（47 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.19 · 马卡龙</div>
+        <div class="doodle"><img class="xart" data-art="macaron" alt="马卡龙" draggable="false"></div>
+        <p class="cap">买了马卡龙。粉色的最好吃。<br>画下来就可以吃两次。</p>
+        <p class="cmt"><b>评论区：</b>这是马卡龙还是汉堡胚（25 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.20 · 小猫睡觉</div>
+        <div class="doodle"><img class="xart" data-art="cat_sleep" alt="小猫睡觉" draggable="false"></div>
+        <p class="cap">小猫睡觉。</p>
+        <p class="cmt"><b>评论区：</b>四个字我看了五分钟（40 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.21 · 七弦吉他</div>
+        <div class="doodle"><img class="xart" data-art="guitar" alt="七弦吉他" draggable="false"></div>
+        <p class="cap">摇滚日。耳机音量开到最大，画了一把吉他。<br>弦画多了一根，就当是七弦吧。</p>
+        <p class="cmt"><b>评论区：</b>七弦也很摇滚！（30 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.22 · 偷偷画的你</div>
+        <div class="doodle"><img class="xart" data-art="partner" alt="偷偷画的你" draggable="false"></div>
+        <p class="cap">宝宝睡着了。偷偷画了一张。<br>不能给她看，会被说丑。</p>
+        <p class="cmt"><b>评论区：</b>啊啊啊啊啊啊好甜（90 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.23 · 赢了</div>
+        <div class="doodle"><img class="xart" data-art="pc" alt="赢了" draggable="false"></div>
+        <p class="cap">打了一晚上游戏，赢了。画一张纪念。</p>
+        <p class="cmt"><b>评论区：</b>什么游戏 带带（11 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.24 · 我的梳子</div>
+        <div class="doodle"><img class="xart" data-art="hair" alt="我的梳子" draggable="false"></div>
+        <p class="cap">护发步骤：洗，护发素，发膜，精油，吹干，再梳一百下。<br>画了我的梳子。</p>
+        <p class="cmt"><b>评论区：</b>头发及腰的男的，范围又缩小了（27 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.25 · 海边</div>
+        <div class="doodle"><img class="xart" data-art="sea" alt="海边" draggable="false"></div>
+        <p class="cap">今天有点不开心，去海边坐了一会儿。<br>风很大，头发乱了。回家要好好护理。</p>
+        <p class="cmt"><b>评论区：</b>抱抱初雪（30 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.26 · 肚皮朝天</div>
+        <div class="doodle"><img class="xart" data-art="cat_belly" alt="肚皮朝天" draggable="false"></div>
+        <p class="cap">画了一只肚皮朝天的小猫。<br>它很信任这个世界。</p>
+        <p class="cmt"><b>评论区：</b>它很信任这个世界 呜呜呜我哭了（41 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.27 · 草莓蛋糕</div>
+        <div class="doodle"><img class="xart" data-art="cake" alt="草莓蛋糕" draggable="false"></div>
+        <p class="cap">弹了一晚上肖邦，手有点酸。奖励自己一个草莓蛋糕。</p>
+        <p class="cmt"><b>评论区：</b>肖邦配草莓蛋糕，很懂（31 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.28 · 很圆的海藻球</div>
+        <div class="doodle"><img class="xart" data-art="marimo_cup" alt="很圆的海藻球" draggable="false"></div>
+        <p class="cap">海藻球今天也很圆。<br>它是真的。会长大的，只是长得比较慢。</p>
+        <p class="cmt"><b>评论区：</b>从照片看……这个质感有点像塑料仿真球哦（52 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.29 · 番茄炒蛋</div>
+        <div class="doodle"><img class="xart" data-art="cooking" alt="番茄炒蛋" draggable="false"></div>
+        <p class="cap">又做了一次番茄炒蛋。<br>这次蛋是黄的。只有一半是黑的。进步了。</p>
+        <p class="cmt"><b>评论区：</b>笑死 黑的那一半是怎么做到的（48 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.30 · 三根胡萝卜</div>
+        <div class="doodle"><img class="xart" data-art="horse_carrot" alt="三根胡萝卜" draggable="false"></div>
+        <p class="cap">今天午好吃了三根胡萝卜。它很得意。</p>
+        <p class="cmt"><b>评论区：</b>这是马？我以为是一头奶牛（33 赞）</p>
+      </div>
+      <div class="leaf"><div class="no">No.31 · 初雪的窗</div>
+        <div class="doodle"><img class="xart" data-art="snow_window" alt="初雪的窗" draggable="false"></div>
+        <p class="cap">初雪。<br>窗外下了，画了一下。<br>灯开着。不怕。</p>
+        <p class="cmt"><b>评论区：</b>初雪下初雪了！！这个账号名终于对上了（38 赞）</p>
+      </div>
+      <div class="leaf nofx" id="drawLeaf"><div class="no">No.32 · 换你画</div><button class="hpin" id="hpin" aria-label="木簪"><img src="hairpin.png" alt="" draggable="false" style="width:100%;height:auto;display:block;transform:translateY(-30%);pointer-events:none"></button>
         <p class="cap" style="font-size:13.5px;margin:4px 0 8px">用我的木簪画吧。画得比我好也没关系……反正，一定比我好。</p>
         <canvas id="drawc"></canvas>
         <div class="drawbar"><button class="sw silver on" data-c="silver" aria-label="银色"></button><button class="sw" data-c="#3b3732" style="background:#3b3732"></button><button class="sw" data-c="#c9594f" style="background:#c9594f"></button><button class="sw" data-c="#b99257" style="background:#b99257"></button><button class="sw" data-c="#5f9a52" style="background:#5f9a52"></button><button class="clr" id="clr">清空</button></div>
@@ -919,7 +1015,7 @@ body.inpage #zoomCtl{opacity:0;pointer-events:none}
     </div>
     <div class="bookbar">
       <button class="round" id="bPrev" aria-label="上一页"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#f6e7c6" stroke-width="1.8" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <span id="bPg">1 / 13</span>
+      <span id="bPg">1 / 32</span>
       <button class="round" id="bNext" aria-label="下一页"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#f6e7c6" stroke-width="1.8" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="tip">左右滑动翻页</p>
@@ -1055,6 +1151,7 @@ body.inpage #zoomCtl{opacity:0;pointer-events:none}
   </div>
 </section>
 
+<script src="x/art.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -1778,6 +1875,7 @@ function sizeDraw(){ const r=drawc.getBoundingClientRect(); if(!r.width) return;
   drawc.width=r.width*DPR; drawc.height=r.height*DPR; dctx=drawc.getContext('2d'); dctx.setTransform(DPR,0,0,DPR,0,0); dctx.lineCap='round'; dctx.lineJoin='round';
   if(img&&drawc.dataset.has){ const im=new Image(); im.onload=()=>dctx.drawImage(im,0,0,r.width,r.height); im.src=img; } }
 (function(){
+  $$('#book .xart').forEach(im=>{ try{ if(window.Art) im.src=Art.url(im.dataset.art); }catch(_){} });
   const leaves=$$('#book .leaf'), N=leaves.length; let bookI0=0;
   leaves.forEach((l,i)=>l.style.zIndex=N-i);
   function go(i){ bookI=clamp(i,0,N-1); leaves.forEach((l,j)=>{l.classList.toggle('flip',j<bookI);l.classList.toggle('cur',j===bookI);}); const prev=bookI0; bookI0=bookI; $('#bPg').textContent=`${bookI+1} / ${N}`;
