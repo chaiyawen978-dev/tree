@@ -9,12 +9,9 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;overflow:hidden;user-select:none}
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#scene{position:relative;height:100%;aspect-ratio:896/1200;max-width:100%;background:url(scene.jpg?v=1) center/cover no-repeat}
-@media (max-aspect-ratio:896/1200){#scene{width:100%;height:auto}}
 #vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
 .hot{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer}
-.hot::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#d8b46a 40%,rgba(216,180,106,0) 72%);animation:gl 2.6s ease-in-out infinite}
+.hot::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#d8b46a 40%,rgba(216,180,106,0) 72%);animation:gl 2.6s ease-in-out infinite}
 .hot:nth-child(2n)::after{animation-delay:-1.3s}
 @keyframes gl{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
 #snow{position:fixed;inset:0;pointer-events:none}
@@ -29,7 +26,7 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 .card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(216,180,106,.22);pointer-events:none}
 .card h2{font-size:22px;font-weight:600;letter-spacing:.18em;color:#f1e6cd}
 .card .en{font-family:Georgia,serif;font-style:italic;font-size:12px;color:#a8946c;letter-spacing:.12em;margin:4px 0 14px}
-.crop{width:100%;aspect-ratio:4/3;border:1px solid #2b2720;background-image:url(scene.jpg?v=1);background-repeat:no-repeat;margin-bottom:14px}
+.crop{width:100%;aspect-ratio:4/3;border:1px solid #2b2720;background-image:url(scene.jpg?v=2);background-repeat:no-repeat;margin-bottom:14px}
 .say{font-size:16px;line-height:1.9;color:#efe5cf;min-height:5.7em;padding:4px 2px}
 .who{text-align:right;font-family:Georgia,serif;font-style:italic;font-size:13px;color:#b89c62;margin-top:10px}
 .tip{text-align:center;font-size:12px;color:#8b7d62;margin-top:12px;letter-spacing:.1em}
@@ -62,6 +59,28 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #letter .ps{text-indent:0;font-size:14px;color:#4a4134;margin-top:14px}
 #letter .sg{text-align:right;margin-top:16px;font-family:"Snell Roundhand","Brush Script MT",Georgia,serif;font-style:italic;font-size:22px;color:#1d1a16}
 #letter .sg small{display:block;font-family:Georgia,serif;font-size:11px;font-style:normal;color:#7d6f55;letter-spacing:.15em}
+
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#scene{position:relative;background:url(scene.jpg?v=2) center/100% 100% no-repeat}
+.hot{width:12%}
+.lab{position:absolute;left:50%;top:calc(50% + 18px);transform:translateX(-50%);white-space:nowrap;font-size:19px;letter-spacing:.12em;color:#f3e7c9;background:rgba(8,9,11,.72);border:1px solid rgba(216,180,106,.5);padding:2px 7px;border-radius:2px;pointer-events:none;text-shadow:none}
+#zoom{position:fixed;right:14px;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
+#zoom button{position:static}
+#mailBtn{right:64px}
+.box{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.ev{position:relative;aspect-ratio:1.45;background:#e9e0cc;border-radius:2px;box-shadow:inset 0 0 0 1px #cfc3a6;cursor:pointer;overflow:hidden}
+.ev::before{content:"";position:absolute;left:0;right:0;top:0;height:55%;background:#ddd2b8;clip-path:polygon(0 0,100% 0,50% 100%)}
+.ev i{position:absolute;left:50%;top:55%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.4);font-style:italic;font-family:Georgia,serif;font-size:13px;color:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
+.ev b{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:12.5px;color:#3a3226;font-weight:600;letter-spacing:.1em}
+.ev small{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:9.5px;color:#7d6f55;font-family:Georgia,serif}
+.ev.lock{filter:grayscale(.7) brightness(.62)}
+.ev.new::after{content:"新";position:absolute;right:6px;top:5px;font-size:10px;color:#fff;background:#7a1c1c;padding:0 4px;border-radius:2px}
+.ev b{bottom:14px}
+.set{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:13px;color:#a8946c;flex-wrap:wrap}
+.set input{background:#0b0c0e;border:1px solid #3a342a;color:#e8dcc2;padding:6px 8px;font-size:13px;border-radius:2px}
+.set button,.bk{background:none;border:1px solid #b89c62;color:#d8b46a;padding:6px 12px;font-size:13px;border-radius:2px}
+#env.op::before{transition:transform .5s;transform-origin:top;transform:scaleY(-1)}
 /* splash */
 #splash{position:fixed;inset:0;z-index:30;background:#050607;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.2s}
 #splash.out{opacity:0;pointer-events:none}
@@ -72,68 +91,68 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #splash .tap{position:absolute;bottom:60px;font-size:12px;letter-spacing:.3em;color:#6f644f;opacity:0;animation:fi 1s 3s forwards}
 @keyframes fi{to{opacity:1}}@keyframes ln{to{width:120px}}
 </style></head><body>
-<div id="stage"><div id="scene"><div id="vign"></div></div></div>
+<div id="view"><div id="world"><div id="scene"><div id="vign"></div></div></div></div>
 <canvas id="snow"></canvas>
 
-<button id="snowBtn" class="rb" aria-label="雪">❄</button>
-<div id="hint">点一点发光的地方<small>Domaine Augustine · Yvelines</small></div>
+<button id="snowBtn" class="rb" aria-label="雪">❄</button><button id="mailBtn" class="rb" aria-label="节日的信">✉</button><div id="zoom"><button class="rb" id="zIn" aria-label="放大">＋</button><button class="rb" id="zOut" aria-label="缩小">－</button></div>
+<div id="hint">点一点发光的地方 · 双指可缩放<small>Domaine Augustine · Yvelines</small></div>
 <div id="sheet"><div class="card" id="card"></div></div>
 <div id="splash"><div class="t">DOMAINE AUGUSTINE</div><div class="n">Raymond Augustine</div><div class="c">沉默者的冬夜</div><div class="line"></div><div class="tap">轻点进入</div></div>
 <script>
-const W=896,H=1200;
+const W=1086,H=1448;
 // x,y in source pixels; crop center & zoom for detail
 const ITEMS={
-star:{x:447,y:168,t:'黑卡',en:'Chairman Augustine',type:'card'},
-glasses:{x:305,y:522,t:'金丝眼镜',en:'Gold-rimmed Spectacles',z:3.2,lines:[
+star:{x:500,y:105,t:'黑卡',en:'Chairman Augustine',type:'card'},
+glasses:{x:445,y:478,t:'金丝眼镜',en:'Gold-rimmed Spectacles',z:3.2,lines:[
 '别碰。……算了，你要戴就戴。度数很浅，看文件用的。',
 '摘下来的时候，我通常已经不打算再谈下去了。所以董事会很怕看到我摘眼镜。',
 '你倒是一点都不怕。还伸手来摘。',
 '镜片上有雾，是你刚才呵的气。我没擦，留着。',
 '把它挂在树上？……随你。圣诞夜我不看文件。']},
-locket:{x:575,y:412,t:'银质吊坠盒',en:'My Mother\u2019s Locket',z:3.4,lines:[
+locket:{x:541,y:372,t:'银质吊坠盒',en:'My Mother\u2019s Locket',z:3.4,lines:[
 '这是我母亲的。里面那张照片，我很多年没打开看过。',
 '她走的那年冬天，庄园里没有人敢提圣诞。后来就成了习惯。',
 '今年是你说要挂树的。我没有拒绝。……我也不知道为什么。',
 '她会喜欢你。她喜欢不怕我的人，这样的人很少。',
 '别问了。……挂高一点，靠近灯的地方。']},
-cane:{x:548,y:640,t:'黑檀木手杖',en:'The Ebony Cane',z:2.3,lines:[
+cane:{x:350,y:705,t:'黑檀木手杖',en:'The Ebony Cane',z:2.3,lines:[
 '我不需要它走路。它只是让对面的人知道，谈话该结束了。',
 '敲两下，Aegis 的人就会进来。敲三下……你不需要知道。',
 '你拿着它比划什么。重，小心砸到脚。',
 '银柄是冷的。握久了，会被手焐热——你试过的，你知道。',
 '今晚把它靠在树边。这是它第一次不用做任何事。']},
-fox:{x:290,y:792,t:'铂金狐狸',en:'Gaspard\u2019s Gift',z:3.2,lines:[
+fox:{x:648,y:962,t:'铂金狐狸',en:'Gaspard\u2019s Gift',z:3.2,lines:[
 'Gaspard 寄来的。卡片上写：「给你的树，免得它太像你——全黑。」',
 '他让我转告你：圣诞快乐，以及「Ray 要是不讲理，打给我」。',
 '不用打给他。他只会站在旁边笑。',
 '他说我堕落了。……他说得对，但这句话不许传出去。',
 '挂在最低的那根枝上。我不想抬头就看见他那张狐狸脸。']},
-gloves:{x:150,y:1005,t:'小羊皮手套',en:'Black Lambskin Gloves',z:2.4,lines:[
+gloves:{x:790,y:1076,t:'小羊皮手套',en:'Black Lambskin Gloves',z:2.4,lines:[
 '签字、握手、见我不想碰的人，我都戴着它。',
 '在你面前我会摘下来。你应该已经注意到了。',
 '外面零下三度。出门之前，先把它戴上——你的手太凉。',
 '太大了？我知道。让人照你的尺寸做一副，明早送到。',
 '……别塞进口袋里不还。算了，你留着吧。']},
-sofa:{x:790,y:1030,t:'书房里的沙发',en:'Your Seat in My Study',z:2.1,lines:[
+sofa:{x:950,y:1275,t:'书房里的沙发',en:'Your Seat in My Study',z:2.1,lines:[
 '书房里只有这一张沙发是软的，是为你放的。',
 '我开会的时候，你就坐在那里看书。不用说话，我知道你在。',
 '你睡着了。书掉了两次，我捡的。毯子也是我盖的。',
 '看到哪一页了？……别折角，我给你拿书签。',
 '今晚没有视频会议。坐过来一点，这里暖。']},
-forest:{x:95,y:380,t:'奥古斯丁庄园',en:'Domaine Augustine · Yvelines',type:'estate',z:1.5},
-letter:{x:447,y:950,t:'一封信',en:'Sealed with an A',type:'letter'}
+forest:{x:905,y:330,t:'奥古斯丁庄园',en:'Domaine Augustine · Yvelines',type:'estate',z:1.5},
+letter:{x:387,y:1225,t:'节日的信',en:'Lettres d\u2019Augustine',type:'box'}
 };
 const LS='ray_xmas_v1';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
 const scene=document.getElementById('scene'),sheet=document.getElementById('sheet'),card=document.getElementById('card');
-for(const k in ITEMS){const it=ITEMS[k],b=document.createElement('button');b.className='hot';b.style.left=(it.x/W*100)+'%';b.style.top=(it.y/H*100)+'%';b.setAttribute('aria-label',it.t);b.onclick=()=>open(k);scene.appendChild(b)}
+for(const k in ITEMS){const it=ITEMS[k],b=document.createElement('button');b.className='hot';b.style.left=(it.x/W*100)+'%';b.style.top=(it.y/H*100)+'%';b.setAttribute('aria-label',it.t);b.innerHTML='<span class="lab">'+it.t+'</span>';b.onclick=()=>{if(!moved)open(k)};scene.appendChild(b)}
 function crop(it){const z=it.z||2,px=it.x/W*100,py=it.y/H*100;
 // background-size relative to crop box (4:3). Scene width scaled by z.
 const bw=z*100, bh=bw*(H/W)*(4/3);
 const bx=(px*bw/100-50)/(bw-100)*100, by=(py*bh/100-50)/(bh-100)*100;
 return '<div class="crop" style="background-size:'+bw+'% '+bh+'%;background-position:'+Math.max(0,Math.min(100,bx))+'% '+Math.max(0,Math.min(100,by))+'%"></div>'}
 function head(it){return '<button class="x" aria-label="关闭">×</button><h2>'+it.t+'</h2><div class="en">'+it.en+'</div>'}
-function open(k){const it=ITEMS[k];let h=head(it);
+function open(k){const it=ITEMS[k];if(it.type==='box')return openBox();let h=head(it);
 if(it.lines){const i=(st['i_'+k]||0)%it.lines.length;h+=crop(it)+'<div class="say" id="say">'+it.lines[i]+'</div><div class="who">— Raymond</div><div class="tip">轻点卡片，听他再说一句</div>';
 card.innerHTML=h;card.onclick=e=>{if(e.target.closest('.x'))return;st['i_'+k]=((st['i_'+k]||0)+1)%it.lines.length;save();const s=document.getElementById('say');s.style.opacity=0;setTimeout(()=>{s.textContent=it.lines[st['i_'+k]];s.style.opacity=1},180)};}
 else if(it.type==='card'){h+='<div class="bc"><div class="m">AUGUSTINE HOLDINGS</div><svg class="crest" viewBox="0 0 40 40" fill="none" stroke="#b89c62" stroke-width="1.2"><path d="M20 3 L35 10 V21 C35 30 28 35 20 37 C12 35 5 30 5 21 V10 Z"/><path d="M13 29 L20 11 L27 29 M15.5 23 H24.5"/></svg><div class="n">Raymond Augustine</div><div class="r">雷蒙德 · 奥古斯丁</div><div class="h">193 cm</div></div>'
@@ -162,6 +181,59 @@ let tm;function tick(){const D=document.getElementById('cdD');if(!D||!sheet.clas
 const t=Date.UTC(2026,11,24,23,0,0)-Date.now();// 2026-12-25 00:00 Paris (UTC+1)
 if(t<=0){document.getElementById('cdT').textContent='Joyeux Noël · 圣诞快乐';['cdD','cdH','cdM','cdS'].forEach(i=>document.getElementById(i).textContent='0');return}
 const s=t/1000|0,p=n=>String(n).padStart(2,'0');D.textContent=s/86400|0;document.getElementById('cdH').textContent=p(s%86400/3600|0);document.getElementById('cdM').textContent=p(s%3600/60|0);document.getElementById('cdS').textContent=p(s%60);tm=setTimeout(tick,1000)}
+
+// ===== zoom / pan =====
+const view=document.getElementById('view'),world=document.getElementById('world');scene.style.width=W+'px';scene.style.height=H+'px';
+let sc=1,tx=0,ty=0,mn=1,mx=3,moved=false;
+function fit(){const vw=innerWidth,vh=innerHeight;mn=Math.min(vw/W,vh/H);const cov=Math.max(vw/W,vh/H);mx=cov*3.2;sc=cov;tx=(vw-W*sc)/2;ty=(vh-H*sc)/2;apply()}
+function clamp(){const vw=innerWidth,vh=innerHeight,w=W*sc,h=H*sc;tx=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,tx));ty=h<=vh?(vh-h)/2:Math.min(0,Math.max(vh-h,ty))}
+function apply(){clamp();world.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
+function zoomAt(f,cx,cy){const n=Math.max(mn,Math.min(mx,sc*f));tx=cx-(cx-tx)*n/sc;ty=cy-(cy-ty)*n/sc;sc=n;apply()}
+fit();addEventListener('resize',fit);
+const pts=new Map();let st0=null;
+view.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){moved=false;st0={x:e.clientX,y:e.clientY,tx,ty}}else if(pts.size===2){const[a,b]=[...pts.values()];st0={d:Math.hypot(a.x-b.x,a.y-b.y),s:sc,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,tx,ty};moved=true}});
+addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(pts.size===1&&st0&&st0.x!=null){const dx=e.clientX-st0.x,dy=e.clientY-st0.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;tx=st0.tx+dx;ty=st0.ty+dy;apply()}
+else if(pts.size===2&&st0&&st0.d){const[a,b]=[...pts.values()];const n=Math.max(mn,Math.min(mx,st0.s*Math.hypot(a.x-b.x,a.y-b.y)/st0.d));const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;tx=cx-(st0.cx-st0.tx)*n/st0.s;ty=cy-(st0.cy-st0.ty)*n/st0.s;sc=n;apply()}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size===0){st0=null;setTimeout(()=>moved=false,50)}else if(pts.size===1){const[a]=[...pts.values()];st0={x:a.x,y:a.y,tx,ty}}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+view.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+document.getElementById('zIn').onclick=()=>zoomAt(1.35,innerWidth/2,innerHeight/2);
+document.getElementById('zOut').onclick=()=>zoomAt(1/1.35,innerWidth/2,innerHeight/2);
+// ===== festival letters =====
+const LUNAR={2026:{spring:'02-17',lantern:'03-03',qixi:'08-19',mid:'09-25'},2027:{spring:'02-06',lantern:'02-20',qixi:'08-08',mid:'09-15'},2028:{spring:'01-26',lantern:'02-09',qixi:'08-26',mid:'10-03'},2029:{spring:'02-13',lantern:'02-27',qixi:'08-16',mid:'09-22'},2030:{spring:'02-03',lantern:'02-17',qixi:'08-05',mid:'09-12'}};
+const LET=[
+{k:'ny',n:'元旦',en:'Nouvel An',c:'#1c1c1c',d:'01-01',p:['新年第一分钟，我在书房签掉了一份文件。签完抬头，你在沙发上睡着了，倒计时你一秒都没看到。','我每年这时候都做同一件事：把上一年的账目、对手、风险逐条归档。今年那张表上多了一行，我没有给它归类。那一行是你。','新的一年我不许诺什么，只说一件我一定会做的事：你想去的地方，会有人提前把路铺好；你不想见的人，不会再出现在你面前。'],ps:['烟花是 Gaspard 放的，吵醒你不是我的意思。','今年的第一杯咖啡，按你的口味煮。']},
+{k:'val',n:'情人节',en:'Saint-Valentin',c:'#6e1420',d:'02-14',p:['我不过这个节日。往年这天，公关部会收到上百份邀约，我一份都不回。','今年我订了一整间餐厅，又取消了——你说过人多的地方你会紧张。所以晚餐在庄园，菜单我改了三次。','你问过我，像我这样的人会不会说那个字。不是不会，是我习惯先做完，再说。这一次先写在这里：我爱你。不需要回信。'],ps:['花是白色的，没有红玫瑰，我知道你嫌它俗。','别把这张给 Gaspard 看。']},
+{k:'spring',n:'春节',en:'Nouvel An chinois',c:'#8c1d18',p:['我让人查了你们过年的规矩：守岁、红包、饺子、初一不能扫地。庄园今天一整天没人扫地，管家快疯了。','欧洲不放鞭炮，所以我让 Aegis 在林子外放了一场烟花。他们执行得很认真，比任何一次任务都紧张。','红包在信封里，数字别问，按你们的说法，是个吉利的数。新年快乐。在我这里，你每一年都可以平安、顺遂，不用怕任何人。'],ps:['饺子我包了一个。很难看，不许拍照。','给你家人的礼物，已经按地址寄出了。']},
+{k:'lantern',n:'元宵',en:'Fête des Lanternes',c:'#9a5a12',p:['你说今天要吃汤圆、看灯。我不会猜灯谜，但我让人在花房外的树上挂了一百二十盏灯，每一盏下面都挂了一个谜。','谜面是我写的。有一些很难，有一些答案是你的名字。我想看你一盏一盏找过去。','年过完了。明天起我又要回 The Spire 开会，但每天晚上的车，会准时去接你。'],ps:['汤圆是黑芝麻的。我尝了一个，太甜。','最后一盏灯的谜底，在书房左边的抽屉里。']},
+{k:'520',n:'520',en:'Le 20 mai',c:'#7a3a4a',d:'05-20',p:['Gaspard 告诉我，今天在你们那里是「我爱你」的意思，然后笑了整整五分钟。','我不觉得一个日期能代表什么。但我看了一眼，今天全欧洲的市场都很平静，没有要我亲自处理的事。所以今天，我是你的。','不开会，不接电话，手杖留在门口。你想去哪儿，我陪你去；你想待在哪儿，我陪你待着。'],ps:['集团今天收盘涨了 5.20%。……不是我做的。','真的不是。']},
+{k:'qixi',n:'七夕',en:'Qixi',c:'#3a3f6e',p:['我读了那个故事。一年只能见一次，中间隔着一条河。','我不喜欢这个故事。在我这里，没有任何东西能把你隔在河对岸——没有距离，没有人，也没有规矩。','如果真有那样一条河，我会买下它，然后把它填平。'],ps:['玻璃花房的顶灯今晚关了，你可以看星星。','牛郎星和织女星的位置，天文台的人帮我标在窗上了。']},
+{k:'mid',n:'中秋',en:'Fête de la Lune',c:'#6b6f78',p:['你说今天是团圆的日子。母亲走后，我没有和任何人团圆过，这个词对我来说很陌生。','今晚的月饼是从你家乡空运来的，你提过的那家老店。我吃了半块，另外半块留给你。','月亮很圆，你坐在我旁边。这大概就是你说的团圆。我好像，有一点明白了。'],ps:['母亲的吊坠，我今天打开看了一次。','露台今晚不会有人去打扰。']},
+{k:'xmas',n:'圣诞',en:'Noël',c:'#5e1212',d:'12-24',p:['我不写信。上一封亲笔信是签给律师的，三行，没有一个字多余。所以这一封如果写得不好，你不许笑。','庄园里很多年没有过圣诞树。不是没人提，是没人敢提。今年你站在玻璃花房里说，这里缺一棵树，我说好。说完我自己也愣了一下——我很少答应一件没有经过评估的事。','我习惯把所有东西分析清楚，给它一个名字，然后管理它。你是唯一一个我分析不完的例外。我试过很多次，结论都一样：我不想管理你，我想留下你。','今晚不看文件，不接电话，Aegis 的人也退到林子外面去了。树下那条毯子是你的，书房的沙发也是你的。明天的事，明天再说。'],ps:['母亲的吊坠是我挂上去的，挂在你够得着的高度。','Gaspard 的狐狸挂在最低的树枝上，你别动它。','手套留着。外面冷。']},
+{k:'bd',n:'生日',en:'Anniversaire',c:'#2c2418',p:['今天你又长大一岁。我让人准备了很多东西，但想先写这封信——其他东西都可以买，这个不行。','你出生那年，我已经在做第一笔并购了。我们错过了很多年。没关系，往后的每一年，我都在。','生日快乐。你可以要任何东西。我说的是任何。'],ps:['蛋糕是你喜欢的口味，奶油没放太多。','礼物在花房，你自己去拆。','Gaspard 送的那份，可以扔。']}];
+const FRM=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function ld(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
+function dOf(L,y){if(L.k==='bd')return st.bd?y+st.bd.slice(4):null;if(L.d)return y+'-'+L.d;const t=LUNAR[y];return t?y+'-'+t[L.k]:null}
+function info(L){const today=ld(),y=+today.slice(0,4);const a=dOf(L,y);if(a&&a<=today)return{ok:1,date:a};const nx=dOf(L,y)||null;return{ok:0,date:nx}}
+function frD(d){const[y,m,dd]=d.split('-');return 'le '+(+dd===1?'1er':+dd)+' '+FRM[+m-1]+' '+y}
+function openBox(){let h=head(ITEMS.letter)+'<div class="box">';
+for(const L of LET){const f=info(L);const seen=st['r_'+L.k]===(f.date||'');h+='<div class="ev'+(f.ok?'':' lock')+(f.ok&&!seen?' new':'')+'" data-k="'+L.k+'"><i style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</i><b>'+L.n+'</b><small>'+(f.ok?f.date:(f.date?f.date+' 寄达':(L.k==='bd'?'先填生日':'')))+'</small></div>'}
+h+='</div><div class="set">你的生日 <input type="date" id="bdI" value="'+(st.bd||'')+'"><button id="bdS">保存</button></div><div class="tip">信在节日当天寄到；锁着的信，到日子才能拆</div>';
+card.innerHTML=h;card.onclick=null;card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};
+card.querySelectorAll('.ev').forEach(el=>el.onclick=()=>{const L=LET.find(x=>x.k===el.dataset.k),f=info(L);if(!f.ok){toastIn(el,L.k==='bd'&&!st.bd?'先在下面填你的生日':'还没到日子。'+(f.date||''));return}readLetter(L,f.date)});
+document.getElementById('bdS').onclick=()=>{st.bd=document.getElementById('bdI').value||'';save();openBox()};
+sheet.classList.add('on')}
+function toastIn(el,t){const s=el.querySelector('small'),o=s.textContent;s.textContent=t;setTimeout(()=>s.textContent=o,1600)}
+function readLetter(L,date){st['r_'+L.k]=date;save();
+let h='<button class="x" aria-label="关闭">×</button><h2>'+L.n+'</h2><div class="en">'+L.en+'</div><div id="env"><div id="seal" style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</div></div><div class="tip" id="lt">轻点火漆，拆开</div><div id="letter"><div class="lh"><b>AUGUSTINE</b><small>Domaine Augustine, '+frD(date)+'</small></div><h3>致 <span id="nm">'+esc(st.name||'你')+'</span>：</h3>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p><div class="sg">Raymond<small>R. AUGUSTINE</small></div><div class="tip">轻点「致」后面的名字，可以改成你的</div></div><div style="text-align:center;margin-top:12px"><button class="bk" id="bk">‹ 回信匣</button></div>';
+card.innerHTML=h;card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};document.getElementById('bk').onclick=openBox;
+const env=document.getElementById('env');env.onclick=()=>{env.classList.add('op');setTimeout(()=>{env.style.display='none';document.getElementById('lt').style.display='none';document.getElementById('letter').style.display='block';card.scrollTop=0},450)};
+document.getElementById('nm').onclick=e=>{const v=prompt('他该怎么称呼你？',st.name||'');if(v!=null){st.name=v.trim();save();e.target.textContent=st.name||'你'}};
+sheet.classList.add('on')}
+document.getElementById('mailBtn').onclick=openBox;
+// auto deliver on festival day (once per date)
+setTimeout(()=>{const t=ld();const L=LET.find(L=>dOf(L,+t.slice(0,4))===t);if(L&&st['r_'+L.k]!==t)readLetter(L,t)},5600);
 // splash
 const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,5200);
 // snow (behind UI, above scene; no overlay on text sheets)
