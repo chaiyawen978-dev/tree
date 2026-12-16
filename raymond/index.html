@@ -68,17 +68,6 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #zoom{position:fixed;right:14px;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
 #zoom button{position:static}
 #mailBtn{right:64px}
-.box{display:flex;flex-direction:column;gap:12px;margin-top:4px}
-.ev{display:flex;gap:12px;align-items:center;background:#f1e9d8;border-radius:3px;padding:8px;cursor:pointer;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.ev img{width:84px;height:84px;object-fit:cover;border-radius:2px;flex:none}
-.ev .tx{flex:1;min-width:0}
-.ev .tx b{display:block;font-size:17px;color:#1d1a16;letter-spacing:.12em}
-.ev .tx em{display:block;font-family:Georgia,serif;font-size:11.5px;color:#7d6f55;margin:2px 0 6px}
-.ev .tx span{font-size:12.5px;color:#5b4f3a}
-.ev i{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.45);font-style:italic;font-family:Georgia,serif;font-size:15px;color:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;margin-right:4px}
-.ev.lock{background:#2a2620}.ev.lock img{filter:grayscale(.8) brightness(.55)}.ev.lock .tx b{color:#cfc3a6}.ev.lock .tx span{color:#a8946c}
-.ev.new::after{content:"新";position:absolute;left:4px;top:4px;font-size:11px;color:#fff;background:#7a1c1c;padding:0 5px;border-radius:2px}
-.lart{width:100%;border-radius:2px;margin:-4px 0 14px;display:block}
 .set{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:13px;color:#a8946c;flex-wrap:wrap}
 .set input{background:#0b0c0e;border:1px solid #3a342a;color:#e8dcc2;padding:6px 8px;font-size:13px;border-radius:2px}
 .set button,.bk{background:none;border:1px solid #b89c62;color:#d8b46a;padding:6px 12px;font-size:13px;border-radius:2px}
@@ -154,7 +143,7 @@ const bw=z*100, bh=bw*(H/W)*(4/3);
 const bx=(px*bw/100-50)/(bw-100)*100, by=(py*bh/100-50)/(bh-100)*100;
 return '<div class="crop" style="background-size:'+bw+'% '+bh+'%;background-position:'+Math.max(0,Math.min(100,bx))+'% '+Math.max(0,Math.min(100,by))+'%"></div>'}
 function head(it){return '<button class="x" aria-label="关闭">×</button><h2>'+it.t+'</h2><div class="en">'+it.en+'</div>'}
-function open(k){const it=ITEMS[k];if(it.type==='box')return openBox();let h=head(it);
+function open(k){const it=ITEMS[k];if(it.type==='box')return window.openBox();let h=head(it);
 if(it.lines){const i=(st['i_'+k]||0)%it.lines.length;h+=crop(it)+'<div class="say" id="say">'+it.lines[i]+'</div><div class="who">— Raymond</div><div class="tip">轻点卡片，听他再说一句</div>';
 card.innerHTML=h;card.onclick=e=>{if(e.target.closest('.x'))return;st['i_'+k]=((st['i_'+k]||0)+1)%it.lines.length;save();const s=document.getElementById('say');s.style.opacity=0;setTimeout(()=>{s.textContent=it.lines[st['i_'+k]];s.style.opacity=1},180)};}
 else if(it.type==='card'){h+='<div class="bc"><div class="m">AUGUSTINE HOLDINGS</div><svg class="crest" viewBox="0 0 40 40" fill="none" stroke="#b89c62" stroke-width="1.2"><path d="M20 3 L35 10 V21 C35 30 28 35 20 37 C12 35 5 30 5 21 V10 Z"/><path d="M13 29 L20 11 L27 29 M15.5 23 H24.5"/></svg><div class="n">Raymond Augustine</div><div class="r">雷蒙德 · 奥古斯丁</div><div class="h">193 cm</div></div>'
@@ -219,25 +208,10 @@ function ld(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+
 function dOf(L,y){if(L.k==='bd')return st.bd?y+st.bd.slice(4):null;if(L.d)return y+'-'+L.d;const t=LUNAR[y];return t?y+'-'+t[L.k]:null}
 function info(L){const today=ld(),y=+today.slice(0,4);if(L.k==='xmas')return{ok:1,date:y+'-12-24'};const a=dOf(L,y);if(a&&a<=today)return{ok:1,date:a};const nx=dOf(L,y)||null;return{ok:0,date:nx}}
 function frD(d){const[y,m,dd]=d.split('-');return 'le '+(+dd===1?'1er':+dd)+' '+FRM[+m-1]+' '+y}
-function openBox(){let h=head(ITEMS.letter)+'<div class="box">';
-for(const L of LET){const f=info(L);const seen=st['r_'+L.k]===(f.date||'');let line;
-if(f.ok)line='寄达 '+f.date;else if(!f.date)line='先在下面填你的生日';else{const dd=Math.ceil((new Date(f.date+'T00:00:00')-new Date(ld()+'T00:00:00'))/864e5);line=f.date+' 寄达 · 还有 '+dd+' 天'}
-h+='<div class="ev'+(f.ok?'':' lock')+(f.ok&&!seen?' new':'')+'" data-k="'+L.k+'"><img src="f_'+L.k+'.jpg" alt=""><div class="tx"><b>'+L.n+'</b><em>'+L.en+'</em><span>'+line+'</span></div><i style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</i></div>'}
-h+='</div><div class="set">你的生日 <input type="date" id="bdI" value="'+(st.bd||'')+'"><button id="bdS">保存</button></div><div class="tip">信在节日当天寄到；锁着的信，到日子才能拆</div>';
-card.innerHTML=h;card.onclick=null;card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};
-card.querySelectorAll('.ev').forEach(el=>el.onclick=()=>{const L=LET.find(x=>x.k===el.dataset.k),f=info(L);if(!f.ok){const sp=el.querySelector('.tx span'),o=sp.textContent;sp.textContent=L.k==='bd'&&!st.bd?'先在下面填你的生日':'还没到日子，'+f.date+' 那天他会寄来';setTimeout(()=>sp.textContent=o,1800);return}readLetter(L,f.date)});
-document.getElementById('bdS').onclick=()=>{st.bd=document.getElementById('bdI').value||'';save();openBox()};
-sheet.classList.add('on')}
-function toastIn(el,t){const s=el.querySelector('small'),o=s.textContent;s.textContent=t;setTimeout(()=>s.textContent=o,1600)}
-function readLetter(L,date){st['r_'+L.k]=date;save();
-let h='<button class="x" aria-label="关闭">×</button><h2>'+L.n+'</h2><div class="en">'+L.en+'</div><div id="env" style="background:#e9e0cc url(f_'+L.k+'.jpg) center/cover"><div id="seal" style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</div></div><div class="tip" id="lt">轻点火漆，拆开</div><div id="letter"><div class="lh"><b>AUGUSTINE</b><small>Domaine Augustine, '+frD(date)+'</small></div><img class="lart" src="f_'+L.k+'.jpg" alt=""><h3>致 <span id="nm">'+esc(st.name||'你')+'</span>：</h3>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p><div class="sg">Raymond<small>R. AUGUSTINE</small></div><div class="tip">轻点「致」后面的名字，可以改成你的</div></div><div style="text-align:center;margin-top:12px"><button class="bk" id="bk">‹ 回信匣</button></div>';
-card.innerHTML=h;card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};document.getElementById('bk').onclick=openBox;
-const env=document.getElementById('env');env.onclick=()=>{env.classList.add('op');setTimeout(()=>{env.style.display='none';document.getElementById('lt').style.display='none';document.getElementById('letter').style.display='block';card.scrollTop=0},450)};
-document.getElementById('nm').onclick=e=>{const v=prompt('他该怎么称呼你？',st.name||'');if(v!=null){st.name=v.trim();save();e.target.textContent=st.name||'你'}};
-sheet.classList.add('on')}
-document.getElementById('mailBtn').onclick=openBox;
+window.RAY={LET,info,ld,dOf,frD,esc,save,get st(){return st}};
+document.getElementById('mailBtn').onclick=()=>window.openBox();
 // auto deliver on festival day (once per date)
-setTimeout(()=>{const t=ld();const L=LET.find(L=>dOf(L,+t.slice(0,4))===t);if(L&&st['r_'+L.k]!==t)readLetter(L,t)},5600);
+setTimeout(()=>{const t=ld();const L=LET.find(L=>dOf(L,+t.slice(0,4))===t);if(L&&st['r_'+L.k]!==t)window.readLetter(L,t)},5600);
 // splash
 const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,5200);
 // snow (behind UI, above scene; no overlay on text sheets)
@@ -247,4 +221,5 @@ for(let i=0;i<70;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.
 (function f(){cx.clearRect(0,0,cv.width,cv.height);if(on&&!sheet.classList.contains('on')){cx.fillStyle='rgba(235,238,242,.75)';for(const p of fl){p.y+=p.v;p.d+=.01;if(p.y>1){p.y=0;p.x=Math.random()}cx.beginPath();cx.arc((p.x+Math.sin(p.d)*.01)*cv.width,p.y*cv.height,p.r*devicePixelRatio,0,7);cx.fill()}}requestAnimationFrame(f)})();
 document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').style.opacity=on?1:.45};
 </script>
+<script src="letters.js?v=1"></script>
 </body></html>
