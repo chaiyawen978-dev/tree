@@ -731,10 +731,10 @@ body.inpage #wishBtn{opacity:0;pointer-events:none}
 #wLetter .wmo2{position:absolute;left:-6px;bottom:-6px;width:38%;height:74px;pointer-events:none;opacity:.55;transform:scaleX(-1)}
 #wLetter .wc>*:not(.wmo1):not(.wmo2){position:relative;z-index:1}
 #wLetter .bh{justify-content:flex-start}
-#wFall{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#wFall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 #wFall i{position:absolute;top:-30px;font-style:normal;animation:wfall linear forwards;text-shadow:0 0 6px currentColor}
 @keyframes wfall{to{transform:translate(40px,110vh) rotate(260deg)}}
-#wish .wi{position:relative}
+#wish .wi{position:relative;z-index:2}
 #wish .wt em{color:var(--hc2,#f6e7c6)}
 #wEnv{position:relative;width:min(80vw,300px);aspect-ratio:3/2;margin:0 auto;perspective:900px;opacity:0;transform:translateY(26px) scale(.94);
   transition:opacity .7s var(--soft),transform .9s cubic-bezier(.2,.8,.2,1)}
