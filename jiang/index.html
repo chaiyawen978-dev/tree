@@ -4,11 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0d10">
 <title>江寂川 · 云河公馆的圣诞</title>
-<link rel="icon" href="icon.png?v=2">
+<link rel="icon" href="icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#060708">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon.png?v=2">
+<link rel="apple-touch-icon" href="icon.png?v=3">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;overflow:hidden;user-select:none}
@@ -88,6 +88,28 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #splash .sd{fill:#ffe8b0;opacity:0;animation:fi .6s 1.7s forwards}
 #splash .n{font-family:Georgia,serif;font-size:13px;letter-spacing:.55em;color:#9a8a68;margin-top:22px;padding-left:.55em;opacity:0;animation:fi 1s 1.9s forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
+
+/* jiang theme overrides */
+html,body{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif}
+.hot::after{background:radial-gradient(circle,#fff 0,#ffe9c4 40%,rgba(255,233,196,0) 72%)}
+.lab{font-size:20px;letter-spacing:.08em;color:#3d342b;background:rgba(255,252,245,.92);border:0;border-radius:12px;padding:2px 10px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rb{border:0;background:rgba(255,252,245,.9);color:#6b5a48;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#sheet{background:rgba(20,18,16,.55)}
+.card{background:#fffdf8;border:0;border-radius:14px;color:#3d342b;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.card::before{display:none}
+.card h2{color:#3d342b;font-weight:500;letter-spacing:.12em}
+.card .en{color:#a8998a;font-family:inherit;font-style:normal}
+.crop{border:0;border-radius:10px}
+.say{color:#2f2822}.who{color:#9a7b5a;font-family:inherit;font-style:normal}.tip{color:#a8998a}.x{color:#a8998a}
+.kv{color:#5a4d40}.cd div{border:1px solid #eadfcd;border-radius:8px}.cd b{color:#9a7b5a}.cd span{color:#a8998a}
+.smsh{color:#3d342b}.bub{background:#f0ebe2;color:#2f2822}.bub.me{background:#fdf0a8;color:#2f2822}
+#hint{font-family:inherit}
+#splash{background:#f6f1e7!important}
+#splash .nt{width:150px;padding:18px 16px 22px;background:#fdf0a8;box-shadow:0 8px 18px rgba(90,70,30,.22);font-size:22px;color:#3d342b;text-align:center;line-height:1.6;transform:translateY(-30px) rotate(-6deg);opacity:0;animation:nd .9s .2s cubic-bezier(.2,.9,.3,1.2) forwards}
+#splash .nt small{display:block;text-align:right;font-size:15px;color:#7a6a56;margin-top:6px}
+#splash .nt::before{content:"";position:absolute;left:50%;top:-10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,#8a9ab0 55%);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+#splash .nt{position:relative}
+@keyframes nd{to{opacity:1;transform:translateY(0) rotate(-3deg)}}
 @keyframes fi{to{opacity:1}}@keyframes ln{to{width:120px}}
 </style></head><body>
 <div id="view"><div id="world"><div id="scene"><div id="vign"></div></div></div></div>
@@ -96,7 +118,7 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 <button id="snowBtn" class="rb" aria-label="雪">❄</button><button id="mailBtn" class="rb" aria-label="节日的信">✉</button><div id="zoom"><button class="rb" id="zIn" aria-label="放大">＋</button><button class="rb" id="zOut" aria-label="缩小">－</button></div>
 <div id="hint">点一点发光的地方 · 双指可缩放<small>云河公馆 · B座24楼</small></div>
 <div id="sheet"><div class="card" id="card"></div></div>
-<div id="splash"><svg viewBox="0 0 64 96"><path class="tr" d="M32 10L16 36h8L10 60h10L4 86h56L44 60h10L40 36h8z"/><circle class="sd" cx="32" cy="6" r="2"/></svg><div class="n">江寂川</div></div>
+<div id="splash"><div class="nt">饭在锅里。<br>回来了就吃。<small>—— 川</small></div></div>
 <script>
 const W=1086,H=1448;
 // x,y in source pixels; crop center & zoom for detail
@@ -218,7 +240,7 @@ document.getElementById('mailBtn').onclick=()=>window.openBox();
 // auto deliver on festival day (once per date)
 setTimeout(()=>{const t=ld();const L=LET.find(L=>dOf(L,+t.slice(0,4))===t);if(L&&st['r_'+L.k]!==t)window.readLetter(L,t)},5600);
 // splash
-const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,3400);
+const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,2800);
 // snow (behind UI, above scene; no overlay on text sheets)
 const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],on=true;
 function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
@@ -226,6 +248,6 @@ for(let i=0;i<70;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.
 (function f(){cx.clearRect(0,0,cv.width,cv.height);if(on&&!sheet.classList.contains('on')){cx.fillStyle='rgba(235,238,242,.75)';for(const p of fl){p.y+=p.v;p.d+=.01;if(p.y>1){p.y=0;p.x=Math.random()}cx.beginPath();cx.arc((p.x+Math.sin(p.d)*.01)*cv.width,p.y*cv.height,p.r*devicePixelRatio,0,7);cx.fill()}}requestAnimationFrame(f)})();
 document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').style.opacity=on?1:.45};
 </script>
-<script src="letters.js?v=1"></script>
+<script src="letters.js?v=2"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
