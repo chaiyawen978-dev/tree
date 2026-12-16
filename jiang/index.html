@@ -109,9 +109,8 @@ html,body{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif}
 .ag{font-size:15px;color:#9a7b5a;letter-spacing:.15em;margin:12px 0 2px}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:50%;background:#d8cdbb}.dots i.on{background:#9a7b5a}
 #splash{background:#efe8da!important;justify-content:center}
-#splash .sp{width:min(78vw,380px);aspect-ratio:1;background:url(m1.jpg) center/cover;border-radius:6px;box-shadow:0 10px 30px rgba(60,40,20,.25);opacity:0;transform:scale(1.04);animation:sp1 1.6s .1s ease forwards}
-#splash .l1,#splash .l2{font-size:20px;color:#4a3f34;letter-spacing:.15em;opacity:0;margin-top:22px;text-align:center}
-#splash .l1{animation:fi 1s 1.2s forwards}#splash .l2{margin-top:8px;font-size:17px;color:#8a7a66;animation:fi 1s 2.2s forwards}
+#splash .tr2{width:min(46vw,210px);aspect-ratio:324/579;background:url(tree.png) center/contain no-repeat;opacity:0;transform:translateY(10px);animation:sp1 1.4s .1s ease forwards}
+#splash .l1{font-size:18px;color:#5a4d40;letter-spacing:.6em;padding-left:.6em;margin-top:26px;opacity:0;animation:fi 1s 1.1s forwards}
 @keyframes sp1{to{opacity:1;transform:none}}
 @keyframes fi{to{opacity:1}}@keyframes ln{to{width:120px}}
 </style></head><body>
@@ -121,7 +120,7 @@ html,body{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif}
 <button id="snowBtn" class="rb" aria-label="雪">❄</button><button id="mailBtn" class="rb" aria-label="节日的信">✉</button><div id="zoom"><button class="rb" id="zIn" aria-label="放大">＋</button><button class="rb" id="zOut" aria-label="缩小">－</button></div>
 <div id="hint">点发光的地方 · 双指缩放<small>云河公馆 · B座24楼</small></div>
 <div id="sheet"><div class="card" id="card"></div></div>
-<div id="splash"><div class="sp"></div><div class="l1">九岁那年，他背你回家，走得不太稳。</div><div class="l2">后来也一直没放下。</div></div>
+<div id="splash"><div class="tr2"></div><div class="l1">江寂川</div></div>
 <script>
 const W=1086,H=1448;
 // x,y in source pixels; crop center & zoom for detail
@@ -236,7 +235,7 @@ document.getElementById('mailBtn').onclick=()=>window.openBox();
 // auto deliver on festival day (once per date)
 setTimeout(()=>{const t=ld();const L=LET.find(L=>dOf(L,+t.slice(0,4))===t);if(L&&st['r_'+L.k]!==t)window.readLetter(L,t)},5600);
 // splash
-const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,4200);
+const sp=document.getElementById('splash');const go=()=>sp.classList.add('out');sp.onclick=go;setTimeout(go,3000);
 // snow (behind UI, above scene; no overlay on text sheets)
 const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],on=true;
 function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
