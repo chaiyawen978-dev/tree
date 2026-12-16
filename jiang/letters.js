@@ -53,20 +53,20 @@ const css=`#lw{position:fixed;inset:0;z-index:40;overflow-y:auto;display:none;fo
 #lw.rdm .tb{background:linear-gradient(#f6f5f3 70%,rgba(246,245,243,0))}
 .dv{display:flex;align-items:center;gap:12px;width:100%;color:var(--c);font-size:12px}.dv::before,.dv::after{content:"";flex:1;height:.5px;background:#cfd0d3}
 .dv.s::before,.dv.s::after{flex:0 0 26%}.dv span{opacity:.75}
-.lt h3{font-weight:400;font-size:30px;letter-spacing:.32em;padding-left:.32em;color:#34363a;margin:18px 0 10px}
+.lt h3{font-weight:400;font-size:25px;letter-spacing:.35em;padding-left:.35em;color:#34363a;margin:16px 0 10px}
 .lt .ene{font-family:Georgia,serif;font-style:italic;font-size:11px;letter-spacing:.55em;padding-left:.55em;text-transform:uppercase;color:#a3a6ac}
-.lt .dt2{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 20px;font-family:Georgia,serif;font-size:17px;letter-spacing:.18em;color:#55585e}
+.lt .dt2{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 20px;font-family:Georgia,serif;font-size:14px;letter-spacing:.16em;color:#55585e}
 .lt .dt2::before,.lt .dt2::after{content:"";width:28px;height:.5px;background:#bfc1c5}
 .lt .pic{padding:6px;background:rgba(255,255,255,.85);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 24px rgba(60,60,70,.1);margin:0 2px 18px}
 .lt .pic img{display:block;width:100%;border-radius:6px}
-.lt .cp{font-size:14px;letter-spacing:.1em;color:#55585e;margin:14px 0 30px}
-.lt .bd3{text-align:left;padding:0 8px}
-.lt .to2{font-size:16px;letter-spacing:.1em;color:#3a3c40;margin-bottom:16px}.lt .to2 span{cursor:pointer}
-.lt p{font-size:15.5px;line-height:2;letter-spacing:.07em;margin:0 0 18px;padding-left:2em;color:#3e4045}
-.lt .ps{font-size:13px;color:#8a8e96;line-height:1.9}
-.lt .ft{position:relative;margin-top:26px;height:120px}
-.lt .sg{position:absolute;right:10px;top:4px;text-align:right;font-size:17px;letter-spacing:.3em;color:#3a3c40}.lt .sg small{display:block;font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.12em;color:#8a8e96;margin-top:10px}
-.lt .rb{position:absolute;left:0;right:0;bottom:0;height:90px;color:#a9abb0}
+.lt .cp{font-size:13px;letter-spacing:.08em;color:#55585e;margin:12px 0 26px}
+.lt .bd3{text-align:left;padding:0 10px}
+.lt .to2{font-size:14px;letter-spacing:.08em;color:#3a3c40;margin-bottom:14px}.lt .to2 span{cursor:pointer}
+.lt p{font-size:14px;line-height:1.85;letter-spacing:.05em;margin:0 0 16px;padding-left:2.2em;color:#3e4045}
+.lt .ps{font-size:12.5px;color:#8a8e96;line-height:1.8}
+.lt .ft{position:relative;margin-top:18px;height:112px}
+.lt .sg{position:absolute;right:10px;top:0;text-align:right;font-size:15px;letter-spacing:.2em;color:#3a3c40}.lt .sg small{display:block;font-family:Georgia,serif;font-style:italic;font-size:11.5px;letter-spacing:.1em;color:#8a8e96;margin-top:6px}
+.lt .jbn{position:absolute;left:2px;bottom:12px;width:52px;height:auto}.lt .jcv{position:absolute;left:0;right:0;bottom:0;width:100%;height:40px}
 .lt .tip2{font-size:11px;letter-spacing:.2em;color:#b8bcc4;margin-top:16px}`;
 const s0=document.createElement('style');s0.textContent=css;document.head.appendChild(s0);
 const lw=document.createElement('div');lw.id='lw';document.body.appendChild(lw);
@@ -85,7 +85,7 @@ lw.querySelectorAll('.it3').forEach(el=>el.onclick=()=>{const L=R.LET.find(x=>x.
 lw.querySelector('#bdS').onclick=()=>{R.st.bd=lw.querySelector('#bdI').value||'';R.save();window.openBox()}};
 window.readLetter=function(L,date){const R=window.RAY,t=T[L.k];R.st['r_'+L.k]=date;R.save();const nm=R.esc(R.st.name||'宝宝');const mt=(t.d+' ').repeat(5).trim();
 const h='<div class="rd">'+env(L,date)+'</div><div class="ht" id="ht">轻触小兔</div>'
-+'<div class="lt" id="lt" style="--c:'+t.c+'"><div class="dv"><span>✦</span></div><h3>'+t.w+'</h3><div class="ene">'+(L.k==='xmas'?'Merry Christmas':'Happy '+L.en)+'</div><div class="dt2">'+dotD(date)+'</div>'+'<div class="pic"><img src="p_'+L.k+'.jpg" alt=""></div><div class="dv s"><span>✦</span></div><div class="cp">'+CAP[L.k]+'</div>'+'<div class="bd3"><div class="to2"><span id="nm">'+nm+'</span>：</div>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p></div>'+'<div class="ft"><div class="sg">— 江寂川<small>'+dotD(date)+'</small></div><svg class="rb" viewBox="0 0 400 90" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 80 C90 66 170 72 240 80 S350 84 394 74"/><path d="M240 76 l2 -6 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2z" fill="currentColor" stroke="none" opacity=".7"/><path d="M38 76 C30 76 26 68 30 60 C33 53 40 50 47 50 C46 42 44 30 42 20 C41 14 46 13 48 19 C50 27 51 36 52 46 C53 38 55 28 58 20 C60 14 65 16 63 22 C61 32 58 41 56 50 C64 52 69 58 68 66 C67 73 61 77 52 77 Z"/><circle cx="61" cy="60" r="1.2" fill="currentColor"/><path d="M66 64.5 l1.5 .8"/><path d="M30 70 c-5 0 -7 4 -4 6 c2 1.5 5 .5 6 -1" /></svg></div><div class="tip2">点名字，改成你想被叫的</div></div>';
++'<div class="lt" id="lt" style="--c:'+t.c+'"><div class="dv"><span>✦</span></div><h3>'+t.w+'</h3><div class="ene">'+(L.k==='xmas'?'Merry Christmas':'Happy '+L.en)+'</div><div class="dt2">'+dotD(date)+'</div>'+'<div class="pic"><img src="p_'+L.k+'.jpg" alt=""></div><div class="dv s"><span>✦</span></div><div class="cp">'+CAP[L.k]+'</div>'+'<div class="bd3"><div class="to2"><span id="nm">'+nm+'</span>：</div>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p></div>'+'<div class="ft"><div class="sg">— 江寂川<small>'+dotD(date)+'</small></div><img class="jbn" src="bun_line.png" alt=""><svg class="jcv" viewBox="0 0 400 40" fill="none" stroke="#c4c6ca" stroke-width=".8"><path d="M20 30 C120 22 200 24 260 32 S360 36 396 26"/><path d="M200 26 l1.6 -5 1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6 -5 -5 -1.6z" fill="#a9abb0" stroke="none"/></svg></div><div class="tip2">点名字，改成你想被叫的</div></div>';
 shell(h,true);const e=lw.querySelector('.ev3');
 e.onclick=()=>{if(e.classList.contains('op'))return;e.classList.add('op');lw.querySelector('#ht').style.opacity=0;setTimeout(()=>e.classList.add('op2'),420);setTimeout(()=>e.classList.add('op3'),900);
 setTimeout(()=>{const r=lw.querySelector('.rd');r.style.transition='opacity .5s,transform .6s';r.style.opacity=0;r.style.transform='translateY(40px)'},1900);
