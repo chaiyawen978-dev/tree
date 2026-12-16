@@ -116,6 +116,7 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #ob .st img{width:auto;height:auto;max-width:100%;max-height:100%;filter:drop-shadow(0 16px 22px rgba(0,0,0,.55))}
 #ob .st::after{content:"";position:absolute;left:22%;right:22%;bottom:-4px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
 #ob .cd3{display:flex;gap:16px;margin-top:20px}#ob .cd3 div{text-align:center;min-width:46px}#ob .cd3 b{display:block;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#d8b46a}#ob .cd3 span{font-size:11px;letter-spacing:.3em;color:#8b7d62}
+#ob .sy .e{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:15.5px;line-height:1.7;letter-spacing:.02em;color:#e3cf9f}#ob .sy .z{font-size:14.5px;line-height:1.9;color:#cfc3a6;margin-top:8px;letter-spacing:.08em}#ob .sy{min-height:6.5em}
 </style></head><body>
 <div id="view"><div id="world"><div id="scene"><div id="vign"></div></div></div></div>
 <canvas id="snow"></canvas>
@@ -179,6 +180,16 @@ tree:{x:470,y:250,t:'圣诞树',en:'The First Tree in Years',type:'obj',img:'o_t
 forest:{x:905,y:330,t:'奥古斯丁庄园',en:'Domaine Augustine · Yvelines',type:'obj',sub:'estate',img:'o_estate.png',fx:'glow',lines:['雪还会下一整夜。路封了也没关系，你今晚哪儿都不用去。','Aegis 退到林子外面了。今晚这里只有我们。','花房的灯给你留着。','零点的时候，我在你旁边。']},
 letter:{x:387,y:1225,t:'节日的信',en:'Lettres d\u2019Augustine',type:'box'}
 };
+const EN={
+card:['Take it. Every house in Europe honours this card.','Don\u2019t look at the price. Prices are my concern.','The PIN is your birthday. \u2026Don\u2019t ask how I know.','No one will call you, however much you spend. If someone does, I\u2019ll deal with them.','Choose your own Christmas gift. If you can\u2019t decide, buy the shop and take your time.'],
+glasses:['Don\u2019t touch. \u2026Fine. They\u2019re weak. For documents.','When I take them off, the conversation is over. The board knows that.','Only you dare to reach for them.','There\u2019s mist on the lens. Your breath. I left it.','On the tree? As you wish. No documents tonight.'],
+locket:['My mother\u2019s. I haven\u2019t opened it in years.','The winter she died, no one in this house spoke of Christmas again.','This year you wanted a tree. I said yes.','She would have liked you. She liked people who aren\u2019t afraid of me.','No more questions. Hang it higher, near the light.'],
+cane:['I don\u2019t need it to walk. It tells the other side the meeting is over.','Two knocks, Aegis comes in. Three\u2026 you don\u2019t need to know.','It\u2019s heavy. Hold it properly. Mind your feet.','The silver is cold. You\u2019ve held it. You know it warms.','Tonight it leans against the tree. For once, it has nothing to do.'],
+fox:['From Gaspard. The card says: \u201cSo your tree isn\u2019t all black, like you.\u201d','He says if Ray is unreasonable, call him.','Don\u2019t. He\u2019ll only stand there and laugh.','He says I\u2019ve changed. That stays between us.','Lowest branch. I don\u2019t want to look up and see him.'],
+gloves:['Signatures, handshakes, people I\u2019d rather not touch. I wear them.','With you, I take them off. You\u2019ve noticed.','Minus three outside. Put them on. Your hands are cold.','Too big. I\u2019ll have a pair made in your size by morning.','\u2026Keep them, then.'],
+sofa:['The only soft seat in my study. It\u2019s there for you.','I take my calls, you read. No need to talk. I know you\u2019re there.','You fell asleep. The book fell twice. I picked it up. The blanket too.','Which page? Don\u2019t fold the corner. The bookmark is on the arm.','No meetings tonight. Come closer. It\u2019s warm here.'],
+tree:['Twelve years without a tree. You said one was missing. I said yes.','I rarely agree to anything I haven\u2019t assessed. This was the first.','Warm lights. You said cold ones looked like my office.','It\u2019s crooked. \u2026Leave it. It\u2019s fine.','Again next year. You needn\u2019t ask.'],
+forest:['It will snow all night. If the roads close, so be it. You\u2019re not going anywhere.','Aegis has pulled back to the woods. Tonight it\u2019s only us.','I\u2019ve left the conservatory lights on for you.','At midnight, I\u2019ll be beside you.']};
 const LS='ray_xmas_v1';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
 const scene=document.getElementById('scene'),sheet=document.getElementById('sheet'),card=document.getElementById('card');
@@ -268,11 +279,12 @@ for(let i=0;i<70;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.
 document.getElementById('snowBtn').onclick=()=>{on=!on;document.getElementById('snowBtn').classList.toggle('off',!on)};
 // object pages
 const ob=document.getElementById('ob');
+function bi(k,i){const e=(EN[k]||[])[i];return (e?'<div class="e">'+e+'</div>':'')+'<div class="z">'+ITEMS[k].lines[i]+'</div>'}
 function openObj(k){const it=ITEMS[k],n=(st['i_'+k]||0)%it.lines.length;
-ob.innerHTML='<button class="cl" aria-label="关闭">×</button><div class="st" id="obS"><img src="'+it.img+'?v=2" alt=""></div><div class="ey">DOMAINE AUGUSTINE</div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln">✦</div><div class="sy" id="obY">「'+it.lines[n]+'」</div><div class="wh">— Raymond</div><div class="ds">'+it.lines.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻点它</div>'+(it.sub==='estate'?'<div class="cd3"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="tp" id="cdT">距巴黎时间 2026-12-25 零点</div>':'');
+ob.innerHTML='<button class="cl" aria-label="关闭">×</button><div class="st" id="obS"><img src="'+it.img+'?v=2" alt=""></div><div class="ey">DOMAINE AUGUSTINE</div><h2>'+it.t+'</h2><div class="en">'+it.en+'</div><div class="ln">✦</div><div class="sy" id="obY">'+bi(k,n)+'</div><div class="wh">— Raymond</div><div class="ds">'+it.lines.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('')+'</div><div class="tp">轻点它</div>'+(it.sub==='estate'?'<div class="cd3"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="tp" id="cdT">距巴黎时间 2026-12-25 零点</div>':'');
 ob.classList.add('on');ob.scrollTop=0;ob.querySelector('.cl').onclick=()=>ob.classList.remove('on');
 const S=ob.querySelector('#obS'),Y=ob.querySelector('#obY');
-const go=()=>{S.classList.remove(it.fx);void S.offsetWidth;S.classList.add(it.fx);const m=((st['i_'+k]||0)+1)%it.lines.length;st['i_'+k]=m;save();Y.style.opacity=0;setTimeout(()=>{Y.textContent='「'+it.lines[m]+'」';Y.style.opacity=1;ob.querySelectorAll('.ds i').forEach((d,i)=>d.classList.toggle('on',i===m))},220)};
+const go=()=>{S.classList.remove(it.fx);void S.offsetWidth;S.classList.add(it.fx);const m=((st['i_'+k]||0)+1)%it.lines.length;st['i_'+k]=m;save();Y.style.opacity=0;setTimeout(()=>{Y.innerHTML=bi(k,m);Y.style.opacity=1;ob.querySelectorAll('.ds i').forEach((d,i)=>d.classList.toggle('on',i===m))},220)};
 S.onclick=go;Y.onclick=go;if(it.sub==='estate')setTimeout(tick,30)}
 // music
 const TR=[['平安夜','music/1.mp3'],['我们祝你圣诞快乐','music/2.mp3'],['圣诞树','music/3.mp3']];let ti=0;const au=document.getElementById('au'),mb=document.getElementById('musBtn'),np=document.getElementById('np');
@@ -280,6 +292,6 @@ function play(i){ti=(i+TR.length)%TR.length;au.src=TR[ti][1];document.getElement
 mb.onclick=()=>{if(au.paused){au.src?au.play():play(ti);mb.classList.add('pl');np.classList.add('on')}else{au.pause();mb.classList.remove('pl');np.classList.remove('on')}};
 document.getElementById('npN').onclick=()=>play(ti+1);au.onended=()=>play(ti+1);
 </script>
-<script src="letters.js?v=2"></script>
+<script src="letters.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
