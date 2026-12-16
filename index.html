@@ -1544,7 +1544,7 @@ addEventListener('pointerdown',e=>{ if(unlocked) return; unlocked=true; ac();
 const home=$('#home'), world=$('#world'), lit=$('#lit'), band=$('#band'), plateEl=$('#plate');
 const HOT=[
   {k:'star',x:605,y:92,r:70,lb:'点亮'},
-  {k:'hairpin',x:430,y:370,r:55,lb:'木簪'},
+  {k:'hairpin',x:455,y:370,r:58,lb:'木簪'},
   {k:'x',x:775,y:400,r:60,lb:'推特'},
   {k:'marimo',x:595,y:545,r:85,lb:'海藻球'},
   {k:'book',x:360,y:668,r:110,lb:'画册'},
@@ -1775,12 +1775,12 @@ function buildArt(){
     add(`M ${P(cx,412)} C ${P(cx-22,388)} ${P(cx-56,392)} ${P(cx-50,412)} C ${P(cx-46,428)} ${P(cx-18,422)} ${P(cx,412)} C ${P(cx+22,388)} ${P(cx+56,392)} ${P(cx+50,412)} C ${P(cx+46,428)} ${P(cx+18,422)} ${P(cx,412)} M ${P(cx-4,414)} L ${P(cx-18,440)} M ${P(cx+4,414)} L ${P(cx+18,440)}`,t+0.15,0.4,3,'','orn');
     occ(t,`<circle cx="${cx}" cy="${cy}" r="${R+8}"/>`,`<rect x="${cx-58}" y="386" width="116" height="60"/>`);
   }
-  // hairpin
+  // hairpin (zitan, ribbon head)
   { const t=nx();
-    add(`M ${P(292,538)} L ${P(432,368)}`,t,0.35,4,'','orn');
-    let fl=''; for(let i=0;i<5;i++){ const a=-Math.PI/2+i*Math.PI*2/5, px=446+Math.cos(a)*16, py=354+Math.sin(a)*16; fl+=' '+circ(px,py,11); }
-    add(fl.trim(),t+0.25,0.4,3,'','orn'); add(circ(446,354,5),t+0.55,0.1,2.6,'','orn');
-    occ(t,`<circle cx="446" cy="354" r="34"/>`,`<path d="M 286 540 L 300 546 L 440 372 L 426 364 Z"/>`);
+    add(`M ${P(285,543)} L ${P(470,352)}`,t,0.35,4,'','orn');
+    add(`M ${P(470,352)} C ${P(478,334)} ${P(504,336)} ${P(496,320)} C ${P(488,304)} ${P(468,316)} ${P(486,324)} C ${P(504,330)} ${P(514,310)} ${P(510,298)}`,t+0.25,0.45,3,'','orn');
+    add(`M ${P(462,356)} L ${P(474,364)}`,t+0.6,0.1,2.4,'','orn');
+    occ(t,`<circle cx="490" cy="326" r="36"/>`,`<path d="M 280 540 L 292 550 L 476 358 L 464 346 Z"/>`);
   }
   // sketchbook (open, tilted)
   { const t=nx(); const lt=[244,576], sp=[342,592], spb=[330,752], lb=[232,734], rt=[488,614], rb=[476,766];
