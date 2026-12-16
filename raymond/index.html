@@ -68,15 +68,17 @@ html,body{height:100%;background:#07080a;color:#e8dcc2;font-family:"Songti SC","
 #zoom{position:fixed;right:14px;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
 #zoom button{position:static}
 #mailBtn{right:64px}
-.box{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
-.ev{position:relative;aspect-ratio:1.45;background:#e9e0cc;border-radius:2px;box-shadow:inset 0 0 0 1px #cfc3a6;cursor:pointer;overflow:hidden}
-.ev::before{content:"";position:absolute;left:0;right:0;top:0;height:55%;background:#ddd2b8;clip-path:polygon(0 0,100% 0,50% 100%)}
-.ev i{position:absolute;left:50%;top:55%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.4);font-style:italic;font-family:Georgia,serif;font-size:13px;color:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
-.ev b{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:12.5px;color:#3a3226;font-weight:600;letter-spacing:.1em}
-.ev small{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:9.5px;color:#7d6f55;font-family:Georgia,serif}
-.ev.lock{filter:grayscale(.7) brightness(.62)}
-.ev.new::after{content:"新";position:absolute;right:6px;top:5px;font-size:10px;color:#fff;background:#7a1c1c;padding:0 4px;border-radius:2px}
-.ev b{bottom:14px}
+.box{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.ev{display:flex;gap:12px;align-items:center;background:#f1e9d8;border-radius:3px;padding:8px;cursor:pointer;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ev img{width:84px;height:84px;object-fit:cover;border-radius:2px;flex:none}
+.ev .tx{flex:1;min-width:0}
+.ev .tx b{display:block;font-size:17px;color:#1d1a16;letter-spacing:.12em}
+.ev .tx em{display:block;font-family:Georgia,serif;font-size:11.5px;color:#7d6f55;margin:2px 0 6px}
+.ev .tx span{font-size:12.5px;color:#5b4f3a}
+.ev i{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.45);font-style:italic;font-family:Georgia,serif;font-size:15px;color:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;margin-right:4px}
+.ev.lock{background:#2a2620}.ev.lock img{filter:grayscale(.8) brightness(.55)}.ev.lock .tx b{color:#cfc3a6}.ev.lock .tx span{color:#a8946c}
+.ev.new::after{content:"新";position:absolute;left:4px;top:4px;font-size:11px;color:#fff;background:#7a1c1c;padding:0 5px;border-radius:2px}
+.lart{width:100%;border-radius:2px;margin:-4px 0 14px;display:block}
 .set{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:13px;color:#a8946c;flex-wrap:wrap}
 .set input{background:#0b0c0e;border:1px solid #3a342a;color:#e8dcc2;padding:6px 8px;font-size:13px;border-radius:2px}
 .set button,.bk{background:none;border:1px solid #b89c62;color:#d8b46a;padding:6px 12px;font-size:13px;border-radius:2px}
@@ -158,7 +160,7 @@ card.innerHTML=h;card.onclick=e=>{if(e.target.closest('.x'))return;st['i_'+k]=((
 else if(it.type==='card'){h+='<div class="bc"><div class="m">AUGUSTINE HOLDINGS</div><svg class="crest" viewBox="0 0 40 40" fill="none" stroke="#b89c62" stroke-width="1.2"><path d="M20 3 L35 10 V21 C35 30 28 35 20 37 C12 35 5 30 5 21 V10 Z"/><path d="M13 29 L20 11 L27 29 M15.5 23 H24.5"/></svg><div class="n">Raymond Augustine</div><div class="r">雷蒙德 · 奥古斯丁</div><div class="h">193 cm</div></div>'
 +'<div class="kv"><b>称谓</b>Monsieur Augustine · Chairman<br><b>外号</b>The Silencer · 沉默者<br><b>年龄</b>42<br><b>持股</b>Augustine Holdings 72%<br><b>办公</b>The Spire 108 层<br><b>住所</b>奥古斯丁庄园，伊夫林省<br><b>挚友</b>Gaspard de Valois</div>'
 +'<div class="say" id="say" style="min-height:0;margin-top:12px;font-size:15px">「这张卡在欧洲任何一家店都能用。圣诞礼物自己挑——不，别看价格。」</div><div class="who">— Raymond</div>';card.innerHTML=h;card.onclick=null}
-else if(it.type==='estate'){h+=crop(it)+'<div class="kv">凡尔赛以西二十公里，百年林地深处。黑色大理石、钢与单向玻璃。Aegis 全境警戒，今夜八人轮班。</div><div class="cd"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="tip" id="cdT">距巴黎时间 2026-12-25 零点</div><div class="say" style="min-height:0;font-size:15px;margin-top:8px">「雪还会下一整夜。路封了也没关系，你今晚哪儿都不用去。」</div><div class="who">— Raymond</div>';card.innerHTML=h;card.onclick=null;tick()}
+else if(it.type==='estate'){h+=crop(it)+'<div class="kv">凡尔赛以西二十公里，百年林地深处。黑色大理石、钢与单向玻璃。Aegis 全境警戒，今夜八人轮班。</div><div class="cd"><div><b id="cdD">0</b><span>天</span></div><div><b id="cdH">00</b><span>时</span></div><div><b id="cdM">00</b><span>分</span></div><div><b id="cdS">00</b><span>秒</span></div></div><div class="tip" id="cdT">距巴黎时间 2026-12-25 零点</div><div class="say" style="min-height:0;font-size:15px;margin-top:8px">「雪还会下一整夜。路封了也没关系，你今晚哪儿都不用去。」</div><div class="who">— Raymond</div>';card.innerHTML=h;card.onclick=null;setTimeout(tick,30)}
 else if(it.type==='letter'){h+='<div id="env"><div id="seal">A</div></div><div class="tip" id="lt">轻点火漆，拆开</div><div id="letter"><div class="lh"><b>AUGUSTINE</b><small>Domaine Augustine, le 24 décembre 2026</small></div>'
 +'<h3>致 <span id="nm">'+esc(st.name||'你')+'</span>：</h3>'
 +'<p>我不写信。上一封亲笔信是签给律师的，三行，没有一个字多余。所以这一封如果写得不好，你不许笑。</p>'
@@ -215,18 +217,20 @@ const LET=[
 const FRM=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 function ld(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
 function dOf(L,y){if(L.k==='bd')return st.bd?y+st.bd.slice(4):null;if(L.d)return y+'-'+L.d;const t=LUNAR[y];return t?y+'-'+t[L.k]:null}
-function info(L){const today=ld(),y=+today.slice(0,4);const a=dOf(L,y);if(a&&a<=today)return{ok:1,date:a};const nx=dOf(L,y)||null;return{ok:0,date:nx}}
+function info(L){const today=ld(),y=+today.slice(0,4);if(L.k==='xmas')return{ok:1,date:y+'-12-24'};const a=dOf(L,y);if(a&&a<=today)return{ok:1,date:a};const nx=dOf(L,y)||null;return{ok:0,date:nx}}
 function frD(d){const[y,m,dd]=d.split('-');return 'le '+(+dd===1?'1er':+dd)+' '+FRM[+m-1]+' '+y}
 function openBox(){let h=head(ITEMS.letter)+'<div class="box">';
-for(const L of LET){const f=info(L);const seen=st['r_'+L.k]===(f.date||'');h+='<div class="ev'+(f.ok?'':' lock')+(f.ok&&!seen?' new':'')+'" data-k="'+L.k+'"><i style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</i><b>'+L.n+'</b><small>'+(f.ok?f.date:(f.date?f.date+' 寄达':(L.k==='bd'?'先填生日':'')))+'</small></div>'}
+for(const L of LET){const f=info(L);const seen=st['r_'+L.k]===(f.date||'');let line;
+if(f.ok)line='寄达 '+f.date;else if(!f.date)line='先在下面填你的生日';else{const dd=Math.ceil((new Date(f.date+'T00:00:00')-new Date(ld()+'T00:00:00'))/864e5);line=f.date+' 寄达 · 还有 '+dd+' 天'}
+h+='<div class="ev'+(f.ok?'':' lock')+(f.ok&&!seen?' new':'')+'" data-k="'+L.k+'"><img src="f_'+L.k+'.jpg" alt=""><div class="tx"><b>'+L.n+'</b><em>'+L.en+'</em><span>'+line+'</span></div><i style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</i></div>'}
 h+='</div><div class="set">你的生日 <input type="date" id="bdI" value="'+(st.bd||'')+'"><button id="bdS">保存</button></div><div class="tip">信在节日当天寄到；锁着的信，到日子才能拆</div>';
 card.innerHTML=h;card.onclick=null;card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};
-card.querySelectorAll('.ev').forEach(el=>el.onclick=()=>{const L=LET.find(x=>x.k===el.dataset.k),f=info(L);if(!f.ok){toastIn(el,L.k==='bd'&&!st.bd?'先在下面填你的生日':'还没到日子。'+(f.date||''));return}readLetter(L,f.date)});
+card.querySelectorAll('.ev').forEach(el=>el.onclick=()=>{const L=LET.find(x=>x.k===el.dataset.k),f=info(L);if(!f.ok){const sp=el.querySelector('.tx span'),o=sp.textContent;sp.textContent=L.k==='bd'&&!st.bd?'先在下面填你的生日':'还没到日子，'+f.date+' 那天他会寄来';setTimeout(()=>sp.textContent=o,1800);return}readLetter(L,f.date)});
 document.getElementById('bdS').onclick=()=>{st.bd=document.getElementById('bdI').value||'';save();openBox()};
 sheet.classList.add('on')}
 function toastIn(el,t){const s=el.querySelector('small'),o=s.textContent;s.textContent=t;setTimeout(()=>s.textContent=o,1600)}
 function readLetter(L,date){st['r_'+L.k]=date;save();
-let h='<button class="x" aria-label="关闭">×</button><h2>'+L.n+'</h2><div class="en">'+L.en+'</div><div id="env"><div id="seal" style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</div></div><div class="tip" id="lt">轻点火漆，拆开</div><div id="letter"><div class="lh"><b>AUGUSTINE</b><small>Domaine Augustine, '+frD(date)+'</small></div><h3>致 <span id="nm">'+esc(st.name||'你')+'</span>：</h3>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p><div class="sg">Raymond<small>R. AUGUSTINE</small></div><div class="tip">轻点「致」后面的名字，可以改成你的</div></div><div style="text-align:center;margin-top:12px"><button class="bk" id="bk">‹ 回信匣</button></div>';
+let h='<button class="x" aria-label="关闭">×</button><h2>'+L.n+'</h2><div class="en">'+L.en+'</div><div id="env" style="background:#e9e0cc url(f_'+L.k+'.jpg) center/cover"><div id="seal" style="background:radial-gradient(circle at 40% 35%,'+L.c+'cc,'+L.c+' 70%)">A</div></div><div class="tip" id="lt">轻点火漆，拆开</div><div id="letter"><div class="lh"><b>AUGUSTINE</b><small>Domaine Augustine, '+frD(date)+'</small></div><img class="lart" src="f_'+L.k+'.jpg" alt=""><h3>致 <span id="nm">'+esc(st.name||'你')+'</span>：</h3>'+L.p.map(x=>'<p>'+x+'</p>').join('')+'<p class="ps">'+L.ps.map(x=>'P.S. '+x).join('<br>')+'</p><div class="sg">Raymond<small>R. AUGUSTINE</small></div><div class="tip">轻点「致」后面的名字，可以改成你的</div></div><div style="text-align:center;margin-top:12px"><button class="bk" id="bk">‹ 回信匣</button></div>';
 card.innerHTML=h;card.querySelector('.x').onclick=e=>{e.stopPropagation();close()};document.getElementById('bk').onclick=openBox;
 const env=document.getElementById('env');env.onclick=()=>{env.classList.add('op');setTimeout(()=>{env.style.display='none';document.getElementById('lt').style.display='none';document.getElementById('letter').style.display='block';card.scrollTop=0},450)};
 document.getElementById('nm').onclick=e=>{const v=prompt('他该怎么称呼你？',st.name||'');if(v!=null){st.name=v.trim();save();e.target.textContent=st.name||'你'}};
