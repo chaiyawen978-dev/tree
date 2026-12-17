@@ -50,7 +50,7 @@ button{font-family:inherit;cursor:pointer}
 #pg .hd .tt b{display:block;font-size:18px;font-weight:600;letter-spacing:.18em}
 #pg .hd .tt i{display:block;font-family:Georgia,serif;font-size:11px;letter-spacing:.14em;color:#8fb3d3}
 #pg .bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
-.hero{position:relative;width:100%;aspect-ratio:1/1;max-height:52vh;background-image:url(scene.jpg?v=2);background-repeat:no-repeat;overflow:hidden}
+.hero{position:relative;width:100%;aspect-ratio:1/1;max-height:56vh;overflow:hidden;background:#0b111a}.hero img{display:block;width:100%;height:100%;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#070b12)}
 .sayb{padding:6px 24px 0;font-size:17px;line-height:1.95;min-height:6em;color:#eef4fa;transition:opacity .2s}
 .who{text-align:right;font-size:13px;color:#8fb3d3;letter-spacing:.15em;padding:4px 24px 0}
@@ -60,73 +60,6 @@ button{font-family:inherit;cursor:pointer}
 .acts button:active{background:rgba(120,180,235,.22)}
 .fade{animation:fd .5s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}}
 .shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-/* phone */
-.phw{display:flex;justify-content:center;padding:4px 0 24px}
-.phone{position:relative;width:min(88vw,360px);aspect-ratio:9/19;border-radius:38px;border:3px solid #c9d6e3;background:#000;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 6px #1a2330}
-.phone.bk{border-color:#2b3440;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 6px #0d1218}
-.phone .notch{position:absolute;left:50%;top:8px;width:84px;height:22px;border-radius:12px;background:#000;transform:translateX(-50%);z-index:20}
-.scr{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
-.sbar{height:38px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 4px;font-size:12px;font-weight:600;flex-shrink:0}
-.lockw{position:absolute;inset:0;background-image:url(scene.jpg?v=2);background-repeat:no-repeat}
-.lockw::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.45))}
-.lk{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center}
-.lk .tm{font-size:64px;font-weight:300;margin-top:30px;letter-spacing:.02em}
-.lk .dt{font-size:14px;opacity:.9}
-.lk .nt{margin-top:22px;width:86%;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5}
-.lk .nt b{display:block;font-size:11px;opacity:.75;font-weight:500;margin-bottom:2px}
-.lk .sw{margin-top:auto;margin-bottom:16px;font-size:12px;opacity:.85;animation:up 1.8s ease-in-out infinite}
-.lk .hb{width:120px;height:5px;border-radius:3px;background:#fff;margin-bottom:10px}
-@keyframes up{50%{transform:translateY(-6px);opacity:.5}}
-.home{position:absolute;inset:0;background:linear-gradient(160deg,#9fc7e8,#dfeaf4 45%,#b7cde2)}
-.apps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;padding:24px 16px}
-.app{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:#1d2f42;font-size:11px}
-.app i{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;box-shadow:0 2px 6px rgba(0,40,80,.2)}
-.dock{position:absolute;left:10px;right:10px;bottom:22px;height:76px;border-radius:24px;background:rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center}
-.dock .app span{display:none}
-.widget{margin:4px 16px 0;border-radius:18px;background:rgba(255,255,255,.5);padding:12px 14px;color:#1d2f42;font-size:12px;line-height:1.5}
-.widget b{font-size:22px;font-weight:600;display:block}
-.av{position:absolute;inset:0;background:#f2f4f7;color:#1c2733;display:flex;flex-direction:column;animation:ain .28s ease}
-.av.dk{background:#0f1319;color:#e8eef5}
-@keyframes ain{from{transform:translateX(30%);opacity:0}}
-.ah{display:flex;align-items:center;gap:6px;padding:4px 10px 8px;font-size:16px;font-weight:600;border-bottom:1px solid rgba(0,0,0,.06);flex-shrink:0}
-.ah button{border:0;background:none;color:#2f7de1;font-size:15px;padding:4px 6px}
-.ah span{flex:1;text-align:center;margin-right:40px}
-.ab{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.hbar{position:absolute;left:50%;bottom:7px;width:120px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);transform:translateX(-50%);z-index:30;border:0}
-.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.05);background:#fff;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;font-size:14px}
-.row .ava{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-size:15px;font-weight:500}.row .tx small{display:block;color:#8a96a3;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .tm2{font-size:11px;color:#a0aab5;align-self:flex-start}
-.row.pin{background:#f3f6f9}
-.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:9px;background:#ededed}
-.m{max-width:76%;font-size:14px;line-height:1.5;padding:8px 11px;border-radius:8px;background:#fff;align-self:flex-start;word-break:break-word}
-.m.me{align-self:flex-end;background:#95ec69}
-.m.sys{align-self:center;background:none;color:#999;font-size:11px;padding:0}
-.inp{display:flex;gap:6px;padding:7px 8px 26px;background:#f7f7f7;border-top:1px solid #ddd;flex-shrink:0}
-.inp input{flex:1;border:0;border-radius:6px;padding:8px;font-size:14px;background:#fff;font-family:inherit}
-.inp button{border:0;border-radius:6px;background:#07c160;color:#fff;padding:0 12px;font-size:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.grid3 button{aspect-ratio:1;border:0;background-image:url(scene.jpg?v=2);background-repeat:no-repeat}
-.ph-view{position:absolute;inset:0;background:#000;z-index:10;display:flex;flex-direction:column;justify-content:center;animation:ain .25s}
-.ph-view div.im{width:100%;aspect-ratio:1;background-image:url(scene.jpg?v=2);background-repeat:no-repeat}
-.ph-view p{color:#ddd;font-size:13px;padding:14px;line-height:1.6;text-align:center}
-.note{padding:16px;font-size:14px;line-height:1.9;white-space:pre-wrap;background:#fffdf5;min-height:100%}
-.note h3{font-size:19px;margin-bottom:8px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px;text-align:center;font-size:13px}
-.cal .w{color:#99a;font-size:11px}
-.cal button{aspect-ratio:1;border:0;border-radius:50%;background:none;font-size:14px;color:#1c2733;position:relative}
-.cal button.mk::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e2574c}
-.cal button.td{background:#e2574c;color:#fff}
-.cal button.sel{outline:2px solid #2f7de1}
-.calnote{margin:8px 12px;padding:12px;background:#fff;border-radius:10px;font-size:14px;line-height:1.7;min-height:60px}
-.trk{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #eee;background:#fff;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;font-size:14px;color:inherit}
-.trk i{font-style:normal;width:40px;height:40px;border-radius:6px;background:linear-gradient(135deg,#9fd0f5,#e8f3fc);display:flex;align-items:center;justify-content:center}
-.trk.on b{color:#e2574c}
-.kp{display:grid;grid-template-columns:repeat(3,64px);gap:14px 22px;justify-content:center;margin-top:20px}
-.kp button{width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:300}
-.kp button:active{background:rgba(255,255,255,.35)}
-.kp button.tx{background:none;font-size:14px}
-.dots4{display:flex;gap:14px;justify-content:center;margin-top:18px}.dots4 i{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff}.dots4 i.f{background:#fff}
 /* stage */
 .stage{position:relative}
 .stage .tint{position:absolute;inset:0;mix-blend-mode:color;opacity:0;transition:opacity .4s,background .4s;pointer-events:none}
@@ -154,8 +87,8 @@ button{font-family:inherit;cursor:pointer}
 .wrist.done .ch{opacity:1;filter:drop-shadow(0 0 6px #fff)}
 .prog{width:200px;height:6px;border-radius:3px;background:#1d2b3b;margin:6px auto;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#9fd0f5;transition:width .3s}
 /* bigscreen */
-.bs{position:relative;margin:10px 16px;aspect-ratio:16/10;border:8px solid #1b2430;border-radius:6px;overflow:hidden;background:#000}
-.bs .v{position:absolute;inset:0;background-image:url(scene.jpg?v=2);background-repeat:no-repeat;transition:transform 6s ease,filter 1s}
+.bs{position:relative;margin:10px 16px;aspect-ratio:1312/816;border:8px solid #1b2430;border-radius:6px;overflow:hidden;background:#000}
+.bs .v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 6s ease,filter 1s}
 .bs.play .v{transform:scale(1.15)}
 .bs .cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:15px;letter-spacing:.3em;color:#fff;text-shadow:0 0 8px #000;opacity:0;transition:opacity .6s}
 .bs .pl{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;border:0;background:rgba(255,255,255,.25);color:#fff;font-size:22px}
@@ -164,7 +97,7 @@ button{font-family:inherit;cursor:pointer}
 .game .opts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .game .opts button{border:1px solid #3a4b5e;background:#0d141c;color:#dbe6f0;border-radius:6px;padding:10px;font-size:14px;text-align:left}
 #scare{position:fixed;inset:0;z-index:80;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column}
-#scare.on{display:flex}#scare .f{font-size:130px;filter:drop-shadow(0 0 30px #a00);animation:zm .3s ease-out}
+#scare.on{display:flex}#scare .f{font-size:110px;color:#d11;font-weight:900;letter-spacing:.1em;text-shadow:0 0 30px #a00,4px 0 #300;animation:zm .3s ease-out}
 #scare p{color:#c33;font-size:14px;letter-spacing:.5em;margin-top:10px}
 @keyframes zm{from{transform:scale(.3);opacity:0}}
 /* book */
@@ -175,7 +108,7 @@ button{font-family:inherit;cursor:pointer}
 .pgp u{text-decoration:none;background:linear-gradient(transparent 60%,rgba(130,190,240,.45) 60%)}
 .bm{position:absolute;right:18px;top:-8px;width:34px;height:120px;background:linear-gradient(#efe6d2,#e2d6bd);box-shadow:0 2px 5px rgba(0,0,0,.2);clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:11px;color:#7a6a50;letter-spacing:.3em}
 /* live */
-.live{position:relative;margin:0 0 0;aspect-ratio:9/12;max-height:58vh;width:100%;overflow:hidden;background:radial-gradient(circle at 50% 55%,#1d2d42,#04070b)}
+.live{position:relative;margin:0 0 0;aspect-ratio:9/12;max-height:58vh;width:100%;overflow:hidden;background:linear-gradient(rgba(4,7,11,.55),rgba(4,7,11,.75)),url(img/live.jpg) center/cover}
 .live .off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#a9c1d8;font-size:15px;letter-spacing:.2em;text-align:center;line-height:2}
 .live .off b{font-size:12px;color:#ff9b9b;border:1px solid #ff9b9b;border-radius:3px;padding:1px 8px;margin-bottom:8px;letter-spacing:.1em}
 .live .top{position:absolute;left:10px;top:10px;right:10px;display:flex;align-items:center;gap:8px;font-size:12px;z-index:3}
@@ -248,18 +181,143 @@ button{font-family:inherit;cursor:pointer}
 #nm .bx{background:#fffefb;border-radius:6px;padding:22px;width:80%;max-width:300px;text-align:center;color:#2c3a4a}
 #nm input{width:100%;border:0;border-bottom:1px solid #b6c6d6;font-size:16px;text-align:center;padding:6px;margin:14px 0;font-family:inherit;background:transparent}
 #nm button{border:1px solid #b6c6d6;background:transparent;border-radius:16px;padding:6px 18px;color:#4b6075;letter-spacing:.2em;margin:0 4px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:18px;height:18px}.ic.blue{color:#2f7de1}
+/* ===== full-screen phone ===== */
+#pg .fp{position:absolute;inset:0;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC",sans-serif;letter-spacing:0}
+#pg .fp.dk{background:#050608}
+.wpbg{position:absolute;inset:0;background-size:cover;background-position:center}
+.wpbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,.1) 70%,rgba(0,0,0,.35))}
+.sbar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 26px 6px;font-size:15px;font-weight:600;color:#fff}
+.sbar.dk{color:#111}
+.sig{display:flex;align-items:flex-end;gap:2px}.sig i{display:block;width:3px;background:currentColor;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:10px}
+.sig b{font-size:12px;margin:0 6px 0 4px;font-weight:600;line-height:1}
+.sig em{display:block;width:24px;height:11px;border:1.4px solid currentColor;border-radius:3px;padding:1px;opacity:.9;position:relative}.sig em u{display:block;height:100%;width:78%;background:currentColor;border-radius:1px}
+.sig em::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+.hw{position:relative;z-index:2;text-align:center;margin-top:3vh;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.hclk{font-size:76px;font-weight:200;line-height:1;letter-spacing:.01em}
+.hdt{font-size:15px;opacity:.92;margin-top:6px}
+.wdg{position:relative;z-index:2;margin:3.5vh 22px 0;padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;justify-content:space-between;align-items:flex-end}
+.wdg b{font-size:34px;font-weight:300;display:block;line-height:1}.wdg span{font-size:12px;opacity:.85}.wdg .wl{font-size:13px;opacity:.9}
+.fp .apps{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;padding:4vh 14px 0}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;color:#fff;font-size:12px;font-family:inherit;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ico{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-style:normal;box-shadow:0 4px 12px rgba(0,0,0,.22);color:#fff}
+.ico .ic{width:32px;height:32px;stroke-width:1.5}
+.ico.lite{color:#ff9f0a}
+.ico.cal{background:#fff;flex-direction:column;gap:0;color:#111;text-shadow:none}
+.ico.cal small{font-size:10px;color:#e8344e;font-weight:600;margin-top:2px}.ico.cal b{font-size:28px;font-weight:300;line-height:1}
+.dock{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(26px + env(safe-area-inset-bottom));height:88px;border-radius:30px;background:rgba(255,255,255,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center}
+.hbar{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:136px;height:5px;margin-left:-68px;border-radius:3px;background:rgba(255,255,255,.85);z-index:40;border:0;padding:0}
+.hbar::before{content:"";position:absolute;left:-20px;right:-20px;top:-16px;bottom:-10px}
+.toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translate(-50%,-10px);background:rgba(20,24,30,.85);color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;opacity:0;transition:all .3s;z-index:45;white-space:nowrap;pointer-events:none;font-family:-apple-system,"PingFang SC",sans-serif}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.av{position:absolute;inset:0;z-index:5;background:#f2f3f5;color:#111;display:flex;flex-direction:column;animation:ain .3s cubic-bezier(.2,.8,.2,1)}
+.av.dk{background:#0b0d11;color:#e9edf2}.av.dk .sbar{color:#fff}
+@keyframes ain{from{transform:translateX(100%)}}
+.ah{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:2px 6px 8px;font-size:17px;font-weight:600;flex-shrink:0;text-align:center}
+.ah button{border:0;background:none;color:#2f7de1;height:40px;display:flex;align-items:center;justify-content:center}
+.av.dk .ah button{color:#8fc0f0}
+.ab{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;background:#fff;width:100%;border:0;border-bottom:.5px solid #e5e6e8;text-align:left;color:inherit;font-family:inherit}
+.av.dk .row{background:#14181e;border-color:#232a33}
+.row.pin{background:#f7f8f9}
+.ava{width:44px;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:500;flex-shrink:0}
+.ava.big{width:92px;height:92px;border-radius:50%;font-size:36px;margin:0 auto}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-size:16px;font-weight:500}.row .tx small{display:block;color:#999;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm2{font-size:12px;color:#b0b3b8;align-self:flex-start;margin-top:3px}
+.chv{background:#ededed}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px 20px;display:flex;flex-direction:column;gap:14px}
+.mr{display:flex;gap:9px;align-items:flex-start}.mr.me{justify-content:flex-end}
+.mr .ava{width:38px;height:38px;border-radius:7px;font-size:15px}
+.m{max-width:68%;font-size:15px;line-height:1.55;padding:9px 12px;border-radius:6px;background:#fff;word-break:break-word;color:#111}
+.mr.me .m{background:#95ec69}
+.m.sys{align-self:center;background:none;color:#a3a3a3;font-size:12px;padding:0}
+.inp{display:flex;gap:8px;padding:8px 10px calc(30px + env(safe-area-inset-bottom));background:#f7f7f7;border-top:.5px solid #ddd;flex-shrink:0}
+.inp input{flex:1;border:0;border-radius:6px;padding:10px;font-size:15px;background:#fff;font-family:inherit;color:#111}
+.inp button{border:0;border-radius:6px;background:#07c160;color:#fff;padding:0 14px;font-size:15px;font-family:inherit}
+.albh{display:flex;justify-content:space-between;align-items:baseline;padding:4px 16px 12px}.albh b{font-size:26px;font-weight:700}.albh span{color:#999;font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.grid3 button{aspect-ratio:1;border:0;background-size:cover;background-position:center}
+.ph-view{position:absolute;inset:0;background:#000;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:center;animation:fd .25s}
+.ph-view img{width:100%;max-height:70vh;object-fit:contain}
+.ph-view p{color:#e5e5e5;font-size:15px;padding:18px 24px 6px;line-height:1.7;text-align:center}.ph-view small{color:#777;font-size:12px}
+.ntv{background:#f7f5ef}
+.ntl{margin:4px 14px;border-radius:12px;overflow:hidden;background:#fff}
+.nrow{display:block;width:100%;text-align:left;border:0;border-bottom:.5px solid #ece9e0;background:#fff;padding:13px 16px;font-family:inherit;color:#111}
+.nrow b{display:block;font-size:16px;font-weight:600}.nrow small{display:block;color:#999;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{padding:10px 22px 40px;font-size:16px;line-height:1.9;white-space:pre-wrap;color:#222}
+.note h3{font-size:24px;margin-bottom:2px}.note .nd{font-size:12px;color:#aaa;margin-bottom:16px}
+.note.dkn{color:#d8dee6}
+.calh{font-size:28px;font-weight:700;padding:4px 18px 6px;color:#e8344e}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 2px;padding:6px 10px;text-align:center}
+.cal .w{color:#999;font-size:12px}
+.cal button{aspect-ratio:1;border:0;border-radius:50%;background:none;font-size:17px;color:#111;position:relative;font-family:inherit}
+.cal button.mk::after{content:"";position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e8344e}
+.cal button.td{background:#e8344e;color:#fff}.cal button.sel{background:#111;color:#fff}
+.calnote{margin:12px 14px;padding:14px 16px;background:#fff;border-radius:14px;font-size:15px;line-height:1.75;color:#222}
+.av.dk .calnote{background:#161b22;color:#dfe6ee}
+.mucv{display:flex;gap:14px;align-items:center;padding:6px 16px 16px}.mucv img{width:96px;height:96px;border-radius:10px;object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.mucv b{display:block;font-size:20px}.mucv span{font-size:13px;color:#999}
+.muh{font-size:18px;font-weight:700;padding:20px 16px 8px}
+.trk{display:flex;align-items:center;gap:12px;padding:12px 16px;border:0;border-bottom:.5px solid #e8e8e8;background:#fff;width:100%;text-align:left;font-family:inherit;color:#111}
+.trk .no{width:20px;color:#aaa;font-size:14px;display:flex;justify-content:center}
+.trk .tx{flex:1}.trk .tx b{font-size:15px;font-weight:500}.trk .tx small{display:block;font-size:12px;color:#999}
+.trk.on b{color:#e8344e}.trk.on .ic{color:#e8344e}
+.lvh{display:flex;gap:14px;align-items:center;padding:6px 18px 4px}.lva{width:60px;height:60px;border-radius:50%;background:url(img/live.jpg) center/cover}
+.lvh b{display:block;font-size:19px}.lvh span{font-size:13px;color:#999}
+.sw-row{display:flex;justify-content:space-between;align-items:center;margin:0 14px;padding:14px 16px;background:#fff;border-radius:14px}
+.sw-row b{display:block;font-size:16px;font-weight:500}.sw-row small{font-size:12px;color:#999}
+.tg{width:52px;height:32px;border-radius:16px;border:0;background:#e2e3e6;position:relative;transition:background .25s}
+.tg i{position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .25s}
+.tg.on{background:#34c759}.tg.on i{left:22px}
+.wev{background:linear-gradient(#3d6896,#89afd6)}.wev .ah{color:#fff}
+.wea{text-align:center;color:#fff;padding-top:3vh}.wc{font-size:22px}.wt{font-size:90px;font-weight:200;line-height:1.1}
+.wh{display:flex;justify-content:space-around;margin:26px 14px 6px;padding:14px 6px;border-radius:16px;background:rgba(255,255,255,.15);font-size:12px}.wh b{display:block;font-size:16px;font-weight:500;margin-top:6px}
+.wea .calnote{text-align:left;background:rgba(255,255,255,.15);color:#fff}
+.grp{margin:10px 14px;border-radius:12px;overflow:hidden;background:#fff}
+.sr{display:flex;justify-content:space-between;padding:13px 16px;border-bottom:.5px solid #eee;font-size:15px}.sr b{font-weight:500}.sr span{color:#999}
+.sr.sub{color:#8a8f96;font-size:13px}
+.call{min-height:100%;background:linear-gradient(#2a3d52,#0b1220);text-align:center;padding-top:9vh;color:#fff}
+.call .cn{font-size:30px;margin-top:18px}.call .cs{opacity:.75;margin-top:6px;font-size:15px}
+.call .cw{margin:7vh 30px 0;font-size:17px;line-height:1.9;min-height:4em}
+.hang{width:70px;height:70px;border-radius:50%;border:0;background:#ff3b30;color:#fff;margin-top:6vh;display:inline-flex;align-items:center;justify-content:center}.hang .ic{transform:rotate(135deg);width:30px;height:30px}
+.bkl{position:relative;text-align:center;padding-top:5vh}
+.bkc{color:#fff;opacity:.9}.bkc .ic{width:30px;height:30px}
+.bkt{font-size:18px;margin-top:10px}
+.dots4{display:flex;gap:18px;justify-content:center;margin-top:20px}.dots4 i{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff}.dots4 i.f{background:#fff}
+.bks{font-size:13px;color:#8c97a3;margin:18px 30px 0;min-height:2.6em;line-height:1.6}
+.kp{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center;margin-top:3vh}
+.kp button{width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:32px;font-weight:300;font-family:inherit}
+.kp button:active{background:rgba(255,255,255,.35)}
+.kp button.tx{background:none;font-size:15px}
+.bkh{text-align:center;padding-top:6vh}.bkh .hdt{color:#6b7785}
+.app.dk{color:#cfd8e2}
+.acc{text-align:center;padding:8vh 24px}.acci{color:#ff6b6b}.acci .ic{width:48px;height:48px}
+.acc b{display:block;font-size:18px;margin:16px 0 6px}.acc span{color:#8a96a3;font-size:14px}
+.acc button{margin-top:30px;border:1px solid #3a4b5e;background:none;color:#9fc6ef;border-radius:20px;padding:9px 22px;font-size:15px;font-family:inherit}
+.acc p{margin-top:24px;font-size:15px;line-height:1.8;color:#cfd8e2}
+.one{display:block;width:100%}
+.cap2{padding:18px 22px;font-size:15px;line-height:1.85;color:#cfd8e2}.cap2 small{color:#6b7785}
+/* gift reveal */
+.giftw{position:relative}
+.giftw .iem{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+.giftw.op .iem{opacity:1}
+.giftw .rib{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+.giftw.op .rib{opacity:0;pointer-events:none}
+.bigcd{font-family:Georgia,serif}
 </style>
 </head><body>
 <div id="wrap"><div id="scene"><div id="vign"></div></div></div>
 <canvas id="snow"></canvas>
 <a id="back" class="glass" href="../" aria-label="返回">‹</a>
-<button id="env" aria-label="节日的信"><div class="ev"><b>邵景行</b><span class="seal">❄</span></div><i class="dot"></i></button>
+<button id="env" aria-label="节日的信"><div class="ev"><b>邵景行</b><span class="seal"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg></span></div><i class="dot"></i></button>
 <div id="bar" class="glass"><button id="snowBtn" aria-label="雪"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></svg></button><button id="musBtn" aria-label="音乐"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button></div>
 <div id="np" class="glass"><span id="npT"></span><button id="npN">下一首 ›</button></div>
 <audio id="au" preload="none"></audio>
 <div id="hint">点一点发光的地方 · 左右滑动看看<small>Guanlan 1902 · Binjiang</small></div>
 <div id="pg"></div>
-<div id="scare"><div class="f">👻</div><p>GAME OVER</p></div>
+<div id="scare"><div class="f">回头</div><p>GAME OVER</p></div>
 <div id="lw"><div class="tb"><button id="lwBack">‹ 返回</button><button id="lwClose">关闭</button></div><div class="in" id="lwIn"></div></div>
 <div id="nm"><div class="bx"><div>他该怎么叫你？</div><input id="nmIn" maxlength="10"><div><button id="nmOk">好</button><button id="nmNo">算了</button></div></div></div>
 <script>
@@ -275,9 +333,9 @@ function bg(x,y,z,a){const bw=z*100,bh=bw*(H/W)*a;const bx=(x*bw/100-50)/(bw-100
 let CLEAN=[];const later=(f,t)=>{const id=setTimeout(f,t);CLEAN.push(()=>clearTimeout(id));return id};const every=(f,t)=>{const id=setInterval(f,t);CLEAN.push(()=>clearInterval(id));return id};
 function cleanup(){CLEAN.forEach(f=>f());CLEAN=[]}
 const pg=$('#pg');
-function page(t,en,html,init){cleanup();pg.innerHTML='<div class="hd"><button class="glass" id="pgB">‹</button><div class="tt"><b>'+t+'</b><i>'+en+'</i></div></div><div class="bd" id="pgBd">'+html+'</div>';pg.classList.add('on');$('#pgB').onclick=closePage;init&&init($('#pgBd'))}
-function closePage(){cleanup();pg.classList.remove('on');pg.innerHTML=''}
-function hero(x,y,z,extra){return '<div class="hero '+(extra||'')+'" style="'+bg(x,y,z,1)+'"></div>'}
+function page(t,en,html,init){cleanup();pg.ontouchstart=pg.ontouchend=null;pg.innerHTML='<div class="hd"><button class="glass" id="pgB">‹</button><div class="tt"><b>'+t+'</b><i>'+en+'</i></div></div><div class="bd" id="pgBd">'+html+'</div>';pg.classList.add('on');$('#pgB').onclick=closePage;init&&init($('#pgBd'))}
+function closePage(){cleanup();pg.ontouchstart=pg.ontouchend=null;pg.classList.remove('on');pg.innerHTML=''}
+function hero(n,cls){return '<div class="hero '+(cls||'')+'"><img src="img/'+n+'.jpg" alt=""></div>'}
 // a cycling line block
 function lines(arr,key){const i=(st['i_'+key]||0)%arr.length;return '<div class="sayb" data-k="'+key+'">'+arr[i]+'</div><div class="who">— 邵景行</div>'}
 function bindLines(root,arr,key){const s=$('.sayb[data-k="'+key+'"]',root);if(!s)return;s.parentElement.addEventListener('click',e=>{if(e.target.closest('button,input,.nocycle'))return;nextLine(arr,key)})}
@@ -291,7 +349,7 @@ function nowCN(){return new Date(Date.now()+8*3600e3)}
 function today(){return nowCN().toISOString().slice(0,10)}
 function toEl(sx,sy,cx,cy,z,a){const bw=z*100,bh=bw*(H/W)*a;const c=v=>Math.max(0,Math.min(100,v));const bx=c((cx*bw/100-50)/(bw-100)*100),by=c((cy*bh/100-50)/(bh-100)*100);return [sx*bw/100-(bw-100)*bx/100,sy*bh/100-(bh-100)*by/100]}
 
-const TH={eve:{c:'#5b8fbf',s:'❄',w:'平安夜'},ny:{c:'#b9473c',s:'✦',w:'新年快乐'},val:{c:'#cf6d84',s:'♥',w:'情人节快乐'},spring:{c:'#b52a20',s:'福',w:'新春快乐'},lantern:{c:'#c8701e',s:'◆',w:'元宵快乐'},520:{c:'#c45f92',s:'♡',w:'520'},qixi:{c:'#3e4e8a',s:'✧',w:'七夕快乐'},mid:{c:'#a8801f',s:'○',w:'中秋快乐'},xmas:{c:'#3f7a8f',s:'❄',w:'圣诞快乐'},bd:{c:'#c98f3a',s:'✶',w:'生日快乐'}};
+const TH={eve:{c:'#5b8fbf',s:'安',w:'平安夜'},ny:{c:'#b9473c',s:'新',w:'新年快乐'},val:{c:'#cf6d84',s:'爱',w:'情人节快乐'},spring:{c:'#b52a20',s:'福',w:'新春快乐'},lantern:{c:'#c8701e',s:'圆',w:'元宵快乐'},520:{c:'#c45f92',s:'念',w:'520'},qixi:{c:'#3e4e8a',s:'鹊',w:'七夕快乐'},mid:{c:'#a8801f',s:'月',w:'中秋快乐'},xmas:{c:'#3f7a8f',s:'雪',w:'圣诞快乐'},bd:{c:'#c98f3a',s:'寿',w:'生日快乐'}};
 const L={
 eve:{t:'今晚的信',d:'随时可拆',p:'写信这件事我不太会。镜头前那套话我说得很熟，对着你反而不知道从哪儿开始。\n\n以前我觉得自己什么都不缺。房子、钱、名声，还有一个体面又干净的自己。后来在蓝鲸的大屏上看见你回头，才知道原来我也会想要一个人。\n\n你不能被人看见和我在一起，我知道。没关系。这扇窗外面有整条江，里面有一棵按你的颜色挂的树。今晚你哪儿都不用去，也不用营业。\n\n我不太会说喜欢。……那就写下来：我很喜欢你。不是粉丝那种。',ps:'树是我挂的，星星留给你放。\n黑色那部手机，过完节就删。说到做到。'},
 ny:{t:'元旦',d:'1月1日',date:'2027-01-01',p:'零点的时候你在跨年晚会的舞台上，我在电视前。镜头扫过你的那两秒，我没眨眼。\n\n散场后你给我发了两个字：到家。我回：嗯，门没锁。\n\n新的一年我不许什么愿。真要说的话——想在更多地方，光明正大地站在你旁边。慢慢来，我等得起。',ps:'冰箱里有云吞，饿了我给你煮。'},
@@ -304,12 +362,12 @@ mid:{t:'中秋',d:'八月十五',date:'2027-09-15',p:'带你回家吃饭了。�
 xmas:{t:'圣诞',d:'12月25日',date:'2026-12-25',p:'圣诞快乐。\n\n昨晚停播一天，弹幕说我放鸽子。……随他们。\n\n我不擅长说漂亮话，镜头前那些都是练出来的。对你说的这些，没有练过，所以可能不太好听。\n\n礼物在树下，你自己拆。明年的，后年的，我都会准备。往后每一个圣诞，都想这样过。',ps:'热可可在桌上，喝完再拆。'},
 bd:{t:'生日',d:'你的生日',bd:1,p:'又长大一岁了。\n\n今天你有行程，十点才下班。没关系，蛋糕我做的，奶油抹得不平，不许笑。\n\n生日快乐。想要什么都可以说，不用顾虑，我来办。许的愿告诉我，我帮你实现一半，另一半你自己来。',ps:'照片拍了很多，都是只有我能看的那种。'}};
 const ORDER=['eve','ny','val','spring','lantern','520','qixi','mid','xmas','bd'];
-function unlocked(k){const l=L[k];if(!l.date&&!l.bd)return true;if(l.bd){if(!st.bd)return false;return today().slice(5)===st.bd||!!(st.read&&st.read.bd)}return today()>=l.date}
+function unlocked(k){return true}
 const lw=$('#lw'),lwIn=$('#lwIn');
 function listView(){let h='<div class="hh"><b>节日的信</b><i>letters from 阿行</i></div><div class="bdrow">你的生日 <input type="date" id="bdi" value="'+(st.bdFull||'')+'"><button id="bdok">保存</button></div><div class="grid">';
 for(const k of ORDER){const l=L[k],th=TH[k],u=unlocked(k),nw=u&&!(st.read&&st.read[k]);
-h+='<div class="env'+(u?'':' lk')+'" data-k="'+k+'"><div class="e"><div class="s" style="background:'+th.c+'">'+th.s+'</div></div><b>'+l.t+(nw?'<i class="nw"></i>':'')+'</b><span>'+(u?(k==='eve'?'随时可拆':'可以拆了'):(l.bd&&!st.bd?'先填你的生日':l.d+' · 还没到'))+'</span></div>'}
-h+='</div><div class="tip" style="color:#9aacbe;margin-top:30px;line-height:1.9">节日当天打开，他会寄来那天的信<br>还没到的，别偷看</div>';
+h+='<div class="env'+(u?'':' lk')+'" data-k="'+k+'"><div class="e"><div class="s" style="background:'+th.c+'">'+th.s+'</div></div><b>'+l.t+(nw?'<i class="nw"></i>':'')+'</b><span>'+(l.d||'随时可拆')+'</span></div>'}
+h+='</div><div class="tip" style="color:#9aacbe;margin-top:30px;line-height:1.9">每一封都可以拆<br>节日那天再读一遍，会更好</div>';
 lwIn.innerHTML=h;$('#bdok').onclick=()=>{const v=$('#bdi').value;if(v){st.bdFull=v;st.bd=v.slice(5);save();listView()}};
 $$('.env',lwIn).forEach(e=>e.onclick=()=>openLetter(e.dataset.k))}
 function openLetter(k){lw.classList.add('on');lw.scrollTop=0;const l=L[k],th=TH[k];
@@ -332,98 +390,119 @@ function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*deviceP
 rs();addEventListener('resize',rs);
 (function an(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.75)';for(const f of fl){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}requestAnimationFrame(an)})();
 
-/* ===== white phone ===== */
+/* ===== icons ===== */
+const IC={
+chat:'<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 10h8M8 13h5"/>',
+photo:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>',
+note:'<path d="M6.5 3.5h8l3.5 3.5v13.5h-11.5z"/><path d="M14.5 3.5V7H18M9.5 11h6M9.5 14h6M9.5 17h3.5"/>',
+music:'<path d="M9.5 17.5V6l9-2v11.5"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="16" cy="15.5" r="2.5"/>',
+live:'<circle cx="12" cy="12" r="2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
+snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/>',
+phone:'<path d="M6 3.5h3l1.6 4.4-2.1 1.5a10.5 10.5 0 0 0 6.1 6.1l1.5-2.1 4.4 1.6v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/>',
+user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+trash:'<path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14M10 10v7M14 10v7"/>',
+lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+back:'<path d="M14.5 5l-7 7 7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+pin:'<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5zM12 12v8.5"/>',gift:'<rect x="4" y="9" width="16" height="11.5" rx="1"/><path d="M3 9h18M12 9v11.5M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'};
+const svg=(k,cls)=>'<svg class="ic '+(cls||'')+'" viewBox="0 0 24 24">'+IC[k]+'</svg>';
+const SBAR=(dark)=>'<div class="sbar'+(dark?' dk':'')+'"><span class="clk">'+phoneTime()+'</span><span class="sig"><i></i><i></i><i></i><i></i><b>5G</b><em><u></u></em></span></div>';
+/* ===== white phone data ===== */
 const PH={
 chats:[
-{id:'t',n:'老师',a:'❄',c:'#cfe6fb',pin:1,m:[['s','12月20日'],['me','老师今天辛苦了。'],['her','刚下班 好累'],['me','楼下有车。'],['her','你怎么知道我几点下班'],['me','猜的。'],['her','……'],['s','12月23日'],['her','今天彩排被骂了'],['me','谁骂的。'],['her','你要干嘛'],['me','不干嘛。问问。'],['me','蜂蜜水在桌上，温的。'],['s','今天'],['her','到家了'],['me','嗯。门没锁。'],['me','明天晚上我请假了。'],['her','请假干嘛'],['me','陪人。']]},
-{id:'m',n:'妈',a:'👩',c:'#f6e0c8',m:[['her','儿子，圣诞节回家吃饭吗'],['me','不回了。'],['her','有安排了？'],['me','嗯。有人。'],['her','什么人？？？'],['me','以后带回去给你看。'],['her','[语音 0:12]'],['her','你爸让我问，是不是上次你剥虾的时候在笑的那个'],['me','……妈。']]},
-{id:'j',n:'陈姐（经纪）',a:'💼',c:'#e3e7ec',m:[['her','24号真不播？'],['me','不播。'],['her','理由？'],['me','陪人。'],['her','……行，我不问了。粉丝那边我就说你感冒。'],['me','别说感冒，会有人寄药。就说休息。'],['her','你最近心情很好啊'],['me','嗯。']]},
-{id:'g',n:'景行之外·房管群(6)',a:'📡',c:'#dce9f5',m:[['her','小鱼：老大今晚真不播啊'],['me','嗯。'],['her','阿北：弹幕有人刷你谈恋爱了'],['me','禁。'],['her','小鱼：禁哪条'],['me','说我谈恋爱的禁三分钟。'],['me','说我没谈的禁一天。'],['her','阿北：？？？'],['her','小鱼：收到老大（我什么都没看见）']]},
-{id:'b',n:'落日码头书店',a:'📚',c:'#efe4cf',m:[['her','邵先生，您订的那本到了。'],['me','好，明天去拿。'],['me','帮我包一下，不要价签。'],['her','是送人吗？'],['me','嗯。送很重要的人。']]}],
-replies:['嗯。','在呢。','……你就在我旁边，还给我发消息。','好。','听到了。','你说什么都行。','过来，当面说。','我在看你。','（已读）……别笑了。','知道了，'+'宝宝。'],
-photos:[[12,38,3.2,'江对面是老城区。窗外每天都是这个样子，今年开始觉得好看了。'],[50,42,1.15,'挂完那天拍的。你说星星歪了，我说没有。'],[88,22,3,'乐高架子。第三层是给你留的。'],[52.7,35.8,6,'拼完的舞台。灯光调了一晚上。'],[62.7,62.5,7,'……保存了很多张，这是其中一张。'],[32.8,43.7,6,'蜂蜜水。直播前一杯，你回来一杯。'],[77.5,73.8,5,'书店老板帮我包的书。'],[40,94,3.4,'礼物。不许提前拆。'],[49.6,6.5,5,'冰蓝色的星。是因为应援色。']],
+{id:'t',n:'老师',a:'老',c:'linear-gradient(135deg,#8ec5f0,#5b8fbf)',pin:1,m:[['s','12月20日 22:41'],['me','老师今天辛苦了。'],['her','刚下班 好累'],['me','楼下有车。'],['her','你怎么知道我几点下班'],['me','猜的。'],['her','……'],['s','12月23日 23:36'],['her','今天彩排被骂了'],['me','谁骂的。'],['her','你要干嘛'],['me','不干嘛。问问。'],['me','蜂蜜水在桌上，温的。'],['s','今天 18:02'],['her','到家了'],['me','嗯。门没锁。'],['me','明天晚上我请假了。'],['her','请假干嘛'],['me','陪人。']]},
+{id:'m',n:'妈',a:'妈',c:'linear-gradient(135deg,#f3c9a0,#d99566)',m:[['her','儿子，圣诞节回家吃饭吗'],['me','不回了。'],['her','有安排了？'],['me','嗯。有人。'],['her','什么人？？？'],['me','以后带回去给你看。'],['her','[语音] 0:12'],['her','你爸让我问，是不是上次你剥虾的时候在笑的那个'],['me','……妈。']]},
+{id:'j',n:'陈姐',a:'陈',c:'linear-gradient(135deg,#b8c2cc,#7d8a97)',m:[['her','24号真不播？'],['me','不播。'],['her','理由？'],['me','陪人。'],['her','……行，我不问了。粉丝那边我就说你感冒。'],['me','别说感冒，会有人寄药。就说休息。'],['her','你最近心情很好啊'],['me','嗯。']]},
+{id:'g',n:'景行之外 · 房管群',a:'群',c:'linear-gradient(135deg,#a6c8e8,#6d96bf)',m:[['her','小鱼：老大今晚真不播啊'],['me','嗯。'],['her','阿北：弹幕有人刷你谈恋爱了'],['me','禁。'],['her','小鱼：禁哪条'],['me','说我谈恋爱的禁三分钟。'],['me','说我没谈的禁一天。'],['her','阿北：？？？'],['her','小鱼：收到老大（我什么都没看见）']]},
+{id:'b',n:'落日码头书店',a:'书',c:'linear-gradient(135deg,#e2cfa6,#b39463)',m:[['her','邵先生，您订的那本到了。'],['me','好，明天去拿。'],['me','帮我包一下，不要价签。'],['her','是送人吗？'],['me','嗯。送很重要的人。']]}],
+replies:['嗯。','在呢。','……你就在我旁边，还给我发消息。','好。','听到了。','你说什么都行。','过来，当面说。','我在看你。','……别笑了。','知道了，宝宝。'],
+photos:[['wp','窗外的江。今年开始觉得好看了。'],['star','冰蓝色的星。是因为应援色。'],['lego','拼完的舞台。灯光调了一晚上。'],['screen','……保存了很多张，这是其中一张。'],['honey','蜂蜜水。直播前一杯，你回来一杯。'],['book','书店老板帮我包的书。'],['shelf','乐高架子。下面那层给你留的。'],['chain','挂到树上那天拍的。'],['room','平安夜，家里。']],
 notes:[
-['她的行程（别忘了）','12.19  打歌舞台，晚上十点下班\n12.23  彩排，下班十一点半\n12.24  晚上没有行程 ✓\n12.31  跨年晚会，零点那首在第三个\n\n下班时间不固定。车每天十点开始在楼下等，等到她出来。'],
+['她的行程（别忘了）','12.19  打歌舞台，晚上十点下班\n12.23  彩排，下班十一点半\n12.24  晚上没有行程\n12.31  跨年晚会，零点那首在第三个\n\n下班时间不固定。车每天十点开始在楼下等，等到她出来。'],
 ['不能做的事','1. 直播的时候别叫错名字。\n2. 公开场合不能看她太久。\n3. 不能用大号点赞她的微博。\n4. 吃醋别写在脸上。\n\n第4条做不到。'],
 ['云吞面','虾仁去线，加一点肥肉丁，馅才嫩。\n汤底用大地鱼干和虾壳熬，二十分钟。\n面过冷水，最后放韭黄。\n\n她喜欢多放点醋。不要葱。'],
 ['想带她去的地方','· 落日码头书店（闭店以后，包场）\n· 老城区，我家，吃我妈做的饭\n· 白天的海边，不戴口罩那种\n\n最后一个要等。没关系，我等得起。'],
 ['写给以后','以后有一天，可以牵着手走在路上，被拍到也不怕。\n\n那天我想先说一句：好久不见。\n\n……其实每天都见。就是想说。']],
-cal:{19:'她的打歌舞台。我在家看直播，镜头给了她两次，第二次她笑了。',23:'彩排。被骂了，不高兴。晚上的蜂蜜水多放了一勺。',24:'停播 · 陪人。\n——这一天谁都别找我。',25:'圣诞。礼物在树下。',31:'跨年晚会。零点那首她在第三个出场。我在电视前等。'},
-songs:[['Melting','FLOE'],['冰点','FLOE'],['First Snow','FLOE'],['回头','FLOE · 她的solo']]
-};
+cal:{19:'她的打歌舞台。我在家看直播，镜头给了她两次，第二次她笑了。',23:'彩排。被骂了，不高兴。晚上的蜂蜜水多放了一勺。',24:'停播 · 陪人。\n这一天谁都别找我。',25:'圣诞。礼物在树下。',31:'跨年晚会。零点那首她在第三个出场。我在电视前等。'},
+songs:[['Melting','FLOE'],['冰点','FLOE'],['First Snow','FLOE'],['回头','FLOE · 她的 solo']]};
 function phoneTime(){const d=nowCN();return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')}
 function phoneDate(){const d=nowCN();return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 星期'+'日一二三四五六'[d.getUTCDay()]}
-function openWhite(){page('白色手机','the public one · tap to unlock','<div class="phw"><div class="phone" id="ph"><div class="notch"></div><div class="scr" id="scr"></div><button class="hbar" id="hb" aria-label="主屏幕"></button></div></div><div class="tip">上滑或轻点解锁 · 底部小横条回到主屏</div>',()=>{phLock();$('#hb').onclick=()=>{if(st.wu)phHome()}})}
-function phLock(){const s=$('#scr');s.innerHTML='<div class="lockw" style="'+bg(14,36,3.2,9/19)+'"></div><div class="sbar" style="position:relative;z-index:2"><span>'+phoneTime()+'</span><span>5G ▮▮▮ 🔋</span></div><div class="lk"><div class="tm">'+phoneTime()+'</div><div class="dt">'+phoneDate()+'</div><div class="nt"><b>微信 · 现在</b>老师：到家了</div><div class="nt"><b>直播助手</b>今晚 20:00 的直播已取消</div><div class="sw">⌃ 上滑解锁</div><div class="hb"></div></div>';
-let y0=null;s.ontouchstart=e=>{y0=e.touches[0].clientY};s.ontouchend=e=>{if(y0!=null&&y0-e.changedTouches[0].clientY>30){st.wu=1;phHome()}y0=null};s.onclick=()=>{st.wu=1;phHome()}}
-const APPS=[['微信','💬','#07c160','wx'],['相册','🖼️','#fff','al'],['备忘录','📝','#ffd54a','nt'],['日历','📅','#fff','ca'],['音乐','🎵','#fc3c44','mu'],['直播助手','📡','#5b8fbf','lv'],['天气','❄️','#5aa9e6','we'],['设置','⚙️','#8e8e93','se']];
-function phHome(){const s=$('#scr');s.onclick=null;s.ontouchstart=s.ontouchend=null;
-s.innerHTML='<div class="home"></div><div class="sbar" style="position:relative;color:#1d2f42"><span>'+phoneTime()+'</span><span>5G 🔋</span></div><div class="widget" style="position:relative"><b>-1°C 小雪</b>滨江 · 今晚适合待在家</div><div class="apps">'+APPS.map(a=>'<button class="app" data-a="'+a[3]+'"><i style="background:'+a[2]+'">'+a[1]+'</i><span>'+a[0]+'</span></button>').join('')+'</div><div class="dock"><button class="app" data-a="ph"><i style="background:#34c759">📞</i></button><button class="app" data-a="wx"><i style="background:#07c160">💬</i></button><button class="app" data-a="mu"><i style="background:#fc3c44">🎵</i></button><button class="app" data-a="al"><i style="background:#fff">🖼️</i></button></div>';
-$$('.app',s).forEach(b=>b.onclick=e=>{e.stopPropagation();openApp(b.dataset.a)})}
-function appView(title,body,dark){const s=$('#scr');const v=document.createElement('div');v.className='av'+(dark?' dk':'');v.innerHTML='<div class="sbar"><span>'+phoneTime()+'</span><span>5G 🔋</span></div><div class="ah"><button>‹</button><span>'+title+'</span></div><div class="ab">'+body+'</div>';s.appendChild(v);$('.ah button',v).onclick=()=>v.remove();return v}
+function phonePage(dark,init){cleanup();pg.innerHTML='<div class="fp'+(dark?' dk':'')+'" id="scr"></div><button class="hbar'+(dark?' lt':'')+'" id="hb" aria-label="主屏幕"></button><div class="toast" id="tst"></div>';pg.classList.add('on');init();
+let y0=null;const hb=$('#hb');hb.onclick=homeBar;pg.ontouchstart=e=>{const t=e.touches[0];y0=t.clientY>innerHeight-60?t.clientY:null};pg.ontouchend=e=>{if(y0!=null&&y0-e.changedTouches[0].clientY>40)homeBar();y0=null}}
+function toast(t){const s=$('#tst');if(!s)return;s.textContent=t;s.classList.add('on');later(()=>s&&s.classList.remove('on'),2200)}
+function homeBar(){const v=$$('#scr .av');if(v.length){v[v.length-1].remove();return}closePage()}
+const APPS=[['微信','chat','linear-gradient(160deg,#3fd47a,#14a854)','wx'],['相册','photo','linear-gradient(160deg,#ffffff,#e4ecf4)','al'],['备忘录','note','linear-gradient(160deg,#ffe58a,#f4c43c)','nt'],['日历','cal','#fff','ca'],['音乐','music','linear-gradient(160deg,#ff6b81,#e8344e)','mu'],['直播助手','live','linear-gradient(160deg,#7fb3e3,#3f74a8)','lv'],['天气','snow','linear-gradient(160deg,#6aa9e0,#2e6aa6)','we'],['设置','gear','linear-gradient(160deg,#a9b1ba,#6e7781)','se']];
+function appIcon(a){if(a[1]==='cal'){const d=nowCN();return '<i class="ico cal"><small>星期'+'日一二三四五六'[d.getUTCDay()]+'</small><b>'+d.getUTCDate()+'</b></i>'}return '<i class="ico'+(a[3]==='al'?' lite':'')+'" style="background:'+a[2]+'">'+svg(a[1])+'</i>'}
+function openWhite(){phonePage(false,phHome);if(!st.phTip){st.phTip=1;save();toast('底部横条：返回 · 在主屏再点回到圣诞树')}}
+function phHome(){const s=$('#scr');s.innerHTML='<div class="wpbg" style="background-image:url(img/wp.jpg)"></div>'+SBAR()+'<div class="hw"><div class="hclk">'+phoneTime()+'</div><div class="hdt">'+phoneDate()+'</div></div><div class="wdg"><div><b>-1°</b><span>滨江 · 小雪</span></div><div class="wl">今晚适合待在家</div></div><div class="apps">'+APPS.map(a=>'<button class="app" data-a="'+a[3]+'">'+appIcon(a)+'<span>'+a[0]+'</span></button>').join('')+'</div><div class="dock">'+[['','phone','linear-gradient(160deg,#4cd964,#22a83c)','ph'],APPS[0],APPS[4],APPS[1]].map(a=>'<button class="app" data-a="'+a[3]+'">'+appIcon(a)+'</button>').join('')+'</div>';
+$$('.app',s).forEach(b=>b.onclick=()=>openApp(b.dataset.a))}
+function appView(title,body,dark,cls){const s=$('#scr');const v=document.createElement('div');v.className='av'+(dark?' dk':'')+(cls?' '+cls:'');v.innerHTML=SBAR(!dark)+'<div class="ah"><button aria-label="返回">'+svg('back')+'</button><span>'+title+'</span><i></i></div><div class="ab">'+body+'</div>';s.appendChild(v);$('.ah button',v).onclick=()=>v.remove();return v}
+const ava=(c)=>'<div class="ava" style="background:'+c.c+'">'+c.a+'</div>';
 function openApp(a){
-if(a==='wx'){const v=appView('微信',PH.chats.map(c=>{const last=c.m[c.m.length-1][1];return '<button class="row'+(c.pin?' pin':'')+'" data-c="'+c.id+'"><div class="ava" style="background:'+c.c+'">'+c.a+'</div><div class="tx"><b>'+c.n+'</b><small>'+esc(last)+'</small></div><div class="tm2">'+(c.id==='t'?'刚刚':'昨天')+'</div></button>'}).join(''));$$('.row',v).forEach(r=>r.onclick=()=>openChat(r.dataset.c))}
-else if(a==='al'){const v=appView('相册','<div class="grid3">'+PH.photos.map((p,i)=>'<button data-i="'+i+'" style="'+bg(p[0],p[1],p[2],1)+'"></button>').join('')+'</div><div style="text-align:center;font-size:12px;color:#99a;padding:14px">'+PH.photos.length+' 张照片</div>');$$('.grid3 button',v).forEach(b=>b.onclick=()=>{const p=PH.photos[b.dataset.i];const pv=document.createElement('div');pv.className='ph-view';pv.innerHTML='<div class="im" style="'+bg(p[0],p[1],p[2],1)+'"></div><p>'+p[3]+'</p><p style="font-size:11px;color:#777">轻点返回</p>';pv.onclick=()=>pv.remove();v.appendChild(pv)})}
-else if(a==='nt'){const v=appView('备忘录',PH.notes.map((n,i)=>'<button class="row" data-i="'+i+'"><div class="tx"><b>'+n[0]+'</b><small>'+esc(n[1].split('\n')[0])+'</small></div></button>').join(''));$$('.row',v).forEach(r=>r.onclick=()=>{const n=PH.notes[r.dataset.i];appView('',' <div class="note"><h3>'+n[0]+'</h3>'+esc(n[1])+'</div>')})}
-else if(a==='ca'){let h='<div style="padding:10px 14px 0;font-size:22px;font-weight:700">2026年12月</div><div class="cal">'+'日一二三四五六'.split('').map(d=>'<div class="w">'+d+'</div>').join('');const first=new Date(Date.UTC(2026,11,1)).getUTCDay();for(let i=0;i<first;i++)h+='<div></div>';const td=today();for(let d=1;d<=31;d++){const ds='2026-12-'+String(d).padStart(2,'0');h+='<button data-d="'+d+'" class="'+(PH.cal[d]?'mk ':'')+(ds===td?'td':'')+'">'+d+'</button>'}h+='</div><div class="calnote" id="cn">点有红点的日子看看。</div>';const v=appView('日历',h);$$('.cal button',v).forEach(b=>b.onclick=()=>{$$('.cal button',v).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('#cn',v).innerHTML=esc(PH.cal[b.dataset.d]||'这天没写什么。').replace(/\n/g,'<br>')})}
-else if(a==='mu'){const v=appView('音乐','<div style="padding:12px 14px 4px;font-weight:700">圣诞歌单</div>'+TR.map((t,i)=>'<button class="trk'+(i===ti&&!au.paused?' on':'')+'" data-i="'+i+'"><i>🎄</i><div class="tx"><b>'+t[0]+'</b></div><span>'+(i===ti&&!au.paused?'❚❚':'▶')+'</span></button>').join('')+'<div style="padding:16px 14px 4px;font-weight:700">她的歌</div>'+PH.songs.map(s=>'<button class="trk sg"><i>❄</i><div class="tx"><b>'+s[0]+'</b><small style="display:block;color:#99a;font-size:12px">'+s[1]+'</small></div><span>♡</span></button>').join('')+'<div class="calnote" id="mn" style="display:none"></div>');
-$$('.trk',v).forEach(b=>b.onclick=()=>{if(b.classList.contains('sg')){const n=$('#mn',v);n.style.display='block';n.textContent='单曲循环了 214 次。……这个数字别看。';return}const i=+b.dataset.i;if(i===ti&&!au.paused)au.pause();else playT(i);v.remove();openApp('mu')})}
-else if(a==='lv'){const v=appView('直播助手','<div style="padding:16px"><div style="font-size:13px;color:#889">景行之外</div><div style="font-size:30px;font-weight:700;margin:6px 0">1.3M <small style="font-size:13px;color:#889;font-weight:400">关注</small></div><div class="calnote" style="margin:12px 0">固定开播：周三 / 周五 / 周日 20:00<br>本周：恐怖游戏《深夜病栋》第3章</div><button class="row" id="lvT" style="border-radius:10px"><div class="tx"><b>今晚开播</b><small>12月24日 20:00</small></div><span id="lvS" style="font-size:22px">⚪</span></button><div class="calnote" id="lvN" style="display:none;margin:12px 0"></div></div>');$('#lvT',v).onclick=()=>{const s=$('#lvS',v),n=$('#lvN',v);s.textContent='🟢';n.style.display='block';n.textContent='……';setTimeout(()=>{s.textContent='⚪';n.textContent='他伸手把开关拨回去了：“不开。今晚请假了。”'},700)}}
-else if(a==='we'){appView('天气','<div style="padding:30px 20px;text-align:center;background:linear-gradient(#5a87b8,#a9c8e6);min-height:100%;color:#fff"><div style="font-size:16px">滨江</div><div style="font-size:72px;font-weight:200">-1°</div><div>小雪 · 夜里转大雪</div><div class="calnote" style="color:#234;margin-top:30px;text-align:left">提醒：她出门记得戴围巾。<br>——他自己加的日程提醒，每天早上七点。</div></div>')}
-else if(a==='se'){appView('设置','<div class="row"><div class="tx"><b>屏幕使用时间</b><small>今日 6小时03分</small></div></div><div class="row"><div class="tx"><b>微信</b><small>5小时12分（其中「老师」4小时50分）</small></div></div><div class="row"><div class="tx"><b>勿扰模式</b><small>开启 · 例外：「老师」</small></div></div><div class="row"><div class="tx"><b>墙纸</b><small>窗外的江。主屏本来想放她，怕被看见。</small></div></div><div class="row"><div class="tx"><b>紧急联系人</b><small>老师</small></div></div>')}
-else if(a==='ph'){const v=appView('电话','<button class="row" id="cl"><div class="ava" style="background:#cfe6fb">❄</div><div class="tx"><b>老师</b><small>手机 · 今天 ×12</small></div><span>📞</span></button><button class="row"><div class="tx"><b>妈</b><small>昨天</small></div></button><button class="row"><div class="tx"><b>陈姐</b><small>星期一</small></div></button>');$('#cl',v).onclick=()=>{const c=appView('','<div style="background:linear-gradient(#25384d,#0b1320);min-height:100%;color:#fff;text-align:center;padding-top:60px"><div style="font-size:28px">老师</div><div id="cs" style="margin-top:8px;opacity:.8">正在呼叫…</div><div id="cw" style="margin:60px 24px 0;font-size:15px;line-height:1.9"></div></div>',true);setTimeout(()=>{const s=$('#cs',c);if(s)s.textContent='你口袋里的手机响了。'},1600);setTimeout(()=>{const w=$('#cw',c);if(w)w.textContent='“接啊。……我就是想听你在我旁边说‘喂’。”'},3000)}}}
-function openChat(id){const c=PH.chats.find(x=>x.id===id);const name=id==='t'?c.n:c.n;
-const v=appView(name,'');v.querySelector('.ab').remove();
-const box=document.createElement('div');box.className='msgs';box.innerHTML=c.m.map(m=>'<div class="m '+(m[0]==='me'?'me':m[0]==='s'?'sys':'')+'">'+esc(m[1])+'</div>').join('');v.appendChild(box);
-if(id==='t'){(st.myMsgs||[]).forEach(m=>{box.innerHTML+='<div class="m">'+esc(m[0])+'</div><div class="m me">'+esc(m[1])+'</div>'});
-const ip=document.createElement('div');ip.className='inp';ip.innerHTML='<input placeholder="给他发消息…" maxlength="60"><button>发送</button>';v.appendChild(ip);
-const send=()=>{const t=$('input',ip).value.trim();if(!t)return;$('input',ip).value='';box.innerHTML+='<div class="m">'+esc(t)+'</div>';box.scrollTop=1e6;const r=PH.replies[Math.floor(Math.random()*PH.replies.length)].replace('宝宝',NAME());setTimeout(()=>{box.innerHTML+='<div class="m sys">对方正在输入…</div>';box.scrollTop=1e6},500);setTimeout(()=>{box.lastChild.remove();box.innerHTML+='<div class="m me">'+esc(r)+'</div>';box.scrollTop=1e6;st.myMsgs=(st.myMsgs||[]).concat([[t,r]]).slice(-20);save()},1600)};
+if(a==='wx'){const v=appView('微信',PH.chats.map(c=>{const last=c.m[c.m.length-1][1];return '<button class="row'+(c.pin?' pin':'')+'" data-c="'+c.id+'">'+ava(c)+'<div class="tx"><b>'+c.n+'</b><small>'+esc(last)+'</small></div><div class="tm2">'+(c.id==='t'?'18:02':'昨天')+'</div></button>'}).join(''),false,'wxv');$$('.row',v).forEach(r=>r.onclick=()=>openChat(r.dataset.c))}
+else if(a==='al'){const v=appView('相册','<div class="albh"><b>最近项目</b><span>'+PH.photos.length+' 张</span></div><div class="grid3">'+PH.photos.map((p,i)=>'<button data-i="'+i+'" style="background-image:url(img/'+p[0]+'.jpg)"></button>').join('')+'</div>');$$('.grid3 button',v).forEach(b=>b.onclick=()=>{const p=PH.photos[b.dataset.i];const pv=document.createElement('div');pv.className='ph-view';pv.innerHTML='<img src="img/'+p[0]+'.jpg" alt=""><p>'+p[1]+'</p><small>轻点返回</small>';pv.onclick=()=>pv.remove();v.appendChild(pv)})}
+else if(a==='nt'){const v=appView('备忘录','<div class="ntl">'+PH.notes.map((n,i)=>'<button class="nrow" data-i="'+i+'"><b>'+n[0]+'</b><small>'+esc(n[1].split('\n')[0])+'</small></button>').join('')+'</div>',false,'ntv');$$('.nrow',v).forEach(r=>r.onclick=()=>{const n=PH.notes[r.dataset.i];appView('备忘录','<div class="note"><h3>'+n[0]+'</h3><div class="nd">2026年12月 · 邵景行</div>'+esc(n[1])+'</div>',false,'ntv')})}
+else if(a==='ca'){let h='<div class="calh">2026年12月</div><div class="cal">'+'日一二三四五六'.split('').map(d=>'<div class="w">'+d+'</div>').join('');const first=new Date(Date.UTC(2026,11,1)).getUTCDay();for(let i=0;i<first;i++)h+='<div></div>';const td=today();for(let d=1;d<=31;d++){const ds='2026-12-'+String(d).padStart(2,'0');h+='<button data-d="'+d+'" class="'+(PH.cal[d]?'mk ':'')+(ds===td?'td':'')+'">'+d+'</button>'}h+='</div><div class="calnote" id="cn">点有红点的日子。</div>';const v=appView('日历',h);$$('.cal button',v).forEach(b=>b.onclick=()=>{$$('.cal button',v).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('#cn',v).innerHTML='<b>12月'+b.dataset.d+'日</b><br>'+esc(PH.cal[b.dataset.d]||'这天没写什么。').replace(/\n/g,'<br>')})}
+else if(a==='mu'){const playing=i=>i===ti&&!au.paused;const v=appView('音乐','<div class="mucv"><img src="img/star.jpg" alt=""><div><b>圣诞歌单</b><span>邵景行 · '+TR.length+' 首</span></div></div>'+TR.map((t,i)=>'<button class="trk'+(playing(i)?' on':'')+'" data-i="'+i+'"><span class="no">'+(i+1)+'</span><div class="tx"><b>'+t[0]+'</b></div>'+svg(playing(i)?'pause':'play','sm')+'</button>').join('')+'<div class="muh">她的歌</div>'+PH.songs.map(s=>'<button class="trk sg"><span class="no">'+svg('heart','sm')+'</span><div class="tx"><b>'+s[0]+'</b><small>'+s[1]+'</small></div></button>').join('')+'<div class="calnote" id="mn" style="display:none"></div>');
+$$('.trk',v).forEach(b=>b.onclick=()=>{if(b.classList.contains('sg')){const n=$('#mn',v);n.style.display='block';n.textContent='单曲循环了 214 次。……这个数字别看。';return}const i=+b.dataset.i;if(playing(i))au.pause();else playT(i);v.remove();openApp('mu')})}
+else if(a==='lv'){const v=appView('直播助手','<div class="lvh"><div class="lva"></div><div><b>景行之外</b><span>1.3M 关注 · 恐怖游戏区</span></div></div><div class="calnote">固定开播：周三 / 周五 / 周日 20:00<br>本周：《深夜病栋》第三章</div><div class="sw-row"><div><b>今晚开播</b><small>12月24日 20:00</small></div><button class="tg" id="lvT"><i></i></button></div><div class="calnote" id="lvN" style="display:none"></div>');$('#lvT',v).onclick=()=>{const t=$('#lvT',v),n=$('#lvN',v);t.classList.add('on');n.style.display='block';n.textContent='……';setTimeout(()=>{t.classList.remove('on');n.textContent='他伸手把开关拨回去了：“不开。今晚请假了。”'},800)}}
+else if(a==='we'){appView('天气','<div class="wea"><div class="wc">滨江</div><div class="wt">-1°</div><div>小雪 · 夜里转大雪</div><div class="wh">'+['20时 -1°','21时 -2°','22时 -2°','23时 -3°','0时 -3°'].map(x=>'<span>'+x.split(' ')[0]+'<b>'+x.split(' ')[1]+'</b></span>').join('')+'</div><div class="calnote">提醒：她出门记得戴围巾。<br><small>他自己加的，每天早上七点。</small></div></div>',true,'wev')}
+else if(a==='se'){appView('设置','<div class="grp"><div class="sr"><b>屏幕使用时间</b><span>今日 6小时03分</span></div><div class="sr"><b>微信</b><span>5小时12分</span></div><div class="sr sub">其中「老师」4小时50分</div></div><div class="grp"><div class="sr"><b>勿扰模式</b><span>开启</span></div><div class="sr sub">例外：「老师」</div></div><div class="grp"><div class="sr"><b>墙纸</b><span>窗外的江</span></div><div class="sr sub">主屏本来想放她，怕被看见。</div></div><div class="grp"><div class="sr"><b>紧急联系人</b><span>老师</span></div></div>')}
+else if(a==='ph'){const v=appView('最近通话','<button class="row" id="cl">'+ava(PH.chats[0])+'<div class="tx"><b>老师</b><small>手机 · 今天（12）</small></div>'+svg('phone','sm blue')+'</button><button class="row">'+ava(PH.chats[1])+'<div class="tx"><b>妈</b><small>昨天</small></div></button><button class="row">'+ava(PH.chats[2])+'<div class="tx"><b>陈姐</b><small>星期一</small></div></button>');$('#cl',v).onclick=()=>{const c=appView('','<div class="call"><div class="ava big" style="background:'+PH.chats[0].c+'">老</div><div class="cn">老师</div><div id="cs" class="cs">正在呼叫…</div><div id="cw" class="cw"></div><button class="hang" id="hg">'+svg('phone')+'</button></div>',true,'callv');$('#hg',c).onclick=()=>c.remove();setTimeout(()=>{const s=$('#cs',c);if(s)s.textContent='你口袋里的手机响了。'},1600);setTimeout(()=>{const w=$('#cw',c);if(w)w.textContent='“接啊。……我就是想听你在我旁边说一声‘喂’。”'},3000)}}}
+function openChat(id){const c=PH.chats.find(x=>x.id===id);
+const v=appView(c.n,'',false,'chv');v.querySelector('.ab').remove();
+const box=document.createElement('div');box.className='msgs';const bub=(w,t)=>w==='s'?'<div class="m sys">'+esc(t)+'</div>':'<div class="mr '+(w==='me'?'me':'')+'">'+(w==='me'?'':ava(c))+'<div class="m">'+esc(t)+'</div>'+(w==='me'?'<div class="ava" style="background:linear-gradient(135deg,#3a4a5c,#18222e)">行</div>':'')+'</div>';
+box.innerHTML=c.m.map(m=>bub(m[0],m[1])).join('');v.appendChild(box);
+if(id==='t'){(st.myMsgs||[]).forEach(m=>{box.innerHTML+=bub('her',m[0])+bub('me',m[1])});
+const ip=document.createElement('div');ip.className='inp';ip.innerHTML='<input placeholder="以「老师」的身份回他…" maxlength="60"><button>发送</button>';v.appendChild(ip);
+const send=()=>{const t=$('input',ip).value.trim();if(!t)return;$('input',ip).value='';box.innerHTML+=bub('her',t);box.scrollTop=1e6;const r=PH.replies[Math.floor(Math.random()*PH.replies.length)].replace('宝宝',NAME());setTimeout(()=>{box.innerHTML+='<div class="m sys" id="typ">对方正在输入…</div>';box.scrollTop=1e6},500);setTimeout(()=>{const ty=$('#typ',box);ty&&ty.remove();box.innerHTML+=bub('me',r);box.scrollTop=1e6;st.myMsgs=(st.myMsgs||[]).concat([[t,r]]).slice(-20);save()},1600)};
 $('button',ip).onclick=send;$('input',ip).onkeydown=e=>{if(e.key==='Enter')send()}}
 setTimeout(()=>box.scrollTop=1e6,30)}
-/* in 老师 chat: her messages are left (white), his are right (green) — he owns the phone */
 
 /* ===== black phone ===== */
-const BL=['……这个不行。','工作用的。真的。','密码不告诉你。……不是你生日。','里面没什么好看的。都是些我不太想让你看见的我。','……你非要看？','行。提示一下：今天几号。'];
-function openBlack(){page('黑色手机','locked','<div class="phw"><div class="phone bk" id="ph"><div class="notch"></div><div class="scr" id="scr" style="background:#05070a"></div></div></div>'+lines(['黑色的，屏幕一直扣着。你伸手去拿——'],'bk0')+'<div style="height:30px"></div>',()=>{if(st.bu)bkHome();else bkLock()})}
-function bkLock(){const s=$('#scr');let code='';s.innerHTML='<div class="sbar"><span>'+phoneTime()+'</span><span>🔒</span></div><div style="text-align:center;margin-top:30px;font-size:15px">输入密码</div><div class="dots4">'+'<i></i>'.repeat(4)+'</div><div id="kh" style="text-align:center;font-size:11px;color:#8a9;margin-top:8px;height:14px">'+((st.bt||0)>=4?'提示：今晚是几号':'')+'</div><div class="kp">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button>'+n+'</button>').join('')+'<button class="tx" data-x="c">取消</button><button>0</button><button class="tx" data-x="d">删除</button></div>';
+const BL=['……这个不行。','工作用的。真的。','密码不告诉你。……不是你生日。','里面没什么好看的。','……你非要看？','行。提示一下：今天几号。'];
+function openBlack(){phonePage(true,()=>{if(st.bu)bkHome();else bkLock()})}
+function bkLock(){const s=$('#scr');let code='';s.innerHTML=SBAR()+'<div class="bkl"><div class="bkc">'+svg('lock')+'</div><div class="bkt">输入密码</div><div class="dots4">'+'<i></i>'.repeat(4)+'</div><div class="bks" id="ks">他的声音从旁边传来：“……那个你别动。”</div><div class="kp">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button>'+n+'</button>').join('')+'<button class="tx" data-x="c">取消</button><button>0</button><button class="tx" data-x="d">删除</button></div></div>';
 const dots=$$('.dots4 i',s);const upd=()=>dots.forEach((d,i)=>d.classList.toggle('f',i<code.length));
-$$('.kp button',s).forEach(b=>b.onclick=()=>{const x=b.dataset.x;if(x==='d'){code=code.slice(0,-1);upd();return}if(x==='c'){code='';upd();return}if(code.length>=4)return;code+=b.textContent;upd();
-if(code.length===4){setTimeout(()=>{if(code==='1224'){st.bu=1;save();say('bk0','……你真猜到了。<br>那就看吧。本来也打算让你看的。');bkHome()}else{$('#ph').classList.add('shake');st.bt=(st.bt||0)+1;save();say('bk0',BL[Math.min(st.bt-1,BL.length-1)]);if(st.bt>=4)$('#kh').textContent='提示：今晚是几号';setTimeout(()=>{$('#ph')&&$('#ph').classList.remove('shake');code='';upd()},450)}},200)}})}
-function bkHome(){const s=$('#scr');s.innerHTML='<div class="sbar"><span>'+phoneTime()+'</span><span>🔋</span></div><div style="text-align:center;color:#6b7785;font-size:12px;margin-top:20px">这部手机几乎是空的</div><div class="apps"><button class="app" data-a="ac" style="color:#cfd8e2"><i style="background:#1d2733">👤</i><span>账号</span></button><button class="app" data-a="al" style="color:#cfd8e2"><i style="background:#1d2733">🖼️</i><span>相册</span></button><button class="app" data-a="nt" style="color:#cfd8e2"><i style="background:#1d2733">📝</i><span>备忘录</span></button></div>';
+$$('.kp button',s).forEach(b=>b.onclick=()=>{const x=b.dataset.x;if(x==='d'){code=code.slice(0,-1);upd();return}if(x==='c'){closePage();return}if(code.length>=4)return;code+=b.textContent;upd();
+if(code.length===4){setTimeout(()=>{if(code==='1224'){st.bu=1;save();bkHome();toast('“……你真猜到了。那就看吧。”')}else{const k=$('.bkl',s);k.classList.add('shake');st.bt=(st.bt||0)+1;save();$('#ks').textContent='“'+BL[Math.min(st.bt-1,BL.length-1)]+'”';setTimeout(()=>{k.classList.remove('shake');code='';upd()},450)}},200)}})}
+function bkHome(){const s=$('#scr');s.innerHTML=SBAR()+'<div class="bkh"><div class="hclk">'+phoneTime()+'</div><div class="hdt">这部手机几乎是空的</div></div><div class="apps">'+[['账号','user','ac'],['相册','photo','al'],['备忘录','note','nt']].map(a=>'<button class="app dk" data-a="'+a[2]+'"><i class="ico" style="background:linear-gradient(160deg,#2a3542,#141b23)">'+svg(a[1])+'</i><span>'+a[0]+'</span></button>').join('')+'</div>';
 $$('.app',s).forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-if(a==='ac'){const left=Math.max(0,7-Math.floor((Date.now()-(st.bk0t||(st.bk0t=Date.now(),save(),Date.now())))/864e5));const v=appView('账号','<div style="padding:30px 20px;text-align:center"><div style="font-size:40px">🗑️</div><div style="font-size:16px;margin:12px 0">账号注销申请已提交</div><div style="color:#8a96a3;font-size:13px">冷静期剩余 '+left+' 天</div><button id="rv" style="margin-top:30px;border:1px solid #3a4b5e;background:none;color:#9fb9d2;border-radius:18px;padding:8px 20px">撤销注销</button><div id="rvn" style="margin-top:20px;font-size:14px;line-height:1.8;color:#cfd8e2"></div></div>',true);$('#rv',v).onclick=()=>{$('#rvn',v).textContent='他把手机拿走，按了返回：“不撤。以后用不上了。”'}}
-else if(a==='al'){appView('相册','<div style="'+bg(62.7,62.5,7,1)+';background-image:url(scene.jpg?v=2);background-repeat:no-repeat;aspect-ratio:1"></div><div style="padding:16px;font-size:14px;line-height:1.8;color:#cfd8e2">只有一张。<br>第一次在蓝鲸看见你那天，隔着人群拍的。手抖，有点糊。<br><span style="color:#6b7785;font-size:12px">这张不删。</span></div>',true)}
-else{appView('备忘录','<div class="note" style="background:#11161d;color:#d5dde6"><h3>删号之前写的</h3>这个号以后不用了。\n\n以前我把不能说的话都放在这里，因为没有人可以说。\n\n现在有了。\n\n她问我这部手机里有什么。我说没什么。其实是有的——是以前那个不太好的我。\n\n删掉不是为了藏。是因为以后用不上了。</div>',true)}})}
+if(a==='ac'){if(!st.bk0t){st.bk0t=Date.now();save()}const left=Math.max(0,7-Math.floor((Date.now()-st.bk0t)/864e5));const v=appView('账号','<div class="acc"><div class="acci">'+svg('trash')+'</div><b>账号注销申请已提交</b><span>冷静期剩余 '+left+' 天</span><button id="rv">撤销注销</button><p id="rvn"></p></div>',true);$('#rv',v).onclick=()=>{$('#rvn',v).textContent='他把手机拿过去，按了返回：“不撤。以后用不上了。”'}}
+else if(a==='al'){appView('相册','<img class="one" src="img/screen.jpg" alt=""><div class="cap2">只有一张。<br>第一次在蓝鲸看见你那天，隔着人群拍的。手抖，有点糊。<br><small>这张不删。</small></div>',true)}
+else{appView('备忘录','<div class="note dkn"><h3>删号之前写的</h3>这个号以后不用了。\n\n以前我把不能说的话都放在这里，因为没有人可以说。\n\n现在有了。\n\n她问我这部手机里有什么。我说没什么。其实是有的，是以前那个不太好的我。\n\n删掉不是为了藏。是因为以后用不上了。</div>',true)}})}
 
 /* ===== star ===== */
 const STAR=['星星你来放。我抱你上去——别乱动。','冰蓝色的。不是因为应援色，是店里刚好只剩这个颜色。','……好吧，是因为应援色。','歪没歪？你说不歪，那就不歪。'];
-function openStar(){page('树顶的星','ice-blue, by coincidence',hero(49.6,8,3.2,'star')+lines(STAR,'star')+'<div class="acts"><button id="put">'+(st.starOn?'再放一次':'把星星放上去')+'</button></div><div class="tip">轻点文字，听他再说一句</div>',b=>{bindLines(b,STAR,'star');const h=$('.hero',b);if(!st.starOn)h.style.filter='brightness(.45) saturate(.5)';
+function openStar(){page('树顶的星','ice-blue, by coincidence',hero('star','star')+lines(STAR,'star')+'<div class="acts"><button id="put">'+(st.starOn?'再放一次':'把星星放上去')+'</button></div><div class="tip">轻点文字，听他再说一句</div>',b=>{bindLines(b,STAR,'star');const h=$('.hero',b);if(!st.starOn)h.style.filter='brightness(.45) saturate(.5)';
 $('#put').onclick=()=>{h.style.transition='filter 1.2s';h.style.filter='brightness(.45) saturate(.5)';say('star','他托着你往上举了一点。<br>“够得到吗？……慢一点。”');later(()=>{h.style.filter='brightness(1.15) saturate(1.2)';say('star','亮了。<br>“好看。”他没看星星，在看你。');st.starOn=1;save();$('#put').textContent='再放一次'},1500)}})}
 
 /* ===== lego stage ===== */
 const LEGO=['拼了三个晚上。舞台照着《Melting》那一版搭的，灯是我自己改的冰蓝色。','中间那个小人是你。……C位，当然是你。','其他几个我没拼。零件不够。——真的不够。','下次打歌换舞台，我再拼一个新的。'];
 const CHEERS=['啊啊啊啊C位！！','Melting 我的神','冰蓝色好美','回头杀来了','这是谁的舞台','FLOE 出道快乐','妈妈我恋爱了','（某位不知名网友）：好看。'];
-function openLego(){page('乐高小舞台','Melting, in bricks','<div class="stage" id="sg">'+hero(52.7,35.8,7)+'<div class="tint" id="tn"></div><div class="beam" style="left:15%"></div><div class="beam b2" style="left:55%"></div><div class="ttl">MELTING</div></div>'+lines(LEGO,'lego')+'<div class="acts"><button id="lc">换灯光</button><button id="sh">开演</button><button id="mf">戳一下小人</button></div>',b=>{bindLines(b,LEGO,'lego');const cols=['transparent','#4aa3ff','#b07cff','#ff6fa8','#ffd36b'];let ci=0;
+function openLego(){page('乐高小舞台','Melting, in bricks','<div class="stage" id="sg">'+hero('lego')+'<div class="tint" id="tn"></div><div class="beam" style="left:15%"></div><div class="beam b2" style="left:55%"></div><div class="ttl">MELTING</div></div>'+lines(LEGO,'lego')+'<div class="acts"><button id="lc">换灯光</button><button id="sh">开演</button><button id="mf">戳一下小人</button></div>',b=>{bindLines(b,LEGO,'lego');const cols=['transparent','#4aa3ff','#b07cff','#ff6fa8','#ffd36b'];let ci=0;
 $('#lc').onclick=()=>{ci=(ci+1)%cols.length;const t=$('#tn');t.style.background=cols[ci];t.style.opacity=ci?'.55':'0';say('lego',ci===1?'冰蓝色。默认就是这个。':ci===4?'暖光也好看。……但还是冰蓝色最好看。':'换吧，都给你调。')};
 $('#sh').onclick=()=>{const sg=$('#sg');sg.classList.remove('show');void sg.offsetWidth;sg.classList.add('show');let n=0;const add=()=>{const d=document.createElement('div');d.className='cheer';d.textContent=CHEERS[n++%CHEERS.length];d.style.top=(8+Math.random()*70)+'%';d.style.animationDuration=(4+Math.random()*2)+'s';sg.appendChild(d);later(()=>d.remove(),6500)};const id=every(add,450);later(()=>{clearInterval(id);sg.classList.remove('show')},6000);say('lego','灯亮了。<br>“这一段我在家里看了很多遍。……你转身的时候。”')};
 $('#mf').onclick=()=>{say('lego',['“别戳她。……她是我的。”','“小人戳不坏。你也是。”','“你自己戳自己，好玩吗。”'][Math.floor(Math.random()*3)])}})}
 
 /* ===== honey ===== */
 const HONEY=['直播前我都会泡一杯，润嗓子。','今天你下班回来嗓子有点哑。这杯给你，温的，刚好能喝。','打歌期别喝冰的。……我知道你偷偷喝过。','喝完杯子放那儿，我来洗。'];
-function openHoney(){page('蜂蜜水','for the voice',hero(32.8,43.7,6.5)+'<div style="position:relative;width:150px;margin:50px auto 10px"><div class="steam"><i></i><i></i><i></i></div><div class="cup" style="margin:0"><div class="lq" id="lq" style="height:'+(st.hv==null?75:st.hv)+'%"></div></div></div>'+lines(HONEY,'honey')+'<div class="acts"><button id="dr">喝一口</button><button id="rf">再泡一杯</button></div>',b=>{bindLines(b,HONEY,'honey');let v=st.hv==null?75:st.hv;
+function openHoney(){page('蜂蜜水','for the voice',hero('honey')+'<div style="position:relative;width:150px;margin:50px auto 10px"><div class="steam"><i></i><i></i><i></i></div><div class="cup" style="margin:0"><div class="lq" id="lq" style="height:'+(st.hv==null?75:st.hv)+'%"></div></div></div>'+lines(HONEY,'honey')+'<div class="acts"><button id="dr">喝一口</button><button id="rf">再泡一杯</button></div>',b=>{bindLines(b,HONEY,'honey');let v=st.hv==null?75:st.hv;
 $('#dr').onclick=()=>{if(v<=0){say('honey','“喝完了？”他接过杯子，“我再去泡。”');return}v=Math.max(0,v-20);st.hv=v;save();$('#lq').style.height=v+'%';say('honey',v>40?'“慢点喝，有点烫。”':v>0?'“甜不甜？……我多放了一勺。”':'“喝完了。乖。”')};
 $('#rf').onclick=()=>{v=75;st.hv=v;save();$('#lq').style.height='75%';say('honey','他又泡了一杯，水温试了两次。<br>“这次刚好。”')}})}
 
 /* ===== chain ===== */
 const CHAIN=['右手那条。戴了很多年，一直没摘过。','你说树上那块空着，我就摘下来挂上了。','过完节你帮我戴回去。……我自己扣不上。','别笑。是真的扣不上。'];
-function openChain(){page('细银链','from his right wrist',hero(66.7,46.5,5.5)+'<div class="wrist'+(st.chainOn?' done':'')+'" id="wr"><div class="arm"></div><div class="ch"></div></div><div class="prog"><i id="pr" style="width:'+(st.chainOn?100:0)+'%"></i></div>'+lines(CHAIN,'chain')+'<div class="acts"><button id="cl">'+(st.chainOn?'再摘下来':'帮他扣上')+'</button></div>',b=>{bindLines(b,CHAIN,'chain');let n=0;
+function openChain(){page('细银链','from his right wrist',hero('chain')+'<div class="wrist'+(st.chainOn?' done':'')+'" id="wr"><div class="arm"></div><div class="ch"></div></div><div class="prog"><i id="pr" style="width:'+(st.chainOn?100:0)+'%"></i></div>'+lines(CHAIN,'chain')+'<div class="acts"><button id="cl">'+(st.chainOn?'再摘下来':'帮他扣上')+'</button></div>',b=>{bindLines(b,CHAIN,'chain');let n=0;
 $('#cl').onclick=()=>{if(st.chainOn){st.chainOn=0;save();$('#wr').classList.remove('done');$('#pr').style.width='0';n=0;$('#cl').textContent='帮他扣上';say('chain','“又摘？……行，你说了算。”');return}n++;$('#pr').style.width=Math.min(100,n*34)+'%';
 if(n<3){$('#wr').classList.add('shake');later(()=>$('#wr')&&$('#wr').classList.remove('shake'),450);say('chain',n===1?'扣环太小，滑掉了。<br>“……你看，真的不好扣。”':'他把手腕往你那边又递了一点。<br>“不急。慢慢来。”')}
 else{st.chainOn=1;save();$('#wr').classList.add('done');$('#cl').textContent='再摘下来';say('chain','咔哒一声，扣上了。<br>他低头看了很久。“……以后都让你扣。”')}}})}
 
 /* ===== big screen ===== */
 const SCR=['那天在蓝鲸等人，大屏在放你们的出道预告。最后你回头的那一下，我站着看完了三遍。','回家把你所有的物料都搜了一遍。……这件事你知道就行，别说出去。','以前我觉得自己什么都不缺。原来是还没遇到。','现在不用看屏幕了。你就在这儿。'];
-function openScreen(){page('蓝鲸的大屏','the first frame','<div class="bs" id="bs"><div class="v" style="'+bg(62.7,62.5,8.2,1.6)+'"></div><div class="cap" id="cp"></div><button class="pl" id="pl">▶</button></div>'+lines(SCR,'scr')+'<div class="acts"><button id="rp">重播</button></div>',b=>{bindLines(b,SCR,'scr');
+function openScreen(){page('蓝鲸的大屏','the first frame','<div class="bs" id="bs"><img class="v" src="img/screen.jpg" alt=""><div class="cap" id="cp"></div><button class="pl" id="pl">▶</button></div>'+lines(SCR,'scr')+'<div class="acts"><button id="rp">重播</button></div>',b=>{bindLines(b,SCR,'scr');
 const play=()=>{const bs=$('#bs'),cp=$('#cp');$('#pl').style.display='none';bs.classList.remove('play');void bs.offsetWidth;bs.classList.add('play');const caps=['FLOE','DEBUT TRAILER','M E L T I N G','—— 回头 ——'];caps.forEach((c,i)=>{later(()=>{cp.style.opacity=0;later(()=>{cp.textContent=c;cp.style.opacity=1},300)},i*1500)});later(()=>{cp.style.opacity=0;say('scr','路过的人都走了，他还站在原地。<br>“……就是这一帧。”')},6200)};
 $('#pl').onclick=play;$('#rp').onclick=play})}
 
@@ -435,7 +514,7 @@ b:['手术室的门半开着。里面很安静，安静得能听见他在你耳�
 c:['“……让我先进？”他笑了一下，接过手柄。\n“行，你躲我后面。”\n他走进去——什么都没有。门在身后关上了。',[['回头看','scare'],['抓紧他袖子','d']]],
 d:['你抓着他的袖子不放。\n他把手柄放下了：“不玩了。今晚不玩恐怖的，陪你看老电影。”\n—— 结局：被保护了 ——',[['再玩一次','s']]],
 e:['……吓到了？\n“我第一次玩这关也被吓了一跳。那段切片后来涨了一百万粉。”\n他把你揽过来：“过来，怕就抓我袖子。”',[['继续','d'],['再玩一次','s']]]};
-function openPad(){page('游戏手柄','press any key',hero(29.3,65.5,5.5)+'<div class="game" id="gm"></div>',b=>{const go=k=>{if(k==='scare'){scare(()=>go('e'));return}const g=GAME[k];$('#gm').innerHTML='<div class="fade">'+esc(g[0]).replace(/\n/g,'<br>')+'</div><div class="opts">'+g[1].map(o=>'<button data-k="'+o[1]+'">'+o[0]+'</button>').join('')+'</div>';$$('#gm .opts button').forEach(x=>x.onclick=()=>go(x.dataset.k))};go('s')})}
+function openPad(){page('游戏手柄','press any key',hero('pad')+'<div class="game" id="gm"></div>',b=>{const go=k=>{if(k==='scare'){scare(()=>go('e'));return}const g=GAME[k];$('#gm').innerHTML='<div class="fade">'+esc(g[0]).replace(/\n/g,'<br>')+'</div><div class="opts">'+g[1].map(o=>'<button data-k="'+o[1]+'">'+o[0]+'</button>').join('')+'</div>';$$('#gm .opts button').forEach(x=>x.onclick=()=>go(x.dataset.k))};go('s')})}
 
 /* ===== book ===== */
 function bookPages(){return ['他在扉页写了日期：2026.12.24\n\n下面一行很小的字：\n“给最重要的人。”',
@@ -448,7 +527,7 @@ const rend=()=>{$('#bk').innerHTML=P.map((t,i)=>'<div class="pgp'+(i<p?' turn':'
 $('#nx').onclick=()=>{if(p<P.length-1){p++;rend();if(p===P.length-1)say('book','“……看到了？”<br>他把脸转开了。“看到了就合上。”')}};$('#pv').onclick=()=>{if(p>0){p--;rend()}}})}
 
 /* ===== him ===== */
-function openHim(){page('邵景行','188cm · 景行之外',hero(50.3,84.2,3.8)+'<div id="hm"></div>',()=>himStep('root'))}
+function openHim(){page('邵景行','188cm · 景行之外',hero('room')+'<div id="hm"></div>',()=>himStep('root'))}
 function himStep(stage){if(stage==='nm'){askName(()=>himStep('n1'));return}
 const R={
 root:['他靠在沙发上看你。<br>“看我干什么。”',[['想亲你','k1'],['我明天要和队友出去玩','j1'],['抱一下','h1'],['叫我一声','n1'],['你今天为什么不直播','l1']]],
@@ -470,22 +549,22 @@ const r=R[stage];$('#hm').innerHTML='<div class="sayb fade">'+r[0]+'</div><div c
 
 /* ===== window countdown ===== */
 const XMAS=Date.parse('2026-12-25T00:00:00+08:00');
-function openBridge(){page('窗外的清溪河','until christmas',hero(12,40,2.6)+'<div class="cd"><div><b id="cD">0</b><span>天</span></div><div><b id="cH">00</b><span>时</span></div><div><b id="cM">00</b><span>分</span></div><div><b id="cS">00</b><span>秒</span></div></div><div class="tip" id="cT">距 2026 年 12 月 25 日零点</div>'+lines(['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br')+'<div style="height:30px"></div>',b=>{bindLines(b,['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br');const tick=()=>{const d=XMAS-Date.now(),p=n=>String(n).padStart(2,'0');if(!$('#cD'))return;if(d<=0){$('#cT').textContent='圣诞快乐。零点的时候，我在你旁边。';return}const s=Math.floor(d/1000);$('#cD').textContent=Math.floor(s/86400);$('#cH').textContent=p(Math.floor(s%86400/3600));$('#cM').textContent=p(Math.floor(s%3600/60));$('#cS').textContent=p(s%60)};tick();every(tick,1000)})}
+function openBridge(){page('窗外的清溪河','until christmas',hero('wp')+'<div class="cd"><div><b id="cD">0</b><span>天</span></div><div><b id="cH">00</b><span>时</span></div><div><b id="cM">00</b><span>分</span></div><div><b id="cS">00</b><span>秒</span></div></div><div class="tip" id="cT">距 2026 年 12 月 25 日零点</div>'+lines(['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br')+'<div style="height:30px"></div>',b=>{bindLines(b,['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br');const tick=()=>{const d=XMAS-Date.now(),p=n=>String(n).padStart(2,'0');if(!$('#cD'))return;if(d<=0){$('#cT').textContent='圣诞快乐。零点的时候，我在你旁边。';return}const s=Math.floor(d/1000);$('#cD').textContent=Math.floor(s/86400);$('#cH').textContent=p(Math.floor(s%86400/3600));$('#cM').textContent=p(Math.floor(s%3600/60));$('#cS').textContent=p(s%60)};tick();every(tick,1000)})}
 
 /* ===== live room ===== */
 const DM=['行哥呢？？','说好的周三五日八点呢','今天平安夜啊','停播一天？？','行哥是不是谈恋爱了','楼上别造谣','请假理由：陪人。陪谁！！','我一个人过圣诞你也不播','好好好 我们自己过','行哥圣诞快乐','这是我第一次见他停播','（房管已禁言该用户）','明天补播吗','早点休息～'];
 const LVL=['弹幕在刷什么，我没看。……好吧，看了一眼。','“谈恋爱了”那条，房管禁言了。不是因为说错了。','停播一天掉不了多少粉。掉了也没关系。','嗯。陪你。'];
-function openLive(){page('直播间','offline tonight','<div class="live" id="lv"><div class="top"><div class="a"></div><div><b>景行之外</b><br><small style="opacity:.7">关注 1.3M</small></div><div class="f">在线 0</div></div><div class="off"><b>未开播</b>今晚停播一天<br><span style="font-size:12px;opacity:.7">请假理由：陪人</span></div></div><div class="pinb">📌 主播公告：今晚停播一天，明天照常。大家圣诞快乐，早点休息。</div><div class="send"><input id="dmi" placeholder="发一条弹幕…" maxlength="30"><button id="dms">发送</button></div>'+lines(LVL,'live')+'<div style="height:30px"></div>',b=>{bindLines(b,LVL,'live');const lv=$('#lv');let n=0;const add=(t,mine)=>{const d=document.createElement('div');d.className='dm2'+(mine?' mine':'');d.textContent=t;d.style.top=(16+Math.random()*72)+'%';d.style.animationDuration=(5+Math.random()*3)+'s';lv.appendChild(d);later(()=>d.remove(),8500)};add(DM[0]);every(()=>add(DM[++n%DM.length]),750);
+function openLive(){page('直播间','offline tonight','<div class="live" id="lv"><div class="top"><div class="a"></div><div><b>景行之外</b><br><small style="opacity:.7">关注 1.3M</small></div><div class="f">在线 0</div></div><div class="off"><b>未开播</b>今晚停播一天<br><span style="font-size:12px;opacity:.7">请假理由：陪人</span></div></div><div class="pinb">主播公告：今晚停播一天，明天照常。大家圣诞快乐，早点休息。</div><div class="send"><input id="dmi" placeholder="发一条弹幕…" maxlength="30"><button id="dms">发送</button></div>'+lines(LVL,'live')+'<div style="height:30px"></div>',b=>{bindLines(b,LVL,'live');const lv=$('#lv');let n=0;const add=(t,mine)=>{const d=document.createElement('div');d.className='dm2'+(mine?' mine':'');d.textContent=t;d.style.top=(16+Math.random()*72)+'%';d.style.animationDuration=(5+Math.random()*3)+'s';lv.appendChild(d);later(()=>d.remove(),8500)};add(DM[0]);every(()=>add(DM[++n%DM.length]),750);
 const send=()=>{const v=$('#dmi').value.trim();if(!v)return;$('#dmi').value='';add(v,1);later(()=>say('live','他凑过来看了一眼你发的弹幕。<br>“「'+esc(v)+'」……你也来凑热闹。”<br>然后把你手机扣下了。'),900)};$('#dms').onclick=send;$('#dmi').onkeydown=e=>{if(e.key==='Enter')send()}})}
 
 /* ===== lego shelf ===== */
-const SHELF=[[86,17,'左边那栋是第一个拼的。拼错了两块，一直没拆。','第一个'],[95,16,'这栋拼了两个星期，直播间的人都看着我拼。','直播拼的'],[84,28,'书。大部分是落日码头那家买的。','书'],[95,28,'这一层还空着一半，给你留着。……以后你的周边也想摆这儿。我说的是官方周边。','空的那层']];
-function openShelf(){page('乐高架子','slow builds','<div style="position:relative">'+hero(90,20,3.6)+SHELF.map((s,i)=>{const [x,y]=toEl(s[0],s[1],90,20,3.6,1);return '<button class="hs" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+s[3]+'"></button>'}).join('')+'</div>'+lines(['休息日没事就拼这些。拼得慢，不着急。'],'shelf')+'<div class="tip">点架子上发光的地方</div>',b=>{$$('.hs',b).forEach(h=>h.onclick=()=>say('shelf',SHELF[h.dataset.i][2]))})}
+const SHELF=[[33,40,'左边那栋是第一个拼的。拼错了两块，一直没拆。','第一个'],[68,36,'这栋拼了两个星期，直播间的人都看着我拼。','直播拼的'],[45,62,'书。大部分是落日码头那家买的。','书'],[82,64,'这一层还空着一半，给你留着。……以后你的周边也想摆这儿。我说的是官方周边。','空的那层']];
+function openShelf(){page('乐高架子','slow builds','<div style="position:relative">'+hero('shelf')+SHELF.map((s,i)=>{const x=s[0],y=s[1];return '<button class="hs" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+s[3]+'"></button>'}).join('')+'</div>'+lines(['休息日没事就拼这些。拼得慢，不着急。'],'shelf')+'<div class="tip">点架子上发光的地方</div>',b=>{$$('.hs',b).forEach(h=>h.onclick=()=>say('shelf',SHELF[h.dataset.i][2]))})}
 
 /* ===== gift ===== */
-function openGift(){const xm=Date.now()>=XMAS;page('礼物','not yet','<div class="gift'+(st.gOpen?' op':'')+'" id="gf"><div class="lid"><div class="rv"></div></div><div class="bow">🎀</div><div class="bx"><div class="rv"></div></div><div class="in">🎧</div></div>'+lines([st.gOpen?'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”':(xm?'圣诞了。……拆吧。':'圣诞之前不许拆。')],'gift')+'<div class="acts"><button id="gs">'+(st.gOpen?'再看一遍':'摇一摇')+'</button><button id="go">拆开</button></div>',b=>{let sh=0;
-$('#gs').onclick=()=>{const g=$('#gf');if(st.gOpen){g.classList.remove('op');later(()=>g.classList.add('op'),400);return}g.classList.add('shake');later(()=>g.classList.remove('shake'),450);sh++;say('gift',['摇也没用，听不出来。','……给个提示。上次在后台，你说耳返老是掉。','你再摇我就收起来了。'][Math.min(sh-1,2)])};
-$('#go').onclick=()=>{if(!xm&&!st.gOpen&&sh<3){say('gift','他按住盒子：“还没到圣诞。”<br>（多摇几下试试？）');return}const g=$('#gf');g.classList.add('op');st.gOpen=1;save();say('gift',(xm?'':'“……拦不住你。”<br>')+'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”')}})}
+function openGift(){const xm=Date.now()>=XMAS;page('礼物','not yet','<div class="giftw hero'+(st.gOpen?' op':'')+'" id="gf"><img src="img/gift.jpg" alt=""><img class="iem" src="img/iem.jpg" alt=""></div>'+lines([st.gOpen?'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”':(xm?'圣诞了。……拆吧。':'圣诞之前不许拆。')],'gift')+'<div class="acts"><button id="gs">'+(st.gOpen?'包回去':'摇一摇')+'</button><button id="go">拆开</button></div>',b=>{let sh=0;
+$('#gs').onclick=()=>{const g=$('#gf');if(st.gOpen){g.classList.remove('op');st.gOpen=0;save();$('#gs').textContent='摇一摇';say('gift','“包回去了。……下次还拆吗？”');return}g.classList.add('shake');later(()=>g.classList.remove('shake'),450);sh++;say('gift',['摇也没用，听不出来。','……给个提示。上次在后台，你说耳返老是掉。','你再摇我就收起来了。'][Math.min(sh-1,2)])};
+$('#go').onclick=()=>{if(!xm&&!st.gOpen&&sh<3){say('gift','他按住盒子：“还没到圣诞。”<br>（多摇几下试试？）');return}$('#gf').classList.add('op');st.gOpen=1;save();$('#gs').textContent='包回去';say('gift',(xm?'':'“……拦不住你。”<br>')+'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”')}})}
 
 /* hotspots */
 const SPOTS=[['star',49.6,6.5,'树顶的星',openStar],['white',38.3,24.3,'白色手机',openWhite],['black',62.1,25.5,'黑色手机',openBlack],['lego',52.7,35.8,'乐高小舞台',openLego],['honey',32.8,43.7,'蜂蜜水',openHoney],['chain',66.7,46.5,'细银链',openChain],['screen',62.7,62.5,'蓝鲸的大屏',openScreen],['pad',29.3,65.5,'游戏手柄',openPad],['book',77.5,73.8,'旧书和书签',openBook],['card',50.3,84.2,'邵景行',openHim],['bridge',12,40,'窗外的清溪河',openBridge],['desk',92,45,'直播间',openLive],['shelf',90,18,'乐高架子',openShelf],['giftL',22,93,'礼物',openGift],['giftR',63,93,'今晚的信',()=>openLetter('eve')]];
@@ -496,7 +575,7 @@ const wrap=$('#wrap');requestAnimationFrame(()=>{wrap.scrollLeft=(wrap.scrollWid
 /* music */
 const TR=[['平安夜 · Silent Night','../jiang/music/1.mp3'],['我们祝你圣诞快乐','../jiang/music/2.mp3'],['圣诞树 · O Tannenbaum','../jiang/music/3.mp3'],['圣善夜 · O Holy Night','../raymond/music/1.mp3?v=2'],['月光 · Clair de Lune','../raymond/music/2.mp3?v=2']];
 let ti=st.ti||0;const au=$('#au'),mb=$('#musBtn'),np=$('#np');
-function playT(i){ti=(i+TR.length)%TR.length;st.ti=ti;save();au.src=TR[ti][1];au.play().catch(()=>{});$('#npT').textContent='♪ '+TR[ti][0]}
+function playT(i){ti=(i+TR.length)%TR.length;st.ti=ti;save();au.src=TR[ti][1];au.play().catch(()=>{});$('#npT').textContent=TR[ti][0]}
 au.onplay=()=>{mb.classList.add('on');np.classList.add('on')};au.onpause=()=>{mb.classList.remove('on')};au.onended=()=>playT(ti+1);
 mb.onclick=()=>{if(au.paused){if(!au.src)playT(ti);else au.play().catch(()=>{});np.classList.add('on')}else{au.pause();np.classList.remove('on')}};
 $('#npN').onclick=()=>playT(ti+1);
