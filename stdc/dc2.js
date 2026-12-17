@@ -11,30 +11,32 @@
   --ink:#060607;--sub:#5c5e66;--faint:#9a9ca4;
   --blurple:#5865f2;--green:#23a55a;--yellow:#f0b232;--red:#f23f43;--gray:#80848e;
   display:grid!important;grid-template-columns:68px minmax(0,1fr);grid-auto-rows:auto;column-gap:0;row-gap:0!important;
-  position:relative;padding:0!important;overflow:visible;
-  background:var(--bg)!important;border:none!important;border-radius:22px!important;box-shadow:0 6px 24px rgba(0,0,0,.18)!important;
+  position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;
+  padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;align-content:start;
+  background:var(--bg)!important;border:none!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;opacity:1!important;
   font-family:"gg sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important;color:var(--ink)!important;text-shadow:none!important;
 }
 .welcomePanel.dc>*:not(.dc-rail){grid-column:2;min-width:0}
 .welcomePanel.dc *{text-shadow:none!important}
 
 /* 左侧服务器栏 */
-.welcomePanel.dc .dc-rail{grid-column:1;grid-row:1/span 30;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0 90px;background:var(--soft);border-radius:22px 0 0 22px;border-right:1px solid var(--line)}
+.welcomePanel.dc .dc-rail{grid-column:1;grid-row:1/span 30;position:sticky;top:0;align-self:start;height:100vh;height:100dvh;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 24px;background:var(--soft);border-right:1px solid var(--line)}
+.welcomePanel.dc .dc-rail::-webkit-scrollbar{display:none}
 .welcomePanel.dc .dc-rail .ri{position:relative;width:48px;height:48px;flex:0 0 48px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .welcomePanel.dc .dc-rail .ri img,.welcomePanel.dc .dc-rail .home{width:48px;height:48px;border-radius:16px;object-fit:cover;display:block;transition:border-radius .2s}
 .welcomePanel.dc .dc-rail .ri:active img{border-radius:24px}
 .welcomePanel.dc .dc-rail .home{background:var(--blurple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
-.welcomePanel.dc .dc-rail .home::before{content:"";position:absolute;left:-10px;top:8px;width:4px;height:32px;border-radius:0 4px 4px 0;background:var(--ink)}
-.welcomePanel.dc .dc-rail .ri.dot::before{content:"";position:absolute;left:-10px;top:20px;width:4px;height:8px;border-radius:0 4px 4px 0;background:var(--ink)}
+.welcomePanel.dc .dc-rail .home::before{content:"";position:absolute;left:-8px;top:8px;width:4px;height:32px;border-radius:0 4px 4px 0;background:var(--ink)}
+.welcomePanel.dc .dc-rail .ri.dot::before{content:"";position:absolute;left:-8px;top:20px;width:4px;height:8px;border-radius:0 4px 4px 0;background:var(--ink)}
 .welcomePanel.dc .dc-rail .sep{width:30px;height:2px;border-radius:1px;background:var(--line);flex:0 0 2px}
-.welcomePanel.dc .dc-rail .bd{position:absolute;right:-5px;bottom:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;line-height:14px;text-align:center;border:3px solid var(--soft)}
+.welcomePanel.dc .dc-rail .bd{position:absolute;right:-4px;bottom:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:14px;text-align:center;border:2px solid var(--soft)}
 
 /* 顶部 */
-.welcomePanel.dc .welcomeHeaderTitle{position:absolute;top:16px;right:14px;width:auto!important;gap:2px!important;margin:0!important;z-index:2}
+.welcomePanel.dc .welcomeHeaderTitle{position:absolute;top:calc(18px + env(safe-area-inset-top));right:14px;width:auto!important;gap:2px!important;margin:0!important;z-index:2}
 .welcomePanel.dc .welcomeHeaderLogo,.welcomePanel.dc .welcomeHeaderVersionDisplay{display:none!important}
 .welcomePanel.dc .welcomeHeaderTitle .mes_button{color:var(--faint)!important;opacity:1!important;filter:none!important;padding:4px!important}
 .welcomePanel.dc .welcomeHeader{display:none!important}
-.welcomePanel.dc .dc-top{padding:16px 14px 6px 16px}
+.welcomePanel.dc .dc-top{padding:calc(16px + env(safe-area-inset-top)) 14px 6px 16px}
 .welcomePanel.dc .dc-top h2{margin:0 0 12px;font-size:26px;font-weight:800;color:var(--ink);letter-spacing:.02em;line-height:1.2;border:none;padding:0}
 .welcomePanel.dc .dc-bar{display:flex;align-items:center;gap:10px}
 .welcomePanel.dc .dc-bar .b{height:40px;border-radius:20px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
@@ -49,7 +51,7 @@
 /* 动态卡片 */
 .welcomePanel.dc .dc-cards{display:flex;gap:10px;overflow-x:auto;padding:8px 14px 6px 16px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .welcomePanel.dc .dc-cards::-webkit-scrollbar{display:none}
-.welcomePanel.dc .dc-card{flex:0 0 78%;scroll-snap-align:start;display:flex;gap:12px;align-items:center;padding:10px;border-radius:22px;background:var(--soft);border:1px solid var(--line);cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.welcomePanel.dc .dc-card{flex:0 0 78%;width:78%;max-width:320px;min-width:0;overflow:hidden;scroll-snap-align:start;display:flex;gap:12px;align-items:center;padding:10px;border-radius:22px;background:var(--soft);border:1px solid var(--line);cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .welcomePanel.dc .dc-card .cv{width:84px;height:84px;flex:0 0 84px;border-radius:16px;background-size:cover;background-position:center;position:relative;overflow:hidden}
 .welcomePanel.dc .dc-card .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(225,236,255,.72),rgba(255,255,255,.35))}
 .welcomePanel.dc .dc-card .ci{min-width:0;flex:1}
@@ -114,7 +116,7 @@
 .welcomePanel.dc .showMoreChats{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--sub)!important;width:100%;margin:2px 0 0!important;border-radius:12px!important}
 
 /* 底部个人栏 */
-.welcomePanel.dc .dc-me{position:sticky;bottom:6px;z-index:4;margin:6px 10px 10px 0;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.welcomePanel.dc .dc-me{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;margin:6px 10px calc(10px + env(safe-area-inset-bottom)) 10px;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .welcomePanel.dc .dc-me .ma{position:relative;width:46px;height:46px;flex:0 0 46px}
 .welcomePanel.dc .dc-me .ma img,.welcomePanel.dc .dc-me .ma .ph{width:46px;height:46px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--blurple);color:#fff;font-weight:700;font-size:18px}
 .welcomePanel.dc .dc-me .ma .st{background:var(--card)}
@@ -125,7 +127,7 @@
 .welcomePanel.dc .dc-me .bell{font-size:20px;color:var(--sub)}
 
 /* 收起状态：恢复原样标题 */
-.welcomePanel.dc.recentHidden{display:flex!important}
+.welcomePanel.dc.recentHidden{display:flex!important;position:relative!important;inset:auto!important;width:auto!important;height:auto!important;z-index:auto!important;border-radius:14px!important}
 .welcomePanel.dc.recentHidden>.dc-rail,.welcomePanel.dc.recentHidden>.dc-top,.welcomePanel.dc.recentHidden>.dc-cards,.welcomePanel.dc.recentHidden>.dc-me{display:none!important}
 .welcomePanel.dc.recentHidden .welcomeHeaderTitle{position:static;padding:12px 14px}
 .welcomePanel.dc.recentHidden .welcomeHeaderLogo,.welcomePanel.dc.recentHidden .welcomeHeaderVersionDisplay{display:block!important}
@@ -143,7 +145,7 @@
 
   function parseTime(row) {
     const el = row.querySelector('.chatDate');
-    const t = el?.getAttribute('title') || '';
+    const t = (el?.getAttribute('title') || '').replace(/\s+at\s+/i, ' ');
     let d = Date.parse(t);
     if (!isNaN(d)) return d;
     let m = t.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*?(\d{1,2})[:：](\d{2})/);
@@ -198,6 +200,9 @@
     row.addEventListener('touchstart', e => { fired = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; timer = setTimeout(open, 450); }, { passive: true });
     row.addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientX - sx) + Math.abs(e.touches[0].clientY - sy) > 10) clearTimeout(timer); }, { passive: true });
     row.addEventListener('touchend', () => clearTimeout(timer));
+    row.addEventListener('mousedown', e => { if (e.button === 0) { fired = false; timer = setTimeout(open, 450); } });
+    row.addEventListener('mouseup', () => clearTimeout(timer));
+    row.addEventListener('mouseleave', () => clearTimeout(timer));
     row.addEventListener('contextmenu', e => { e.preventDefault(); open(); });
     row.addEventListener('click', e => {
       if (fired && !e.target.closest('.chatActions')) { e.stopPropagation(); e.preventDefault(); fired = false; }
@@ -215,7 +220,7 @@
 
     // 左栏
     const seen = new Set(), rail = [];
-    for (const i of infos) { if (i.img && !seen.has(i.key)) { seen.add(i.key); rail.push(i); } if (rail.length >= 9) break; }
+    for (const i of infos) { if (i.img && !seen.has(i.img)) { seen.add(i.img); rail.push(i); } if (rail.length >= 9) break; }
     const railEl = D.createElement('div');
     railEl.className = 'dc-rail';
     railEl.innerHTML = `<div class="ri"><div class="home"><i class="fa-solid fa-comment"></i></div></div><div class="sep"></div>` +
@@ -274,17 +279,51 @@
     panel.appendChild(me);
   }
 
+  const fixed = new Map();
+  const PROPS = ['transform', 'filter', 'backdrop-filter', '-webkit-backdrop-filter', 'perspective', 'contain', 'will-change', 'container-type', 'z-index'];
+  function freeAncestors(panel) {
+    for (let el = panel.parentElement; el && el !== D.documentElement; el = el.parentElement) {
+      if (fixed.has(el)) continue;
+      const cs = W.getComputedStyle(el);
+      const bad = (cs.transform !== 'none') || (cs.filter !== 'none') || ((cs.backdropFilter || cs.webkitBackdropFilter || 'none') !== 'none') || (cs.perspective !== 'none') || /paint|layout|strict|content/.test(cs.contain || '') || /transform|filter|perspective/.test(cs.willChange || '') || ((cs.containerType || 'normal') !== 'normal');
+      const z = cs.position !== 'static' && cs.zIndex !== 'auto';
+      if (!bad && !z) continue;
+      fixed.set(el, PROPS.map(p => [p, el.style.getPropertyValue(p), el.style.getPropertyPriority(p)]));
+      el.style.setProperty('transform', 'none', 'important');
+      el.style.setProperty('filter', 'none', 'important');
+      el.style.setProperty('backdrop-filter', 'none', 'important');
+      el.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+      el.style.setProperty('perspective', 'none', 'important');
+      el.style.setProperty('contain', 'none', 'important');
+      el.style.setProperty('will-change', 'auto', 'important');
+      el.style.setProperty('container-type', 'normal', 'important');
+      if (z) el.style.setProperty('z-index', '99999', 'important');
+    }
+  }
+  function restoreAncestors(all) {
+    for (const [el, saved] of [...fixed]) {
+      if (!all && el.querySelector('.welcomePanel.dc:not(.recentHidden)')) continue;
+      saved.forEach(([p, v, pr]) => v ? el.style.setProperty(p, v, pr) : el.style.removeProperty(p));
+      fixed.delete(el);
+    }
+  }
   function enhance() {
-    D.querySelectorAll('.welcomePanel').forEach(p => { p.classList.add('dc'); build(p); });
+    D.querySelectorAll('.welcomePanel').forEach(p => {
+      p.classList.add('dc');
+      build(p);
+      if (!p.classList.contains('recentHidden')) freeAncestors(p);
+    });
+    restoreAncestors(false);
   }
 
   let queued = false;
   const schedule = () => { if (queued) return; queued = true; W.requestAnimationFrame(() => { queued = false; enhance(); }); };
   const obs = new W.MutationObserver(muts => {
+    if (muts.some(m => m.type === 'attributes' && m.target.classList?.contains('welcomePanel'))) return schedule();
     if (muts.every(m => [...m.addedNodes, ...m.removedNodes].every(n => n.nodeType === 1 && (n.classList?.contains('st') || n.closest?.('.dc-rail,.dc-top,.dc-cards,.dc-me'))))) return;
     schedule();
   });
-  obs.observe(D.body, { childList: true, subtree: true });
+  obs.observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
   const closeOpen = e => { if (!e.target.closest?.('.chatActions')) D.querySelectorAll('.welcomePanel.dc .recentChat.dc-open').forEach(r => { if (!r.contains(e.target)) r.classList.remove('dc-open'); }); };
   D.addEventListener('click', closeOpen, true);
@@ -294,6 +333,7 @@
 
   function cleanup() {
     obs.disconnect();
+    restoreAncestors(true);
     D.removeEventListener('click', closeOpen, true);
     D.removeEventListener('touchstart', closeOpen, { capture: true });
     style.remove();
