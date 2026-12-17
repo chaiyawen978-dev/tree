@@ -58,7 +58,7 @@ body.labels .hot span{color:rgba(255,250,240,.82)}
 #pgTrack{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #pgTrack::-webkit-scrollbar{display:none}
 .pg{flex:0 0 100%;height:100%;scroll-snap-align:center;overflow-y:auto;padding-bottom:70px}
-.crop{position:relative;height:47vh;min-height:280px;overflow:hidden;background:#111 url(tree.jpg) no-repeat;cursor:pointer}
+.crop{position:relative;height:52vh;min-height:300px;overflow:hidden;background:#111 center/cover no-repeat;cursor:pointer}
 .crop .drift{position:absolute;inset:-4%;background:inherit;background-size:inherit;animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.045) translate(-1%,-.6%)}}
 .crop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 30%,transparent 70%,rgba(245,241,234,1));pointer-events:none}
@@ -264,11 +264,11 @@ $('#lblBtn').onclick=()=>document.body.classList.toggle('labels');
 
 const qHTML=arr=>arr.map(([f,c])=>`<em>${f}</em><small>（${c}）</small>`).join('<br>');
 const track=$('#pgTrack'),dots=$('#dots');
-track.innerHTML=P.map((p,i)=>`<section class="pg" data-i="${i}"><div class="crop"><div class="drift"></div><div class="fx"></div><span class="tapme">${p.tap||'轻触它'}</span></div><div class="pgBody"><div class="pgT">${p.t}</div><div class="pgS">${p.s}</div><div class="rule"></div><div class="q">${qHTML(p.l)}</div><div class="rev">${p.ex?'<div class="extra">'+p.ex+'</div>':''}<div class="q" style="margin-top:18px">${qHTML(p.a)}</div>${p.btn?'<button class="btnL" data-l="1">'+p.btn+'</button>':''}<div class="sig">— G.</div></div></div></section>`).join('');
+track.innerHTML=P.map((p,i)=>`<section class="pg" data-i="${i}"><div class="crop" style="background-image:url(p_${p.k}.jpg);background-position:center ${p.k==='fox'?'28%':'center'}"><div class="drift"></div><div class="fx"></div><span class="tapme">${p.tap||'轻触它'}</span></div><div class="pgBody"><div class="pgT">${p.t}</div><div class="pgS">${p.s}</div><div class="rule"></div><div class="q">${qHTML(p.l)}</div><div class="rev">${p.ex?'<div class="extra">'+p.ex+'</div>':''}<div class="q" style="margin-top:18px">${qHTML(p.a)}</div>${p.btn?'<button class="btnL" data-l="1">'+p.btn+'</button>':''}<div class="sig">— G.</div></div></div></section>`).join('');
 dots.innerHTML=P.map(()=>'<b></b>').join('');
 const pgs=[...track.children];
 function posCrop(el,p){const cw=el.clientWidth,ch=el.clientHeight,bw=cw*p.z,bh=bw*1672/941;const px=bw>cw?Math.min(1,Math.max(0,(p.x/100*bw-cw/2)/(bw-cw))):.5;const py=bh>ch?Math.min(1,Math.max(0,(p.y/100*bh-ch/2)/(bh-ch))):.5;el.style.backgroundSize=bw+'px auto';el.style.backgroundPosition=(px*100)+'% '+(py*100)+'%'}
-function layout(){pgs.forEach((s,i)=>posCrop(s.querySelector('.crop'),P[i]))}
+function layout(){}
 let cur=0;
 function setDot(i){cur=i;[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));const p=P[i];if(!st.seen[p.k]){st.seen[p.k]=1;save();scene.children[i]&&scene.children[i].classList.add('seen')}}
 function openPage(i){$('#page').classList.add('on');requestAnimationFrame(()=>{layout();track.scrollLeft=i*track.clientWidth;setDot(i)})}
