@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#070b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>邵景行 · 观澜1902的圣诞</title>
+<link rel="icon" href="icon-192.png?v=1">
+<link rel="apple-touch-icon" href="icon.png?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#070b12;color:#e6eef7;font-family:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC",serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#wrap::-webkit-scrollbar{display:none}
+#scene{position:relative;height:100%;aspect-ratio:1199/1312;min-width:100%;margin:0 auto;background:url(scene.jpg?v=1) center/cover no-repeat}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(3,6,12,.55))}
+.hot{position:absolute;width:11%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer}
+.hot::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:radial-gradient(circle,#ffffff 0,#bfe3ff 38%,rgba(150,205,255,0) 72%);animation:gl 2.6s ease-in-out infinite}
+.hot:nth-child(2n)::after{animation-delay:-1.3s}
+.hot:nth-child(3n)::after{animation-delay:-.7s}
+@keyframes gl{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
+.hot .lab{position:absolute;left:50%;top:calc(50% + 16px);transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.15em;color:#eaf4ff;text-shadow:0 1px 4px #000,0 0 8px #000;opacity:0;transition:opacity .3s}
+body.labels .hot .lab{opacity:.9}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2}
+#hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.2em;color:rgba(230,240,250,.8);pointer-events:none;text-shadow:0 1px 6px #000;z-index:3}
+#hint small{display:block;font-family:Georgia,serif;font-style:italic;letter-spacing:.08em;font-size:11px;opacity:.7;margin-top:3px}
+.rb{position:fixed;top:calc(14px + env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;border:1px solid rgba(170,210,245,.5);background:rgba(8,12,20,.72);color:#cfe6fb;font-size:17px;display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;text-decoration:none;font-family:inherit}
+#back{left:14px}#mail{right:14px}#lbl{right:64px;font-size:13px}
+#mail .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff8a8a;display:none}
+#mail.new .dot{display:block}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(3,6,12,.8);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#sheet.on{display:flex;animation:fi .3s ease}@keyframes fi{from{opacity:0}}
+.card{position:relative;width:100%;max-width:380px;max-height:88vh;overflow:auto;background:linear-gradient(170deg,#101824,#0b111b);border:1px solid #2c3d52;border-radius:6px;padding:22px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:pu .35s cubic-bezier(.22,.8,.24,1)}
+@keyframes pu{from{transform:translateY(14px) scale(.98);opacity:0}}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(160,205,245,.18);pointer-events:none;border-radius:3px}
+.card h2{font-size:21px;font-weight:600;letter-spacing:.18em;color:#f2f7fc;padding-right:30px}
+.card .en{font-family:Georgia,serif;font-style:italic;font-size:12px;color:#8fb3d3;letter-spacing:.12em;margin:4px 0 14px}
+.x{position:absolute;right:12px;top:10px;width:36px;height:36px;border:0;background:none;color:#8fb3d3;font-size:24px;cursor:pointer;z-index:2}
+.crop{width:100%;aspect-ratio:4/3;border:1px solid #23344a;border-radius:3px;background-image:url(scene.jpg?v=1);background-repeat:no-repeat;margin-bottom:14px}
+.say{font-size:16px;line-height:1.9;color:#eef4fa;min-height:5.7em;padding:4px 2px;transition:opacity .18s}
+.who{text-align:right;font-size:13px;color:#8fb3d3;letter-spacing:.15em;margin-top:6px}
+.tip{font-size:12px;color:#6f8aa5;letter-spacing:.15em;margin-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns button{flex:1 1 auto;border:1px solid #3a5674;background:rgba(120,180,235,.08);color:#dcecfb;border-radius:18px;padding:9px 12px;font-family:inherit;font-size:14px;letter-spacing:.1em;cursor:pointer}
+.btns button:active{background:rgba(120,180,235,.2)}
+/* countdown */
+.cd{display:flex;justify-content:space-between;gap:6px;margin:6px 0 4px}
+.cd div{flex:1;text-align:center;border:1px solid #23344a;border-radius:4px;padding:10px 0;background:rgba(100,160,220,.06)}
+.cd b{display:block;font-size:26px;font-weight:500;color:#f2f7fc;font-family:Georgia,serif}
+.cd span{font-size:11px;color:#8fb3d3;letter-spacing:.2em}
+.kv{font-size:14px;line-height:1.8;color:#b9cde0;margin-bottom:10px}
+/* live */
+.live{position:relative;width:100%;aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#1b2a3d,#05080d);border:1px solid #23344a;margin-bottom:12px}
+.live .off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9fb9d2;font-size:14px;letter-spacing:.2em;text-align:center;line-height:1.9}
+.live .off b{font-size:12px;color:#ff9b9b;border:1px solid #ff9b9b;border-radius:3px;padding:1px 6px;margin-bottom:8px;letter-spacing:.1em}
+.live .tag{position:absolute;left:8px;top:8px;font-size:11px;background:rgba(0,0,0,.5);padding:2px 7px;border-radius:3px;color:#cfe0f0;letter-spacing:.08em}
+.dm{position:absolute;white-space:nowrap;font-size:13px;color:#fff;text-shadow:0 1px 2px #000;animation:dm linear forwards;left:100%}
+@keyframes dm{to{transform:translateX(-160%);left:-60%}}
+.pin{font-size:13px;line-height:1.8;color:#cfe0f0;background:rgba(120,180,235,.08);border-left:2px solid #8fc6f5;padding:8px 10px;margin-bottom:10px}
+/* phone */
+.ph{margin:0 auto 12px;width:78%;aspect-ratio:9/16;border-radius:22px;border:2px solid #3b4d63;background:#0d141e;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.ph.w{background:linear-gradient(#eef3f8,#dfe8f1);border-color:#c9d6e3}
+.ph .bar{height:26px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#7d93a8}
+.ph .chat{flex:1;padding:6px 10px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.ph .ttl{font-size:12px;text-align:center;color:#33475b;padding:4px 0 6px;border-bottom:1px solid #cbd7e2;margin-bottom:4px}
+.ph .ttl i{font-style:normal;font-size:10px;color:#7d93a8;display:block}
+.bub{max-width:82%;font-size:12px;line-height:1.5;padding:6px 9px;border-radius:10px;background:#fff;color:#2a3a4a;align-self:flex-start}
+.bub.me{align-self:flex-end;background:#9fd0f5;color:#0f2638}
+.lock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7e93aa;gap:10px}
+.lock .ic{font-size:34px}
+.dots4{display:flex;gap:10px}.dots4 i{width:10px;height:10px;border-radius:50%;border:1px solid #7e93aa}
+.dots4 i.f{background:#7e93aa}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* scare */
+#scare{position:fixed;inset:0;z-index:60;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column}
+#scare.on{display:flex}
+#scare .f{font-size:120px;filter:drop-shadow(0 0 30px #a00);animation:zm .35s ease-out}
+#scare p{color:#c33;font-size:14px;letter-spacing:.5em;margin-top:10px}
+@keyframes zm{from{transform:scale(.3);opacity:0}}
+/* letters */
+#lw{position:fixed;inset:0;z-index:40;overflow-y:auto;display:none;color:#2c3a4a;-webkit-overflow-scrolling:touch;background:radial-gradient(circle at 50% 0,#f8fbfe,#e7eef5 80%)}
+#lw.on{display:block;animation:fi .45s ease}
+#lw .in{min-height:100%;padding:80px 22px 48px;display:flex;flex-direction:column;align-items:center}
+#lw .tb{position:fixed;left:0;right:0;top:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:5;background:linear-gradient(#f8fbfe,rgba(248,251,254,0))}
+#lw .tb button{border:0;background:none;font-size:15px;letter-spacing:.2em;color:#6d8399;font-family:inherit;min-width:64px;height:44px;cursor:pointer}
+#lw .hh{text-align:center;margin-bottom:22px}#lw .hh b{display:block;font-weight:400;font-size:19px;letter-spacing:.5em;padding-left:.5em}
+#lw .hh i{display:block;font-style:italic;font-family:Georgia,serif;font-size:11px;letter-spacing:.4em;color:#9aacbe;margin-top:8px}
+.bdrow{display:flex;gap:10px;align-items:center;justify-content:center;font-size:13px;letter-spacing:.12em;color:#6d8399;margin-bottom:30px;flex-wrap:wrap}
+.bdrow input{border:0;border-bottom:1px solid #b6c6d6;background:transparent;font-size:14px;padding:4px;font-family:inherit;color:#2c3a4a}
+.bdrow button{border:1px solid #b6c6d6;background:transparent;border-radius:16px;padding:5px 14px;font-family:inherit;color:#4b6075;letter-spacing:.2em;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;width:100%;max-width:360px}
+.env{cursor:pointer;text-align:center}
+.env .e{position:relative;aspect-ratio:3/2;border-radius:5px;background:linear-gradient(165deg,#ffffff,#e9eff5);box-shadow:0 0 0 .5px rgba(120,140,160,.45),0 8px 18px rgba(50,70,90,.12);overflow:hidden}
+.env .e::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#f3f7fa,#e0e8ef);box-shadow:inset 0 -1px 0 rgba(0,0,0,.05)}
+.env .s{position:absolute;left:50%;top:58%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;box-shadow:0 2px 4px rgba(0,0,0,.25),inset 0 -2px 4px rgba(0,0,0,.2)}
+.env b{display:block;font-weight:400;font-size:14px;letter-spacing:.3em;margin-top:10px}
+.env span{display:block;font-size:11px;color:#8a9db0;letter-spacing:.1em;margin-top:4px}
+.env.lk{opacity:.42}.env.lk .s{filter:grayscale(1)}
+.env .nw{display:inline-block;width:6px;height:6px;border-radius:50%;background:#e06a6a;margin-left:3px;vertical-align:4px}
+/* reading */
+.rd{width:100%;max-width:340px}
+.big{position:relative;width:100%;aspect-ratio:3/2;margin:6vh 0 0;perspective:900px}
+.big .bk{position:absolute;inset:0;border-radius:6px;background:linear-gradient(160deg,#fdfeff,#e6edf4);box-shadow:0 0 0 .5px rgba(120,140,160,.5),0 14px 30px rgba(40,60,80,.16)}
+.big .fr{position:absolute;inset:0;border-radius:6px;background:linear-gradient(172deg,#fff,#edf2f7);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3}
+.big .fl{position:absolute;left:0;right:0;top:0;height:57%;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#f1f5f9,#dfe7ee);transform-origin:50% 0;z-index:4;transition:transform .8s cubic-bezier(.4,0,.2,1),z-index 0s .4s}
+.big .pp{position:absolute;left:7%;right:7%;top:8%;height:80%;border-radius:3px;background:#fffefb;box-shadow:0 0 0 .5px rgba(150,150,140,.35);z-index:2;transition:transform 1s cubic-bezier(.22,.8,.24,1) .35s;display:flex;align-items:flex-start;justify-content:center;padding-top:10%;font-size:14px;letter-spacing:.4em;color:var(--c)}
+.big .sl{position:absolute;left:50%;top:57%;width:18%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:5;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 -2px 5px rgba(0,0,0,.25);transition:transform .7s cubic-bezier(.22,.8,.24,1),opacity .6s}
+.big.o1 .sl{transform:translate(60%,-170%) rotate(30deg) scale(.9);opacity:0}
+.big.o2 .fl{transform:rotateX(180deg);z-index:1}
+.big.o3 .pp{transform:translateY(-48%)}
+.big .tap{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font-size:12px;letter-spacing:.4em;color:#9aacbe}
+.paper{display:none;margin-top:28px;background:#fffefb;border-radius:3px;box-shadow:0 0 0 .5px rgba(150,150,140,.35),0 10px 26px rgba(40,60,80,.1);padding:28px 24px 26px;line-height:2.05;font-size:15.5px;color:#2c3a4a;white-space:pre-wrap;animation:fi .6s ease}
+.paper.on{display:block}
+.paper .to{font-size:16px;margin-bottom:10px}
+.paper .to u{text-decoration:none;border-bottom:1px dashed #9fb7cc;cursor:pointer}
+.paper .sg{text-align:right;margin-top:16px;color:#4b6075}
+.paper .ps{margin-top:14px;font-size:13px;color:#7b8fa3;line-height:1.9}
+.locked{margin-top:14vh;text-align:center;color:#7b8fa3;letter-spacing:.3em;line-height:2.2}
+/* name dialog */
+#nm{position:fixed;inset:0;z-index:70;background:rgba(10,16,24,.45);display:none;align-items:center;justify-content:center}
+#nm.on{display:flex}
+#nm .bx{background:#fffefb;border-radius:6px;padding:22px;width:80%;max-width:300px;text-align:center;color:#2c3a4a}
+#nm input{width:100%;border:0;border-bottom:1px solid #b6c6d6;font-size:16px;text-align:center;padding:6px;margin:14px 0;font-family:inherit;background:transparent}
+#nm button{border:1px solid #b6c6d6;background:transparent;border-radius:16px;padding:6px 18px;font-family:inherit;color:#4b6075;letter-spacing:.2em;margin:0 4px;cursor:pointer}
+</style>
+</head><body>
+<div id="wrap"><div id="scene"><div id="vign"></div></div></div>
+<canvas id="snow"></canvas>
+<a id="back" class="rb" href="../" aria-label="返回">‹</a>
+<button id="lbl" class="rb" aria-label="显示标签">名</button>
+<button id="mail" class="rb" aria-label="节日的信">✉<i class="dot"></i></button>
+<div id="hint">点一点发光的地方 · 左右滑动看看<small>Guanlan 1902 · Binjiang</small></div>
+<div id="sheet"><div class="card" id="card"></div></div>
+<div id="scare"><div class="f">👻</div><p>GAME OVER</p></div>
+<div id="lw"><div class="tb"><button id="lwBack">‹ 返回</button><button id="lwClose">关闭</button></div><div class="in" id="lwIn"></div></div>
+<div id="nm"><div class="bx"><div>他该怎么叫你？</div><input id="nmIn" maxlength="10"><div><button id="nmOk">好</button><button id="nmNo">算了</button></div></div></div>
+<script>
+const W=1199,H=1312;
+const pct=(x,y)=>({x:x*W/100,y:y*H/100});
+const LS='shao_xmas_v1';let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const NAME=()=>st.name||'宝宝';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const ITEMS={
+star:{...pct(49.6,6.5),t:'树顶的星',en:'ice-blue, by coincidence',lines:[
+'星星你来放。我抱你上去——别乱动。',
+'冰蓝色的。不是因为应援色，是店里刚好只剩这个颜色。',
+'……好吧，是因为应援色。',
+'歪没歪？你说不歪，那就不歪。']},
+white:{...pct(38.3,24.3),t:'白色手机',en:'the public one',type:'white'},
+black:{...pct(62.1,25.5),t:'黑色手机',en:'locked',type:'black'},
+lego:{...pct(52.7,35.8),t:'乐高小舞台',en:'Melting, in bricks',lines:[
+'拼了三个晚上。舞台照着《Melting》那一版搭的，灯是我自己改的冰蓝色。',
+'中间那个小人是你。……C位，当然是你。',
+'其他几个我没拼。零件不够。——真的不够。',
+'下次打歌换舞台，我再拼一个新的。']},
+honey:{...pct(32.8,43.7),t:'蜂蜜水',en:'for the voice',lines:[
+'直播前我都会泡一杯，润嗓子。',
+'今天你下班回来嗓子有点哑。这杯给你，温的，刚好能喝。',
+'打歌期别喝冰的。……我知道你偷偷喝过。',
+'喝完杯子放那儿，我来洗。']},
+chain:{...pct(66.7,46.5),t:'细银链',en:'from his right wrist',lines:[
+'右手那条。戴了很多年，一直没摘过。',
+'你说树上那块空着，我就摘下来挂上了。',
+'过完节你帮我戴回去。……我自己扣不上。',
+'别笑。是真的扣不上。']},
+screen:{...pct(62.7,62.5),t:'蓝鲸的大屏',en:'the first frame',lines:[
+'那天在蓝鲸等人，大屏在放你们的出道预告。最后你回头的那一下，我站着看完了三遍。',
+'回家把你所有的物料都搜了一遍。……这件事你知道就行，别说出去。',
+'以前我觉得自己什么都不缺。原来是还没遇到。',
+'现在不用看屏幕了。你就在这儿。']},
+pad:{...pct(29.3,65.5),t:'游戏手柄',en:'press any key',type:'pad'},
+book:{...pct(77.5,73.8),t:'旧书和书签',en:'Sunset Pier bookshop',lines:[
+'落日码头那家独立书店，我休息日常去。',
+'这本是给你挑的。书签上写了字，你自己翻。',
+'写的什么我不念。念出来就不值钱了。',
+'看到哪页了？别折角，书签就是给你用的。']},
+card:{...pct(50.3,84.2),t:'邵景行',en:'188cm · 景行之外',type:'him'},
+bridge:{...pct(12,40),t:'窗外的清溪河',en:'until christmas',type:'cd'},
+desk:{...pct(92,45),t:'直播间',en:'offline tonight',type:'live'},
+shelf:{...pct(90,17),t:'乐高架子',en:'slow builds',lines:[
+'休息日没事就拼这些。拼得慢，不着急。',
+'左边那栋是第一个，拼错了两块，一直没拆。',
+'以后你的周边也想摆这儿。……我说的是官方周边。',
+'这一层给你留着。放什么都行。']},
+giftL:{...pct(22,93),t:'礼物',en:'not yet',lines:[
+'圣诞之前不许拆。',
+'摇也没用，听不出来。',
+'……给个提示。上次在商场，你在那个橱窗前多看了五秒。',
+'喜欢就留着，不喜欢就扔了，我不会知道。……骗你的，我会知道。']},
+giftR:{...pct(63,93),t:'今晚的信',en:'christmas eve',type:'eve'}
+};
+
+/* build hotspots */
+const scene=document.getElementById('scene'),sheet=document.getElementById('sheet'),card=document.getElementById('card');
+for(const k in ITEMS){const it=ITEMS[k],b=document.createElement('button');b.className='hot';b.style.left=(it.x/W*100)+'%';b.style.top=(it.y/H*100)+'%';b.setAttribute('aria-label',it.t);b.innerHTML='<span class="lab">'+it.t+'</span>';b.onclick=e=>{e.stopPropagation();open(k)};scene.appendChild(b)}
+const wrap=document.getElementById('wrap');requestAnimationFrame(()=>{wrap.scrollLeft=(wrap.scrollWidth-wrap.clientWidth)/2});
+document.getElementById('lbl').onclick=()=>document.body.classList.toggle('labels');
+
+function crop(it,z){z=z||2.4;const px=it.x/W*100,py=it.y/H*100;const bw=z*100,bh=bw*(H/W)*(3/4);
+const bx=(px*bw/100-50)/(bw-100)*100,by=(py*bh/100-50)/(bh-100)*100;
+return '<div class="crop" style="background-size:'+bw+'% '+bh+'%;background-position:'+Math.max(0,Math.min(100,bx))+'% '+Math.max(0,Math.min(100,by))+'%"></div>'}
+function head(it){return '<button class="x" aria-label="关闭">×</button><h2>'+it.t+'</h2><div class="en">'+it.en+'</div>'}
+function close(){sheet.classList.remove('on');card.innerHTML='';if(liveT){clearInterval(liveT);liveT=null}if(cdT){clearInterval(cdT);cdT=null}}
+sheet.onclick=e=>{if(e.target===sheet||e.target.closest('.x'))close()};
+
+function lineCard(k){const it=ITEMS[k];const i=(st['i_'+k]||0)%it.lines.length;
+card.innerHTML=head(it)+crop(it)+'<div class="say" id="say">'+it.lines[i]+'</div><div class="who">— 邵景行</div><div class="tip">轻点卡片，听他再说一句</div>';
+card.onclick=e=>{if(e.target.closest('.x'))return;st['i_'+k]=((st['i_'+k]||0)+1)%it.lines.length;save();const s=document.getElementById('say');s.style.opacity=0;setTimeout(()=>{s.textContent=it.lines[st['i_'+k]];s.style.opacity=1},180)}}
+
+function open(k){const it=ITEMS[k];card.onclick=null;
+if(it.lines)lineCard(k);
+else if(it.type==='white')whitePhone(it);
+else if(it.type==='black')blackPhone(it);
+else if(it.type==='pad')padCard(it);
+else if(it.type==='him')himCard(it);
+else if(it.type==='cd')cdCard(it);
+else if(it.type==='live')liveCard(it);
+else if(it.type==='eve'){openLetter('eve');return}
+sheet.classList.add('on')}
+
+/* white phone */
+const WCHAT=[['老师今天辛苦了。','0'],['刚下班。好累','1'],['楼下有车。','0'],['你怎么知道我几点下班','1'],['猜的。','0'],['……','1'],['蜂蜜水在桌上，温的。','0'],['到家了','1'],['嗯。门没锁。','0']];
+function whitePhone(it){const n=Math.min(st.wc||3,WCHAT.length);let b='';for(let i=0;i<n;i++)b+='<div class="bub'+(WCHAT[i][1]==='0'?' me':'')+'">'+WCHAT[i][0]+'</div>';
+card.innerHTML=head(it)+'<div class="ph w"><div class="bar">景行之外 · 已置顶</div><div class="ttl">老师<i>备注是“老师”，别人看见也不会多想</i></div><div class="chat">'+b+'</div></div><div class="tip">'+(n<WCHAT.length?'轻点，看下一条':'轻点，重新看一遍')+'</div>';
+card.onclick=e=>{if(e.target.closest('.x'))return;st.wc=n>=WCHAT.length?3:n+1;save();whitePhone(it)}}
+
+/* black phone */
+const BL=['……这个不行。','工作用的。真的。','密码不告诉你。……生日也不是。','里面没什么好看的。都是些我不太想让你看见的我。','以后会删掉的。你别这样看我。','……好，过完节就删。你监督。'];
+function blackPhone(it){let tries=st.bt||0;const say=BL[Math.min(tries,BL.length-1)];
+card.innerHTML=head(it)+'<div class="ph" id="bp"><div class="bar">🔒</div><div class="lock"><div class="ic">🔒</div><div class="dots4" id="d4"><i></i><i></i><i></i><i></i></div><div style="font-size:11px;letter-spacing:.2em">输入密码</div></div></div><div class="say" id="say" style="min-height:3.8em">'+(tries?say:'黑色的，屏幕一直扣着。你伸手去拿——')+'</div><div class="who">— 邵景行</div><div class="tip">轻点手机，试试密码</div>';
+card.onclick=e=>{if(e.target.closest('.x'))return;const d=document.querySelectorAll('#d4 i');let c=0;const t=setInterval(()=>{if(c<4){d[c].classList.add('f');c++}else{clearInterval(t);document.getElementById('bp').classList.add('shake');st.bt=(st.bt||0)+1;save();setTimeout(()=>{document.getElementById('say').textContent=BL[Math.min(st.bt-1,BL.length-1)];d.forEach(x=>x.classList.remove('f'));document.getElementById('bp').classList.remove('shake')},420)}},110)}}
+
+/* controller jump scare */
+const PL=['……吓到了？','我第一次玩这关也被吓了一跳。那段切片后来涨了一百万粉。','过来，坐我旁边看。怕就抓我袖子。','不玩了。今晚不玩恐怖的，陪你看老电影。'];
+function padCard(it){const i=(st.pi||0)%PL.length;
+card.innerHTML=head(it)+crop(it)+'<div class="say" id="say">'+(st.pd?PL[i]:'他把手柄递给你：“新出的恐怖游戏，按一下开始。”')+'</div><div class="who">— 邵景行</div><div class="btns"><button id="go">按下开始</button></div>';
+document.getElementById('go').onclick=e=>{e.stopPropagation();const s=document.getElementById('scare');s.classList.add('on');if(navigator.vibrate)navigator.vibrate(200);setTimeout(()=>{s.classList.remove('on');st.pd=1;st.pi=((st.pi||0)+(st.pdn?1:0))%PL.length;st.pdn=1;save();padCard(it)},900)}}
+
+/* him: kiss / jealousy */
+function himCard(it,stage){stage=stage||'root';let say='',bt='';
+const R={
+root:['他靠在沙发上看你。<br>“看我干什么。”',[['想亲你','k1'],['我明天要和队友出去玩','j1'],['抱一下','h1'],['叫我一声','n1']]],
+k1:['他移开视线，抿了一下嘴，又看回来。<br>“……嗯，我也想。可以吗？”',[['可以','k2'],['不行','k3']]],
+k2:['他靠过来，很轻地亲了一下。<br>退开的时候耳朵是红的。<br>“……再亲一下。”',[['好','k4'],['回去','root']]],
+k3:['“……哦。”<br>他坐回去，过了五秒又看你。<br>“那等会儿呢？”',[['等会儿可以','k2'],['回去','root']]],
+k4:['“好了。”他清清嗓子，“你别一直看我。”',[['回去','root']]],
+j1:['他没说话，低头看手机，屏幕半天没动。<br>“……你就这么想跟她们出去？”',[['怎么了？','j2'],['嗯，想去','j4']]],
+j2:['“我又没说不让你去。”<br>停了一下，声音小了一点：<br>“……就是不太想。不能在家陪我吗？”',[['那我留下来','j3'],['还是要去','j4'],['亲他一下','j5']]],
+j3:['他嘴角压不住地往上走。<br>“嗯。那我去煮云吞面。”<br>起身的时候顺手揉了一下你的头。',[['回去','root']]],
+j4:['“好。去吧。”<br>他把外套递给你。<br>“早点回来。……我等你。”',[['亲他一下','j5'],['回去','root']]],
+j5:['他愣了一下，然后笑了。<br>“……好吧。我现在心情好多了。”',[['回去','root']]],
+h1:['他张开手。<br>“过来。”<br>下巴抵在你头顶，很久都没松。',[['回去','root']]],
+n1:['“'+esc(NAME())+'。”<br>他叫完自己先不好意思了。<br>“……叫你名字也要害羞，我真是。”',[['换个称呼','nm'],['回去','root']]]};
+if(stage==='nm'){askName(()=>himCard(it,'n1'));return}
+const r=R[stage];say=r[0];bt=r[1].map(b=>'<button data-s="'+b[1]+'">'+b[0]+'</button>').join('');
+card.innerHTML=head(it)+(stage==='root'?crop(it,2):'')+'<div class="say">'+say+'</div><div class="btns">'+bt+'</div>';
+card.querySelectorAll('.btns button').forEach(b=>b.onclick=e=>{e.stopPropagation();himCard(it,b.dataset.s)})}
+
+/* countdown */
+let cdT=null;const XMAS=Date.parse('2026-12-25T00:00:00+08:00');
+function cdCard(it){card.innerHTML=head(it)+crop(it,1.8)+'<div class="kv">江对面是老城区，我爸妈家就在那边。大桥的灯今晚亮到两点，雪一直没停。</div><div class="cd"><div><b id="cD">0</b><span>天</span></div><div><b id="cH">00</b><span>时</span></div><div><b id="cM">00</b><span>分</span></div><div><b id="cS">00</b><span>秒</span></div></div><div class="tip" id="cT">距 2026-12-25 零点</div><div class="say" style="min-height:0;font-size:15px;margin-top:8px">「今晚哪儿都不用去，也不用营业。就在这儿。」</div><div class="who">— 邵景行</div>';tick();cdT=setInterval(tick,1000)}
+function tick(){const d=XMAS-Date.now(),p=n=>String(n).padStart(2,'0');const g=id=>document.getElementById(id);if(!g('cD'))return;
+if(d<=0){g('cD').textContent='0';g('cH').textContent=g('cM').textContent=g('cS').textContent='00';g('cT').textContent='圣诞快乐。零点的时候，我在你旁边。';return}
+const s=Math.floor(d/1000);g('cD').textContent=Math.floor(s/86400);g('cH').textContent=p(Math.floor(s%86400/3600));g('cM').textContent=p(Math.floor(s%3600/60));g('cS').textContent=p(s%60)}
+
+/* live room */
+let liveT=null;const DM=['行哥呢？？','说好的周三五日八点呢','今天平安夜啊','停播一天？？','行哥是不是谈恋爱了','楼上别造谣','行哥从来不炒作的','请假理由：陪人。陪谁！！','我一个人过圣诞你也不播','好好好 我们自己过','行哥圣诞快乐','这是我第一次见他停播','陪家人吧应该','（房管已禁言该用户）','明天补播吗','房管说他今天心情很好','早点休息～'];
+function liveCard(it){card.innerHTML=head(it)+'<div class="live" id="lv"><div class="tag">景行之外 · 关注 1.3M</div><div class="off"><b>未开播</b>今晚停播一天<br><span style="font-size:12px;opacity:.7">请假理由：陪人</span></div></div><div class="pin">📌 主播公告：今晚停播一天，明天照常。大家圣诞快乐，早点休息。</div><div class="say" id="say" style="min-height:3.8em">弹幕在刷什么，我没看。……好吧，看了一眼。</div><div class="who">— 邵景行</div><div class="tip">轻点卡片，听他再说一句</div>';
+const lv=document.getElementById('lv');let n=0;const add=()=>{const d=document.createElement('div');d.className='dm';d.textContent=DM[n++%DM.length];d.style.top=(8+Math.random()*78)+'%';d.style.animationDuration=(5+Math.random()*3)+'s';lv.appendChild(d);setTimeout(()=>d.remove(),8500)};add();liveT=setInterval(add,700);
+const LL=['弹幕在刷什么，我没看。……好吧，看了一眼。','“谈恋爱了”那条，房管禁言了。不是因为说错了。','停播一天掉不了多少粉。掉了也没关系。','以前我觉得那些在直播间吵架的人很无聊。现在我在他们眼里大概也很无聊——平安夜不播，回家陪人。','嗯。陪你。'];
+card.onclick=e=>{if(e.target.closest('.x'))return;st.li=((st.li||0)+1)%LL.length;save();const s=document.getElementById('say');s.style.opacity=0;setTimeout(()=>{s.textContent=LL[st.li];s.style.opacity=1},180)}}
+
+/* name */
+function askName(cb){const nm=document.getElementById('nm'),inp=document.getElementById('nmIn');inp.value=NAME();nm.classList.add('on');setTimeout(()=>inp.focus(),50);
+document.getElementById('nmOk').onclick=()=>{const v=inp.value.trim();if(v){st.name=v;save()}nm.classList.remove('on');cb&&cb()};
+document.getElementById('nmNo').onclick=()=>{nm.classList.remove('on');cb&&cb()}}
+
+/* ===== letters ===== */
+const TH={eve:{c:'#5b8fbf',s:'❄',w:'平安夜'},ny:{c:'#b9473c',s:'✦',w:'新年快乐'},val:{c:'#cf6d84',s:'♥',w:'情人节快乐'},spring:{c:'#b52a20',s:'福',w:'新春快乐'},lantern:{c:'#c8701e',s:'◆',w:'元宵快乐'},520:{c:'#c45f92',s:'♡',w:'520'},qixi:{c:'#3e4e8a',s:'✧',w:'七夕快乐'},mid:{c:'#a8801f',s:'○',w:'中秋快乐'},xmas:{c:'#3f7a8f',s:'❄',w:'圣诞快乐'},bd:{c:'#c98f3a',s:'✶',w:'生日快乐'}};
+const L={
+eve:{t:'今晚的信',d:'随时可拆',p:'写信这件事我不太会。镜头前那套话我说得很熟，对着你反而不知道从哪儿开始。\n\n以前我觉得自己什么都不缺。房子、钱、名声，还有一个体面又干净的自己。后来在蓝鲸的大屏上看见你回头，才知道原来我也会想要一个人。\n\n你不能被人看见和我在一起，我知道。没关系。这扇窗外面有整条江，里面有一棵按你的颜色挂的树。今晚你哪儿都不用去，也不用营业。\n\n我不太会说喜欢。……那就写下来：我很喜欢你。不是粉丝那种。',ps:'树是我挂的，星星留给你放。\n黑色那部手机，过完节就删。说到做到。'},
+ny:{t:'元旦',d:'1月1日',date:'2027-01-01',p:'零点的时候你在跨年晚会的舞台上，我在电视前。镜头扫过你的那两秒，我没眨眼。\n\n散场后你给我发了两个字：到家。我回：嗯，门没锁。\n\n新的一年我不许什么愿。真要说的话——想在更多地方，光明正大地站在你旁边。慢慢来，我等得起。',ps:'冰箱里有云吞，饿了我给你煮。'},
+val:{t:'情人节',d:'2月14日',date:'2027-02-14',p:'我以前不太喜欢这个节日，满大街都是凑热闹的人。\n\n今年不一样。你不方便出门，我也不想让别人看见你。所以晚饭在家，花是白色的，没有红玫瑰，我知道你嫌它俗。\n\n……我爱你。写下来比说出口容易一点。当面的话，晚上再说。',ps:'今晚的直播我请假了。弹幕随他们刷。'},
+spring:{t:'春节',d:'正月初一',date:'2027-02-06',p:'今年回老城区过年。我妈问我是不是谈恋爱了，我说没有。她说，你剥虾的时候在笑。……我没法反驳。\n\n红包在信封里，比我爸妈给我的厚。别问为什么，就是要比他们厚。\n\n你初三才放假，没关系，饺子我冻了一盒，等你回来一起煮。新年快乐。',ps:'我妈让我带句话：有空来家里吃饭。'},
+lantern:{t:'元宵',d:'正月十五',date:'2027-02-20',p:'你说想去看灯。人太多，我们没去。\n\n阳台挂了一串冰蓝色的小灯，从客厅就能看见。汤圆煮破了两个，好的都盛给你了。\n\n年过完了，你又要开始跑行程。每天晚上的车照旧在楼下，你上车睡就行，到家我叫你。',ps:'黑芝麻的给你，花生的我吃。'},
+520:{t:'520',d:'5月20日',date:'2027-05-20',p:'直播的时候有人问我，今天有没有想表白的人。我笑着说，有，但不方便说。弹幕炸了，房管禁了二十多个人。\n\n其实是想说的。只是想先说给你听：\n\n我爱你。今天说，明天也说。',ps:'双皮奶是我做的，第三次才成，前两次别问。'},
+qixi:{t:'七夕',d:'七月初七',date:'2027-08-08',p:'牛郎织女一年见一次。我们打歌期也差不多，两周见不上一面。\n\n我不喜欢这个故事。一年一次太少了。所以你每次下班，楼下都会有车等你。\n\n今晚天晴，阳台能看见星星。我指给你看哪颗是哪颗。看不清也没关系，靠着我就行。',ps:'冰美式我戒了一周，嗓子是给你唱歌听的。……开玩笑的，我不唱。'},
+mid:{t:'中秋',d:'八月十五',date:'2027-09-15',p:'带你回家吃饭了。我妈一直给你夹菜，我爸话少，走的时候塞给你一盒月饼。\n\n回来的路上你在车里睡着了。我没叫你，在楼下多坐了二十分钟。\n\n月亮正好挂在大桥上面。我以前不懂什么叫团圆，现在好像懂了一点。',ps:'蛋黄那块留给你了。'},
+xmas:{t:'圣诞',d:'12月25日',date:'2026-12-25',p:'圣诞快乐。\n\n昨晚停播一天，弹幕说我放鸽子。……随他们。\n\n我不擅长说漂亮话，镜头前那些都是练出来的。对你说的这些，没有练过，所以可能不太好听。\n\n礼物在树下，你自己拆。明年的，后年的，我都会准备。往后每一个圣诞，都想这样过。',ps:'热可可在桌上，喝完再拆。'},
+bd:{t:'生日',d:'你的生日',bd:1,p:'又长大一岁了。\n\n今天你有行程，十点才下班。没关系，蛋糕我做的，奶油抹得不平，不许笑。\n\n生日快乐。想要什么都可以说，不用顾虑，我来办。许的愿告诉我，我帮你实现一半，另一半你自己来。',ps:'照片拍了很多，都是只有我能看的那种。'}};
+const ORDER=['eve','ny','val','spring','lantern','520','qixi','mid','xmas','bd'];
+function today(){const n=new Date(Date.now()+8*3600e3);return n.toISOString().slice(0,10)}
+function bdDate(){if(!st.bd)return null;const y=today().slice(0,4);let d=y+'-'+st.bd;if(d<today()&&!st.bdSeen){}return d}
+function unlocked(k){const l=L[k];if(!l.date&&!l.bd)return true;if(l.bd){if(!st.bd)return false;return today().slice(5)===st.bd||!!(st.read&&st.read.bd)}return today()>=l.date}
+const lw=document.getElementById('lw'),lwIn=document.getElementById('lwIn');
+function listView(){const t=today();
+let h='<div class="hh"><b>节日的信</b><i>letters from 阿行</i></div><div class="bdrow">你的生日 <input type="date" id="bdi" value="'+(st.bdFull||'')+'"><button id="bdok">保存</button></div><div class="grid">';
+for(const k of ORDER){const l=L[k],th=TH[k],u=unlocked(k),nw=u&&!(st.read&&st.read[k]);
+h+='<div class="env'+(u?'':' lk')+'" data-k="'+k+'"><div class="e"><div class="s" style="background:'+th.c+'">'+th.s+'</div></div><b>'+l.t+(nw?'<i class="nw"></i>':'')+'</b><span>'+(u?(k==='eve'?'随时可拆':'可以拆了'):(l.bd&&!st.bd?'先填你的生日':l.d+' · 还没到'))+'</span></div>'}
+h+='</div><div class="tip" style="color:#9aacbe;margin-top:30px;text-align:center;line-height:1.9">节日当天打开，他会寄来那天的信<br>还没到的，别偷看</div>';
+lwIn.innerHTML=h;
+document.getElementById('bdok').onclick=()=>{const v=document.getElementById('bdi').value;if(v){st.bdFull=v;st.bd=v.slice(5);save();listView()}};
+lwIn.querySelectorAll('.env').forEach(e=>e.onclick=()=>openLetter(e.dataset.k,true))}
+function openLetter(k,fromList){lw.classList.add('on');lw.dataset.from=fromList?'list':'';const l=L[k],th=TH[k];
+if(!unlocked(k)){lwIn.innerHTML='<div class="locked">'+th.s+'<br>'+l.t+'的信<br>'+(l.bd&&!st.bd?'先在列表里填你的生日':'还没到，别偷看')+'<br><span style="font-size:12px;letter-spacing:.2em">'+(l.date||'')+'</span></div>';return}
+lwIn.innerHTML='<div class="rd" style="--c:'+th.c+'"><div class="hh"><b>'+th.w+'</b><i>'+l.t+'</i></div><div class="big" id="big"><div class="bk"></div><div class="pp">'+th.w+'</div><div class="fr"></div><div class="fl"></div><div class="sl" style="background:'+th.c+'">'+th.s+'</div><div class="tap">轻点火漆，拆开</div></div><div class="paper" id="pp"></div></div>';
+const big=document.getElementById('big');let done=false;
+big.onclick=()=>{if(done)return;done=true;big.classList.add('o1');setTimeout(()=>big.classList.add('o2'),350);setTimeout(()=>big.classList.add('o3'),800);setTimeout(()=>{big.style.display='none';renderPaper(k)},1900)};
+if(st.read&&st.read[k]){big.style.display='none';renderPaper(k)}}
+function renderPaper(k){const l=L[k],pp=document.getElementById('pp');if(!pp)return;
+pp.innerHTML='<div class="to">致 <u id="nmU">'+esc(NAME())+'</u>：</div>'+esc(l.p)+'<div class="sg">—— 阿行</div>'+(l.ps?'<div class="ps">'+esc(l.ps).replace(/\n/g,'<br>')+'</div>':'')+'<div class="tip" style="color:#9aacbe;text-align:center;margin-top:18px">轻点「致」后面的名字，可以改成你想被叫的</div>';
+pp.classList.add('on');st.read=st.read||{};st.read[k]=1;save();updDot();
+document.getElementById('nmU').onclick=()=>askName(()=>renderPaper(k))}
+document.getElementById('mail').onclick=()=>{lw.classList.add('on');listView()};
+document.getElementById('lwBack').onclick=()=>{if(lwIn.querySelector('.grid'))lw.classList.remove('on');else listView()};
+document.getElementById('lwClose').onclick=()=>lw.classList.remove('on');
+function updDot(){const any=ORDER.some(k=>k!=='eve'&&unlocked(k)&&!(st.read&&st.read[k]))||!(st.read&&st.read.eve);document.getElementById('mail').classList.toggle('new',any)}
+updDot();
+
+/* snow */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[];
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;fl=Array.from({length:70},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*2+.6)*devicePixelRatio,v:(Math.random()*.6+.3)*devicePixelRatio,w:Math.random()*6}))}
+rs();addEventListener('resize',rs);
+(function an(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.75)';for(const f of fl){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}requestAnimationFrame(an)})();
+</script>
+</body></html>
