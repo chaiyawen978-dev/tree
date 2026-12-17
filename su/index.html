@@ -1,7 +1,7 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学生卡 · 预览</title>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学生卡 · 预览3</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap">
-<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#sheld{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto}#chat{flex:1;overflow-y:auto}.flex-container{display:flex;align-items:baseline}
+<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif}#sheld{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto}#chat{flex:1;overflow-y:auto}
 
 .sucard-wrap{position:relative;padding:34px 14px 6px;margin:0 0 4px}
 .sucard-clip{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:120px;height:62px;z-index:2;pointer-events:none}
@@ -28,28 +28,33 @@
 .sucard-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e8e8e4;padding-top:8px;font-size:9px;letter-spacing:.2em;color:#a8a8a3}
 .sucard-foot b{font-weight:400;font-size:12px;letter-spacing:.3em;color:#9a9a95}
 
-#sheld,#chat{background:#efefed!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important}
-#chat{padding:4px 0 16px!important}
-#chat .mes{background:none!important;border:none!important;box-shadow:none!important;margin:0 16px!important;padding:16px 0 14px!important;border-bottom:1px solid #e0e0dc!important;display:block!important}
-#chat .mes .mesAvatarWrapper{display:none!important}
-#chat .mes .ch_name{margin:0 0 6px!important;padding:0!important}
-#chat .mes .name_text{font-size:13px!important;font-weight:600!important;letter-spacing:.25em!important;color:#5a5a57!important}
-#chat .mes .timestamp{display:inline!important;margin-left:auto!important;font-size:11px!important;letter-spacing:.08em;color:#b0b0aa!important}
-#chat .mes .mes_text{font-size:16.5px!important;line-height:1.9!important;color:#262626!important;background:none!important;border:none!important;padding:0!important}
-#chat .mes .mes_text p{margin:0 0 .7em!important}#chat .mes .mes_text p:last-child{margin:0!important}
-#chat .mes .mes_text em{color:#77776f!important;font-style:normal!important}
-#chat .mes .mes_text q{color:#262626!important;font-weight:600}
-#form_sheld{background:#efefed!important;border:none!important;padding:6px 12px 10px!important}
-#send_form{background:#fafaf8!important;border:1px solid #e2e2df!important;border-radius:14px!important;box-shadow:0 6px 18px rgba(0,0,0,.04)!important;min-height:52px;padding:0 6px!important}
-#nonQRFormItems{display:flex!important;align-items:center!important;gap:2px}
-#options_button{color:#8b8b86!important;font-size:18px!important;width:36px;height:42px;display:flex!important;align-items:center;justify-content:center}
-#send_textarea{flex:1;min-width:0;resize:none;background:transparent!important;border:none!important;outline:none!important;color:#262626!important;font-size:16px!important;padding:14px 6px!important}
+.sucard-text{border-top:1px solid #e3e3df;margin-top:2px;padding:12px 2px 12px;font-size:16.5px;line-height:1.9;color:#262626;font-family:system-ui,sans-serif;text-align:justify;word-break:break-word}
+.sucard-text p{margin:0 0 .7em}.sucard-text p:last-child{margin:0}
+.sucard-text em{color:#77776f;font-style:normal}.sucard-text q{font-weight:600}
+.sucard-photo .ph{width:100%;height:100%;border-radius:3px;background:linear-gradient(#e9eaee,#dcdde2);display:flex;align-items:flex-end;justify-content:center;color:#c3c4ca;font-size:70px;overflow:hidden}
+#sheld,#chat{background:#efefed}#chat{padding:0 0 16px}
+#form_sheld{background:#efefed;padding:6px 12px 10px}
+#send_form{background:#fafaf8;border:1px solid #e2e2df;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.04);min-height:52px;padding:0 6px}
+#nonQRFormItems{display:flex;align-items:center;gap:2px}
+#options_button{color:#8b8b86;font-size:18px;width:36px;height:42px;display:flex;align-items:center;justify-content:center}
+#send_textarea{flex:1;min-width:0;resize:none;background:transparent;border:none;outline:none;color:#262626;font-size:16px;padding:14px 6px}
 #send_textarea::placeholder{color:#b3b3ad}
-#send_but{width:38px;height:38px;border-radius:50%;background:#4a4a48!important;color:#fafaf8!important;display:flex;align-items:center;justify-content:center;font-size:14px!important}
+#send_but{width:38px;height:38px;border-radius:50%;background:#4a4a48;color:#fafaf8;display:flex;align-items:center;justify-content:center;font-size:14px}
 </style></head><body>
 <div id="sheld"><div id="chat"><div class="sucard-wrap"><div class="sucard-clip"><div class="bar"></div><div class="tab"></div></div><div class="sucard">
 <div class="sucard-head"><div class="sucard-emblem"><i class="fa-solid fa-book-open"></i></div><div><div class="sucard-school">京治一中</div><div class="sucard-en">JINGZHI No.1 HIGH SCHOOL</div></div></div>
 <div class="sucard-body"><div class="sucard-photo"><img src="photo.jpg"><div class="sucard-stamp"><i class="fa-solid fa-star"></i></div></div>
 <div class="sucard-rows"><div class="sucard-row big"><span>姓名</span><span>迟宵</span></div><div class="sucard-row"><span>班级</span><span>高二(1)班</span></div><div class="sucard-row num"><span>学号</span><span>2009011</span></div><div class="sucard-row"><span>身高</span><span>187cm</span></div><div class="sucard-row"><span>职务</span><span>学生会会长</span></div></div></div>
-<div class="sucard-foot"><span>STUDENT ID</span><span>JZ-2026·Ⅱ-01·0187</span><b>学生证</b></div></div></div><div class="mes"><div class="mes_block"><div class="ch_name flex-container"><span class="name_text">迟宵</span><small class="timestamp">12.13 18:20</small></div><div class="mes_text"><p>十二月中旬的天暗得早，不到六点，白塔坊南口步行街两侧的银杏树便亮起了提前缠好的暖金色灯串。距离圣诞只剩十来天，临街面包房和花店的玻璃窗里早早挂出了松枝花环。</p><p>迟宵把车停在主干道外侧的泊位上，自己步行拐进了人流略疏的石板巷子。</p><p><q>“迟宵，这边。”</q></p><p>地铁口方向跑过来一道明快的身影。<em>她今天穿了件天蓝色的短款羽绒服，脖子上松松绕着一条浅灰针织围巾。</em></p></div></div></div><div class="mes"><div class="mes_block"><div class="ch_name flex-container"><span class="name_text">沈眠馨</span><small class="timestamp">12.13 18:24</small></div><div class="mes_text"><p>“下班过来一路挺顺利吧？我刚在前面看见新支了个炒栗子摊，还排着四五个人。”</p></div></div></div><div class="mes"><div class="mes_block"><div class="ch_name flex-container"><span class="name_text">迟宵</span><small class="timestamp">12.13 18:25</small></div><div class="mes_text"><p>他低头看了她一眼，把她歪掉的围巾往上拢了拢。</p><p><q>“走吧，去排。”</q></p></div></div></div></div>
+<div class="sucard-text"><p>十二月中旬的天暗得早，不到六点，白塔坊南口步行街两侧的银杏树便亮起了提前缠好的暖金色灯串。距离圣诞只剩十来天，临街面包房和花店的玻璃窗里早早挂出了松枝花环。</p><p>迟宵把车停在主干道外侧的泊位上，自己步行拐进了人流略疏的石板巷子。</p><p><q>“迟宵，这边。”</q></p><p>地铁口方向跑过来一道明快的身影。<em>她今天穿了件天蓝色的短款羽绒服，脖子上松松绕着一条浅灰针织围巾。</em></p></div>
+<div class="sucard-foot"><span>STUDENT ID</span><span>JZ-2026·Ⅱ-01·0187</span><b>学生证</b></div></div></div><div class="sucard-wrap"><div class="sucard-clip"><div class="bar"></div><div class="tab"></div></div><div class="sucard">
+<div class="sucard-head"><div class="sucard-emblem"><i class="fa-solid fa-book-open"></i></div><div><div class="sucard-school">京治一中</div><div class="sucard-en">JINGZHI No.1 HIGH SCHOOL</div></div></div>
+<div class="sucard-body"><div class="sucard-photo"><div class="ph"><i class="fa-solid fa-user"></i></div><div class="sucard-stamp"><i class="fa-solid fa-star"></i></div></div>
+<div class="sucard-rows"><div class="sucard-row big"><span>姓名</span><span>沈眠馨</span></div><div class="sucard-row"><span>班级</span><span>高二(1)班</span></div><div class="sucard-row num"><span>学号</span><span>2009012</span></div><div class="sucard-row"><span>身高</span><span>165cm</span></div><div class="sucard-row"><span>职务</span><span>学生</span></div></div></div>
+<div class="sucard-text"><p>“下班过来一路挺顺利吧？我刚在前面看见新支了个炒栗子摊，还排着四五个人。”</p></div>
+<div class="sucard-foot"><span>STUDENT ID</span><span>JZ-2026·Ⅱ-01·0188</span><b>学生证</b></div></div></div><div class="sucard-wrap"><div class="sucard-clip"><div class="bar"></div><div class="tab"></div></div><div class="sucard">
+<div class="sucard-head"><div class="sucard-emblem"><i class="fa-solid fa-book-open"></i></div><div><div class="sucard-school">京治一中</div><div class="sucard-en">JINGZHI No.1 HIGH SCHOOL</div></div></div>
+<div class="sucard-body"><div class="sucard-photo"><img src="photo.jpg"><div class="sucard-stamp"><i class="fa-solid fa-star"></i></div></div>
+<div class="sucard-rows"><div class="sucard-row big"><span>姓名</span><span>迟宵</span></div><div class="sucard-row"><span>班级</span><span>高二(1)班</span></div><div class="sucard-row num"><span>学号</span><span>2009011</span></div><div class="sucard-row"><span>身高</span><span>187cm</span></div><div class="sucard-row"><span>职务</span><span>学生会会长</span></div></div></div>
+<div class="sucard-text"><p>他低头看了她一眼，把她歪掉的围巾往上拢了拢。</p><p><q>“走吧，去排。”</q></p></div>
+<div class="sucard-foot"><span>STUDENT ID</span><span>JZ-2026·Ⅱ-01·0187</span><b>学生证</b></div></div></div></div>
 <div id="form_sheld"><div id="send_form"><div id="nonQRFormItems"><div id="options_button" class="fa-solid fa-bars"></div><textarea id="send_textarea" rows="1" placeholder="写点什么……"></textarea><div id="send_but" class="fa-solid fa-paper-plane"></div></div></div></div></div></body></html>
