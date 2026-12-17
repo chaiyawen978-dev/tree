@@ -189,6 +189,60 @@ body.nolabels .hot span{color:transparent}
 .bdleft{text-align:right;margin-bottom:18px;font-family:var(--serif);font-style:italic;font-size:12px;letter-spacing:.12em;color:#9a9ca3}
 .conf{position:absolute;top:0;width:6px;height:9px;opacity:.9;animation:cf 3.6s ease-in forwards;pointer-events:none}
 @keyframes cf{to{transform:translate(var(--dx),70vh) rotate(540deg);opacity:0}}
+.lt p{transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.lt p.hid{opacity:0;filter:blur(4px);transform:translateY(6px);height:0;margin:0;overflow:hidden}
+.lt p.ink{animation:ink 1.1s ease}
+@keyframes ink{from{opacity:0;filter:blur(5px);clip-path:inset(0 100% 0 0)}to{opacity:1;filter:none;clip-path:inset(0 0 0 0)}}
+.lmore{margin:14px 0 4px;text-align:center;font-size:12px;letter-spacing:.42em;text-indent:.42em;color:#a9a59c;animation:breathe 2.6s ease-in-out infinite}
+.lend{opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease;pointer-events:none}
+.lend.on{opacity:1;transform:none;pointer-events:auto}
+.lseal{cursor:pointer;transition:transform .2s}
+.lseal.press{animation:press2 .6s ease}
+@keyframes press2{40%{transform:scale(.82) rotate(-6deg)}}
+.keep{margin:30px auto 0;text-align:center;position:relative}
+.keep .kc{font-size:11.5px;letter-spacing:.36em;text-indent:.36em;color:#9a9ca3}
+.kw{position:relative;width:150px;height:150px;margin:14px auto 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kw img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(40,34,20,.16));animation:bob 4s ease-in-out infinite;user-select:none;-webkit-user-drag:none}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.kw.k-shake img{animation:shk .7s ease}
+.kw.k-pop img{animation:pop .6s ease}
+.kw.k-flip img{animation:flip .9s cubic-bezier(.3,.6,.4,1)}
+@keyframes flip{40%{transform:translateY(-46px) rotate(-8deg) scaleY(.85)}70%{transform:translateY(0) scaleY(1.05)}}
+.kw.k-spin img{animation:swing 1.6s ease}
+@keyframes swing{20%{transform:rotate(12deg)}45%{transform:rotate(-9deg)}70%{transform:rotate(5deg)}90%{transform:rotate(-2deg)}}
+.kw.k-wear img{animation:wear 1.6s ease}
+@keyframes wear{45%{transform:scale(1.9) translateY(10px);opacity:.25}100%{transform:none;opacity:1}}
+.kw .half{position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat;transition:transform 1s cubic-bezier(.3,.7,.3,1)}
+.kw.split img{opacity:0}
+.kw.split .hl{clip-path:inset(0 50% 0 0);transform:translateX(-22px) rotate(-6deg)}
+.kw.split .hr{clip-path:inset(0 0 0 50%);transform:translateX(22px) rotate(6deg)}
+.kfx{position:absolute;inset:-40px;pointer-events:none;overflow:visible}
+.kfx b{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;animation:sp 1.3s ease-out forwards}
+.kfx .note{position:absolute;left:50%;bottom:40%;font-family:var(--serif);font-size:20px;color:#5d616b;animation:noteUp 2.4s ease-out forwards}
+@keyframes noteUp{from{opacity:0;transform:translate(0,0)}20%{opacity:1}to{opacity:0;transform:translate(var(--x),-110px)}}
+.kfx .fl{position:absolute;top:30%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(120,130,150,.6);animation:fall2 2.6s linear forwards}
+@keyframes fall2{to{transform:translate(var(--dx),90px);opacity:0}}
+.kfx .big{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:var(--serif);font-size:52px;color:#2b3450;animation:bigN .9s ease forwards}
+@keyframes bigN{from{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}
+.flame{position:absolute;left:49%;top:-1px;width:9px;height:16px;margin-left:-4.5px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff8d8 0,#ffd56a 45%,rgba(255,150,40,.0) 75%);box-shadow:0 0 14px 6px rgba(255,200,110,.45);animation:fl .18s ease-in-out infinite alternate;opacity:0;transition:opacity .4s}
+.kw.lit .flame{opacity:1}
+@keyframes fl{to{transform:scaleY(1.12) translateX(.5px)}}
+.ksay{min-height:3.6em;margin-top:12px;padding:0 6px}
+.ksay .f{font-family:var(--serif);font-style:italic;font-size:14px;color:#2a2f3b;line-height:1.6}
+.ksay .z{font-size:12.5px;color:#7a7d86;line-height:1.7}
+.ksay.in{animation:pgIn .6s ease}
+.kcard{display:none;margin:12px auto 0;max-width:260px;padding:14px 16px;background:#fffdf8;box-shadow:0 6px 18px rgba(40,34,20,.12);font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.7;color:#2a2f3b;transform:rotate(-1.5deg)}
+.kcard small{display:block;font-family:var(--zh);font-style:normal;font-size:12px;color:#7a7d86;margin-top:4px}
+.kcard.on{display:block;animation:pgIn .7s ease}
+.rep{margin-top:34px;padding-top:18px;border-top:1px solid #e2dccf}
+.rep .rh{font-size:11.5px;letter-spacing:.36em;color:#9a9ca3;text-align:center}
+.rep textarea{display:block;width:100%;margin-top:12px;min-height:64px;resize:none;border:0;border-bottom:1px solid #cfc9bc;background:transparent;font:inherit;font-size:14.5px;line-height:1.9;color:#2a2f3b;outline:none;padding:4px 2px}
+.rep button{display:block;margin:12px auto 0;font-size:13px;letter-spacing:.4em;text-indent:.4em;color:#2b3450;padding:6px 14px}
+.rep .mine{margin-top:12px;font-size:14.5px;line-height:1.9;color:#2a2f3b;text-align:left}
+.rep .mine i{display:block;font-family:var(--serif);font-size:11px;letter-spacing:.2em;color:#a9a59c;font-style:normal;margin-bottom:2px}
+.rep .ps{margin-top:14px;font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.7;color:#2b3450;opacity:0;transition:opacity 1.2s ease 1s}
+.rep .ps.on{opacity:1}
+.rep .ps small{display:block;font-family:var(--zh);font-style:normal;font-size:12px;color:#7a7d86}
 /* install */
 #instSh{background:rgba(8,10,16,.6);z-index:60}
 #instSh .box{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#f7f3eb;border-radius:14px;padding:22px 20px 18px;color:#2a2f3b;font-size:14px;line-height:1.9}
@@ -449,8 +503,8 @@ envs.forEach((e,i)=>e.querySelector('.env').onclick=()=>{if(!e.classList.contain
 let li=0;
 function showLetter(i){li=i;const x=L[i];st.read[x.k]=1;st.lastL=i;save();envs[i].querySelector('.envCap i').textContent=x.c+' · 已读';
  const sh=$('#sheet');sh.style.setProperty('--lh',x.sb);
- sh.innerHTML=`<div class="lhd">${crestSVG(x.sb)}<b>VALOIS</b><i>RUE DE MONCEAU · PARIS VIII</i></div><div class="ldate">${x.d} · ${x.f}</div>${x.k==='anniv'?bdUI():''}<div class="lt">${x.p.map(([f,c])=>`<p><em>${f}</em><small>（${c}）</small></p>`).join('')}</div><div class="lsig">Papa<small>GASPARD DE VALOIS</small></div><svg class="lseal" viewBox="0 0 100 100">${sealSVG(x.s[0],x.s[1],'ls'+i)}</svg><div class="lnav"><button id="lPrev">${i>0?'上一封':''}</button><button id="lNext">${i<L.length-1?'下一封':''}</button></div>`;
- sh.scrollTop=0;$('#letter').classList.add('on');if(x.k==='anniv')bindBd();
+ sh.innerHTML=`<div class="lhd">${crestSVG(x.sb)}<b>VALOIS</b><i>RUE DE MONCEAU · PARIS VIII</i></div><div class="ldate">${x.d} · ${x.f}</div>${x.k==='anniv'?bdUI():''}<div class="lt">${x.p.map(([f,c])=>`<p><em>${f}</em><small>（${c}）</small></p>`).join('')}</div><div class="lmore" id="lMore">轻触信纸 · 继续读</div><div class="lend" id="lEnd"><div class="lsig">Papa<small>GASPARD DE VALOIS</small></div><svg class="lseal" viewBox="0 0 100 100">${sealSVG(x.s[0],x.s[1],'ls'+i)}</svg>${keepHTML(x)}${repHTML(x)}</div><div class="lnav"><button id="lPrev">${i>0?'上一封':''}</button><button id="lNext">${i<L.length-1?'下一封':''}</button></div>`;
+ sh.scrollTop=0;$('#letter').classList.add('on');if(x.k==='anniv')bindBd();bindLetterFlow(x);
  $('#lPrev').onclick=()=>{if(li>0){envs[li].classList.remove('open');scrollToEnv(li-1,false);markC();showLetter(li-1)}};
  $('#lNext').onclick=()=>{if(li<L.length-1){envs[li].classList.remove('open');scrollToEnv(li+1,false);markC();showLetter(li+1)}};
 }
@@ -463,6 +517,58 @@ function bindBd(){const f=()=>{const m=+$('#bdM').value,d=+$('#bdD').value;if(!m
  $('#sheet .ldate').textContent=L[BI].d+' · '+L[BI].f;const l=bdLeft();$('#bdLeft').textContent=l===0?'就是今天。生日快乐。':'距离你的生日还有 '+l+' 天';if(l===0)bdCelebrate()};
  $('#bdM').onchange=f;$('#bdD').onchange=f}
 function bdCelebrate(){const sh=$('#sheet');for(let k=0;k<26;k++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=['#c9ccd2','#e3d3a8','#2b3450','#f4f0e8'][k%4];c.style.animationDelay=Math.random()*1.2+'s';c.style.setProperty('--dx',(Math.random()*60-30)+'px');sh.appendChild(c);setTimeout(()=>c.remove(),4200)}}
+
+/* ===== letter keepsakes & interaction ===== */
+const KP={
+an:{n:'一本小记事本',fx:'pop',card:["1er janvier : rien de prévu. Sauf toi.","1月1日：没有安排。除了你。"],l:[["Tous mes rendez-vous de l'année sont là-dedans.","我一整年的行程都在里面。"],["Le premier, c'est toi. Les autres attendront.","第一个是你。其他的都可以等。"]]},
+epi:{n:'纸王冠和小狐狸',fx:'pop',burst:['#e3c27a','#f3e3b0','#fff'],l:[["Tu as trouvé la fève. Tu es reine pour l'année.","你吃到了小瓷偶。今年你是女王。"],["Oui, je l'ai glissée dans ta part. Personne ne doit le savoir.","对，是我塞进你那块的。谁都不许知道。"]]},
+chun:{n:'一个红包',fx:'shake',card:["Promesse de Papa : chaque Nouvel An, on dîne ensemble.","Papa 的压岁钱：每年春节，都一起吃年夜饭。"],l:[["On m'a dit qu'en Chine, on secoue le hongbao d'abord.","听说在中国，红包要先摇一摇。"],["Ouvre-le. Ce n'est pas de l'argent, c'est mieux.","拆开吧。不是钱，比钱好。"]]},
+chand:{n:'一口煎饼锅',fx:'flip',count:1,l:[["Une !","一！"],["Deux !","二！"],["Trois. Tu l'as fait sauter : l'année sera bonne.","三。你把它翻起来了，今年会顺顺利利。"]]},
+paq:{n:'一颗彩蛋',fx:'shake',card:["Chasse aux œufs à 10 h, au jardin. Je triche pour toi.","十点花园找彩蛋。我帮你作弊。"],l:[["Il y a quelque chose dedans. Secoue encore.","里面有东西。再摇摇。"],["Je l'ai peint moi-même. Ne dis rien sur le lapin.","我自己画的。兔子画得怎样别评价。"]]},
+anniv:{n:'一个小蛋糕',fx:'candle',l:[["Je l'allume. Fais un vœu.","我点上了。许个愿。"],["Souffle. … Voilà. Joyeux anniversaire, ma petite étoile.","吹吧。……好了。生日快乐，我的小星星。"]]},
+peres:{n:'一对袖扣',fx:'pop',burst:['#dfe2e7','#fff','#9aa0aa'],l:[["Ce sont les boutons de manchette de ton grand-père.","这是你祖父的袖扣。"],["Un jour, ils seront à toi. Pas tout de suite.","总有一天会给你。不是现在。"]]},
+mus:{n:'一个八音盒',fx:'music',l:[["Tourne la clé. Trois tours.","拧发条。三圈。"],["C'est la chanson que je te chantais. Mal, mais tous les soirs.","这是我以前给你唱的那首。唱得不好，但每晚都唱。"]]},
+juil:{n:'一枚三色徽章',fx:'fire',l:[["Le feu d'artifice, on le regardera du toit.","烟火我们到屋顶上看。"],["Luen a déjà monté deux plaids et du chocolat.","Luen 已经搬上去两条毯子和热可可了。"]]},
+lune:{n:'一块月饼',fx:'split',l:[["La moitié pour toi.","一半给你。"],["Et l'autre moitié aussi. Je n'aime pas le jaune d'œuf.","另一半也给你。我不爱吃蛋黄。"]]},
+hallo:{n:'一张狐狸面具',fx:'wear',l:[["Bouh.","嘘。"],["Derrière le masque, c'est toujours Papa. Désolé.","面具后面还是爸爸。抱歉。"]]},
+reveil:{n:'一个水晶球',fx:'snow',l:[["Secoue-le. C'est la maison, rue de Monceau.","摇一摇。里面是蒙索街的家。"],["Ce soir, il neige dedans et dehors.","今晚，球里球外都在下雪。"]]},
+noel:{n:'一颗玻璃球',fx:'spin',burst:['#c9d3e6','#fff','#e3e6ec'],l:[["Je l'ai accrochée au sapin le premier Noël où tu étais là.","你在家过的第一个圣诞，我把它挂上了树。"],["Elle a survécu à tout. Comme nous.","它什么都挺过来了。和我们一样。"]]},
+sylv:{n:'怀表和香槟塞',fx:'count',l:[["Bonne année, ma fille.","新年快乐，我的女儿。"],["À minuit pile, c'est toi que je veux voir en premier.","零点整，我想第一个看见你。"]]}
+};
+const PS=[["J'ai lu ta réponse trois fois. Luen dit que c'est excessif.","你的回信我读了三遍。Luen 说太夸张了。"],["Je la range avec les autres. Dans le tiroir de gauche.","我把它和其他的收在一起。左边抽屉。"],["Reçu. Je souris, ne le dis à personne.","收到。我在笑，别告诉别人。"],["Écris-moi encore. Même une ligne.","再给我写。一行也好。"]];
+st.rep=st.rep||{};
+function keepHTML(x){const k=KP[x.k];if(!k)return'';return `<div class="keep"><div class="kc">信封里还夹着${k.n}</div><div class="kw" id="kw"><img src="k_${x.k}.webp" alt="${k.n}" draggable="false">${x.k==='anniv'?'<i class="flame"></i>':''}<div class="kfx" id="kfx"></div></div><div class="kc" id="kTap" style="margin-top:8px">轻 触 它</div><div class="ksay" id="ksay"></div>${k.card?`<div class="kcard" id="kcard">${k.card[0]}<small>${k.card[1]}</small></div>`:''}</div>`}
+function repHTML(x){const r=st.rep[x.k];return `<div class="rep"><div class="rh">给 Papa 回一句</div>${r?mineHTML(x,r):`<textarea id="repT" maxlength="200" placeholder="写点什么……"></textarea><button id="repB">寄 出</button><div id="repOut"></div>`}</div>`}
+function mineHTML(x,r){const p=PS[(x.k.charCodeAt(0)+x.k.length)%PS.length];return `<div class="mine"><i>TA RÉPONSE</i>${r.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])}</div><div class="ps on">P.S. ${p[0]}<small>${p[1]}</small></div>`}
+function kBurst(cols,n){const f=$('#kfx');if(!f)return;for(let i=0;i<(n||16);i++){const b=document.createElement('b');const a=Math.random()*6.283,d=50+Math.random()*70;b.style.setProperty('--x',Math.cos(a)*d+'px');b.style.setProperty('--y',Math.sin(a)*d+'px');const c=cols[i%cols.length];b.style.background=c;b.style.boxShadow='0 0 6px '+c;f.appendChild(b);setTimeout(()=>b.remove(),1400)}}
+function bindKeep(x){const k=KP[x.k];if(!k)return;const w=$('#kw');if(!w)return;let c=0;
+ if(k.fx==='split'){const src=`k_${x.k}.webp`;w.insertAdjacentHTML('beforeend',`<div class="half hl" style="background-image:url(${src})"></div><div class="half hr" style="background-image:url(${src})"></div>`);w.querySelectorAll('.half').forEach(h=>h.style.opacity=0)}
+ w.onclick=()=>{if(navigator.vibrate)navigator.vibrate(12);$('#kTap').style.opacity=0;
+  const say=l=>{const s=$('#ksay');s.classList.remove('in');void s.offsetWidth;s.classList.add('in');s.innerHTML=`<div class="f">${l[0]}</div><div class="z">${l[1]}</div>`};
+  const anim=cls=>{w.classList.remove(cls);void w.offsetWidth;w.classList.add(cls);setTimeout(()=>w.classList.remove(cls),1700)};
+  const f=$('#kfx');const t=k.fx;
+  if(t==='shake'||t==='pop'||t==='flip'||t==='spin'||t==='wear')anim('k-'+t);
+  if(t==='pop'||t==='spin')kBurst(k.burst||['#e3c27a','#fff','#c9ccd2']);
+  if(t==='flip'){}
+  if(t==='candle'){if(!w.classList.contains('lit')){w.classList.add('lit');say(k.l[0]);return}w.classList.remove('lit');kBurst(['#c9ccd2','#e3d3a8','#2b3450','#fff'],24);say(k.l[1]);return}
+  if(t==='music'){anim('k-pop');if(typeof au!=='undefined'&&au.paused){if(!au.src)playT(ti);else au.play().catch(()=>{})}const N=['♪','♫','♩','♬'];for(let i=0;i<6;i++){const n=document.createElement('span');n.className='note';n.textContent=N[i%4];n.style.left=(35+Math.random()*30)+'%';n.style.setProperty('--x',(Math.random()*80-40)+'px');n.style.animationDelay=i*.25+'s';f.appendChild(n);setTimeout(()=>n.remove(),3200)}}
+  if(t==='fire'){anim('k-pop');[0,350,700].forEach((d,j)=>setTimeout(()=>kBurst(['#26304a','#ffffff','#8e2b33'],22),d))}
+  if(t==='snow'){anim('k-shake');for(let i=0;i<34;i++){const s=document.createElement('i');s.className='fl';s.style.left=(25+Math.random()*50)+'%';s.style.setProperty('--dx',(Math.random()*30-15)+'px');s.style.animationDelay=Math.random()*1.2+'s';f.appendChild(s);setTimeout(()=>s.remove(),4000)}}
+  if(t==='split'){const on=w.classList.toggle('split');w.querySelectorAll('.half').forEach(h=>h.style.opacity=1);if(!on)setTimeout(()=>w.querySelectorAll('.half').forEach(h=>h.style.opacity=0),1000)}
+  if(t==='count'){if(w.dataset.busy)return;w.dataset.busy=1;[3,2,1].forEach((n,j)=>setTimeout(()=>{const b=document.createElement('div');b.className='big';b.textContent=n;f.appendChild(b);setTimeout(()=>b.remove(),950)},j*900));setTimeout(()=>{kBurst(['#e2c98f','#fff','#c7a764'],30);anim('k-pop');say(k.l[c%k.l.length]);c++;delete w.dataset.busy},2700);return}
+  const l=k.count?k.l[Math.min(c,k.l.length-1)]:k.l[c%k.l.length];if(k.count&&c>=k.l.length)c=-1;c++;say(l);
+  if(k.card&&c>=2){const cd=$('#kcard');if(cd&&!cd.classList.contains('on')){cd.classList.add('on');setTimeout(()=>cd.scrollIntoView({behavior:'smooth',block:'center'}),200)}}
+ }}
+function bindLetterFlow(x){const sh=$('#sheet');const ps=[...sh.querySelectorAll('.lt p')];let shown=1;
+ ps.forEach((p,j)=>{if(j>0)p.classList.add('hid')});ps[0].classList.add('ink');
+ const end=$('#lEnd'),more=$('#lMore');
+ const step=()=>{if(shown>=ps.length)return;const p=ps[shown++];p.classList.remove('hid');p.classList.add('ink');if(navigator.vibrate)navigator.vibrate(6);
+  if(shown>=ps.length){more.style.display='none';setTimeout(()=>{end.classList.add('on')},500)}};
+ sh.onclick=e=>{if(e.target.closest('.lend,.lnav,.bdset,button,textarea,select'))return;step()};
+ if(ps.length<=1){more.style.display='none';end.classList.add('on')}
+ const seal=sh.querySelector('.lseal');if(seal)seal.onclick=e=>{e.stopPropagation();seal.classList.remove('press');void seal.getBoundingClientRect();seal.classList.add('press')};
+ bindKeep(x);
+ const b=$('#repB');if(b)b.onclick=e=>{e.stopPropagation();const v=$('#repT').value.trim();if(!v)return;st.rep[x.k]=v;save();b.closest('.rep').innerHTML='<div class="rh">给 Papa 回一句</div>'+mineHTML(x,v)}}
 $('#lClose').onclick=()=>{$('#letter').classList.remove('on');setTimeout(()=>envs.forEach(e=>e.classList.remove('open')),400)};
 
 /* ===== snow (gentle) ===== */
