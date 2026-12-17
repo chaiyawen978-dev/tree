@@ -107,6 +107,28 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);background:#fb
 .kk{position:absolute;top:0;width:7%;height:60%;background:#2a2a30;border-radius:0 0 3px 3px;z-index:2;transform:translateX(-50%)}
 .kw.hit,.kk.hit{background:#e9dcc2}
 .kw.nxt{box-shadow:inset 0 -26px 22px -10px rgba(214,178,110,.55)}
+
+/* watch */
+.wwrap{position:relative;width:min(58vw,220px);margin:0 auto;perspective:900px;cursor:pointer;transition:translate 1.1s cubic-bezier(.2,.8,.2,1)}
+.wwrap svg.wb{width:100%;display:block;overflow:visible;filter:drop-shadow(0 16px 26px rgba(60,40,10,.28))}
+.wlid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:5.8% 57.9%;transition:transform 1.1s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.wlid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.wlid .win{transform:rotateY(180deg)}
+.wwrap.open .wlid{transform:rotateY(-104deg)}
+.wwrap.open{translate:16% 0}
+.wdig{font-family:var(--en);font-size:22px;letter-spacing:.18em;text-align:center;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums}
+.wdig small{display:block;font-family:var(--serif);font-size:11px;letter-spacing:.3em;color:var(--soft);margin-top:4px}
+/* envelopes */
+.envs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.env{position:relative;aspect-ratio:1.55;perspective:600px;cursor:pointer}
+.env .bk{position:absolute;inset:0;background:#ece3d2;border-radius:3px;box-shadow:0 4px 12px rgba(60,40,20,.14);overflow:hidden}
+.env .bk::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.5%,rgba(120,90,50,.12) 50%,transparent 50.6%),linear-gradient(to top left,transparent 49.5%,rgba(120,90,50,.12) 50%,transparent 50.6%)}
+.env .fl{position:absolute;left:0;right:0;top:0;height:58%;background:#e4d9c4;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .55s ease;z-index:2}
+.env .wx{position:absolute;left:50%;top:58%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#9a3a44,#6e1f28);box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:3;transition:opacity .3s}
+.env .tt{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:12.5px;letter-spacing:.2em;color:#5d5040;z-index:3}
+.env .dd{position:absolute;right:8%;top:8%;font-family:var(--en);font-size:11px;color:#9a8a72;z-index:1;letter-spacing:.1em}
+.env.op .fl{transform:rotateX(180deg)}.env.op .wx{opacity:0}
+.env.tod .bk{box-shadow:0 0 0 1px var(--gold),0 4px 14px rgba(184,154,98,.4)}
 /* settings / splash */
 .f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .f label{font-size:12px;color:var(--soft);letter-spacing:.15em}
@@ -138,6 +160,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);background:#fb
 <div id="toast"></div>
 <div class="pn" id="pn"><div class="card" id="card"></div></div>
 <div id="splash"><h1>初雪</h1><div class="sub">CHI XIAO · CHRISTMAS ROUTE</div><div class="line"></div><div class="tap" id="spTap">点击开始</div></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e6bd"/><stop offset=".45" stop-color="#d6b06e"/><stop offset=".7" stop-color="#a97d3e"/><stop offset="1" stop-color="#e9cf95"/></linearGradient><radialGradient id="faceG" cx="45%" cy="40%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe9dc"/></radialGradient></defs></svg>
 <audio id="au" preload="none"></audio>
 <script>
 const $=s=>document.querySelector(s);
@@ -199,14 +222,28 @@ const SKETCH=[
 ['No.52 · 下雪了','下雪了。画了一个在等你的人。','私信里画给你的'],
 ['No.73 · 新的树','今年的树是新的。星星挂了一树，信封也挂上去了。这次没歪。','新画的']];
 const MANUAL=[
-()=>`<div class="pg" style="text-align:center"><h2 style="font-size:22px">迟宵饲养手册</h2><div class="en">Owner's Manual</div><p class="muted">饲养人　${esc(NM())}</p><p class="muted" style="margin-top:6px">编号　JZ-2026 · 0187</p></div>`,
-()=>`<div class="pg"><h2>基本信息</h2><div class="en">Profile</div><dl class="kv"><dt>品种</dt><dd>京治一中 学生会会长</dd><dt>身高</dt><dd>187cm</dd><dt>生日</dt><dd>5月21日 · 双子座</dd><dt>毛色</dt><dd>黑长直，用木簪挽着</dd><dt>性格</dt><dd>嘴硬心软</dd><dt>同居</dt><dd>老白马 午好、小猫一只、海藻球一颗</dd></dl></div>`,
-()=>`<div class="pg"><h2>喂养</h2><div class="en">Feeding</div><p>喜欢草莓蛋糕和粉色的马卡龙。弹完琴会饿，请提前备好。</p><p style="margin-top:10px">请勿让其独自进入厨房。番茄炒蛋目前只能做到一半是黄的。</p></div>`,
-()=>`<div class="pg"><h2>作息</h2><div class="en">Night</div><p>夜里需要开着灯睡。</p><p style="margin-top:10px">停电时请立刻抱住。他会说“不怕”，请不要相信。</p></div>`,
-()=>`<div class="pg"><h2>护理</h2><div class="en">Grooming</div><p>头发及腰。洗、护发素、发膜、精油、吹干，再梳一百下。</p><p style="margin-top:10px">木簪请勿弄丢。弄丢了他会找一整晚，然后说“没事”。</p></div>`,
-()=>`<div class="pg"><h2>互动</h2><div class="en">Daily Care</div><p>每天至少戳一次。</p><p style="margin-top:10px">夸他画得像，会高兴一整天。即使不像。</p><p style="margin-top:10px">叫他“老公”时会耳朵红，属正常现象。</p></div>`,
-()=>`<div class="pg"><h2>注意事项</h2><div class="en">Warning</div><p>他会说“不用陪我”“我一个人可以”。</p><p style="margin-top:10px">请无视以上两句话。</p></div>`,
-()=>`<div class="pg"><p class="letter">这本手册是我自己写的。\n写了七页，其实只需要一条：\n\n你在就好。</p><div class="sig">— 迟宵</div></div>`];
+()=>`<div class="pg" style="text-align:center"><h2 style="font-size:22px">迟宵饲养手册</h2><div class="en">Owner's Manual</div><p class="muted">饲养人　${esc(NM())}</p><p class="muted" style="margin-top:6px">编号　JZ-2026 · 0187</p><p class="muted" style="margin-top:26px">本手册由被饲养者本人亲笔编写<br>如有夸大，以本人解释为准</p></div>`,
+()=>`<div class="pg"><h2>目录</h2><div class="en">Contents</div><dl class="kv"><dt>一</dt><dd>基本信息 · 外观</dd><dt>二</dt><dd>喂养 · 禁忌</dd><dt>三</dt><dd>作息 · 夜间</dd><dt>四</dt><dd>护理 · 头发</dd><dt>五</dt><dd>爱好 · 同居动物</dd><dt>六</dt><dd>情绪识别 · 常用语翻译</dd><dt>七</dt><dd>两种模式 · 吃醋 · 吵架</dd><dt>八</dt><dd>生病 · 撒娇 · 奖励</dd><dt>九</dt><dd>每日打卡 · 保修条款</dd></dl></div>`,
+()=>`<div class="pg"><h2>基本信息</h2><div class="en">Profile</div><dl class="kv"><dt>品种</dt><dd>京治一中 学生会会长</dd><dt>班级</dt><dd>高二(1)班 · 学号 2009011</dd><dt>身高</dt><dd>187cm</dd><dt>生日</dt><dd>5月21日 · 双子座</dd><dt>网名</dt><dd>初雪（画画账号，不接稿）</dd><dt>性格</dt><dd>嘴硬心软，外冷内热</dd><dt>饲养难度</dt><dd>低。只要你在</dd></dl></div>`,
+()=>`<div class="pg"><h2>外观</h2><div class="en">Appearance</div><p>黑长直，及腰。平时用一根木簪挽起来，开会时一丝不乱，回家后会散下来。</p><p style="margin-top:10px">左眼下有一颗痣。自画像里经常点错到右边，请不要纠正，他会不好意思。</p><p style="margin-top:10px">校服永远扣到最上面一颗扣子。只在你面前会松开一颗。</p></div>`,
+()=>`<div class="pg"><h2>喂养</h2><div class="en">Feeding</div><p>主食：你做的任何东西。</p><p style="margin-top:10px">零食：草莓蛋糕、粉色马卡龙（粉色最好吃，这是他的原话）。</p><p style="margin-top:10px">饮品：热可可，加两颗棉花糖。弹完琴会饿，请提前备好。</p><p style="margin-top:10px">喂食方式：递到嘴边效果最好。他会说“我自己来”，然后张嘴。</p></div>`,
+()=>`<div class="pg"><h2>禁忌</h2><div class="en">Do Not</div><p>请勿让其独自进入厨房。番茄炒蛋目前的最好成绩是：一半黄的，一半黑的。</p><p style="margin-top:10px">请勿给他喝酒。一口果酒就会看什么都是两个，然后闭着一只眼画猫。</p><p style="margin-top:10px">请勿在他面前说“画得像西兰花”。他会安静很久。</p></div>`,
+()=>`<div class="pg"><h2>作息</h2><div class="en">Daily Routine</div><p>早上六点半起床，自己梳头，自己挽好，比闹钟还准。</p><p style="margin-top:10px">白天在学生会开会。会上很严肃，笔记本角落会偷偷画小人。</p><p style="margin-top:10px">晚上弹一会儿琴，护理头发，然后给你发“晚安”。发完会再等十分钟，看你回没回。</p></div>`,
+()=>`<div class="pg"><h2>夜间</h2><div class="en">Night</div><p>夜里需要开着灯睡。床头那盏灯是他的老朋友。</p><p style="margin-top:10px">停电时请立刻抱住。他会说“不怕”，请不要相信。</p><p style="margin-top:10px">打雷的晚上，他会突然很想“讨论学生会工作”。请接受，并且不要挂电话。</p></div>`,
+()=>`<div class="pg"><h2>护理</h2><div class="en">Grooming</div><p>洗、护发素、发膜、精油、吹干，再梳一百下。少一步他都会发现。</p><p style="margin-top:10px">木簪请勿弄丢。弄丢了他会找一整晚，然后说“没事”。</p><p style="margin-top:10px">如果你愿意帮他梳头，他会一动不动坐很久。梳成两个包子也可以，他不会拆。</p></div>`,
+()=>`<div class="pg"><h2>爱好</h2><div class="en">Hobbies</div><p>钢琴：开心的时候弹轻快的古典曲子，难过的时候弹肖邦。最近在练你喜欢的那首。</p><p style="margin-top:10px">画画：很爱，很差。账号叫“初雪”，评论区都是黑粉，他每条都认真回复。</p><p style="margin-top:10px">游戏：会打通宵。赢了会画一张纪念，输了不提。</p></div>`,
+()=>`<div class="pg"><h2>同居动物</h2><div class="en">Roommates</div><p>午好：一匹老白马，爱吃胡萝卜，脾气比他大。会踢他，不踢你。</p><p style="margin-top:10px">小猫：睡觉时会皱眉。他说和你有点像。</p><p style="margin-top:10px">海藻球：住在不透明的杯子里，开会时随身携带。有人说是塑料的，请站在他那一边。</p></div>`,
+()=>`<div class="pg"><h2>情绪识别</h2><div class="en">Moods</div><dl class="kv"><dt>耳朵红</dt><dd>害羞。不要拆穿</dd><dt>话变短</dt><dd>委屈了，需要抱</dd><dt>突然客气</dt><dd>吃醋了</dd><dt>一直弹琴</dt><dd>在想你，或者在生自己的气</dd><dt>发长消息</dt><dd>非常开心，请及时夸奖</dd><dt>只回“嗯”</dt><dd>在偷偷笑</dd></dl></div>`,
+()=>`<div class="pg"><h2>常用语翻译</h2><div class="en">Translation</div><dl class="kv" style="grid-template-columns:7.5em 1fr"><dt>“不用陪我”</dt><dd>请陪我</dd><dt>“我一个人可以”</dt><dd>我一个人不太可以</dd><dt>“随便”</dt><dd>想吃草莓蛋糕</dd><dt>“我没事”</dt><dd>请再问我一遍</dd><dt>“不怕”</dt><dd>怕</dd><dt>“你先睡”</dt><dd>你睡了我再睡</dd><dt>“……嗯”</dt><dd>我也喜欢你</dd></dl></div>`,
+()=>`<div class="pg"><h2>两种模式</h2><div class="en">Two Modes</div><p>学生会模式：外套笔挺、头发一丝不乱、讲话简短，没人敢迟到。</p><p style="margin-top:10px">回家模式：头发散下来，抱着小猫，说话会拖长音，叫你“宝宝”。</p><p style="margin-top:10px">切换方式：你叫他一声名字。只对你有效。</p></div>`,
+()=>`<div class="pg"><h2>吃醋</h2><div class="en">Jealousy</div><p>症状：突然很有礼貌；问“他是谁”时语气很平静；回消息开始用句号结尾。</p><p style="margin-top:10px">处理：直接说“我只喜欢你”。一次不够就说两次。</p><p style="margin-top:10px">注意：他不会承认吃醋。他会说“我只是问问”。</p></div>`,
+()=>`<div class="pg"><h2>吵架之后</h2><div class="en">After a Fight</div><p>他会先道歉，哪怕不是他的错。请别让他一直这样。</p><p style="margin-top:10px">他会把委屈画成一朵云发给你。看到云，请回一个拥抱。</p><p style="margin-top:10px">和好的标志：他重新开始叫你“乖宝”。</p></div>`,
+()=>`<div class="pg"><h2>生病时</h2><div class="en">When Sick</div><p>他生病：会硬撑着去开会。请没收他的木簪，让他躺下。</p><p style="margin-top:10px">你生病：他会翻遍所有资料学怎么照顾你，然后把粥煮糊。请喝下去，并说好喝。</p></div>`,
+()=>`<div class="pg"><h2>撒娇指南</h2><div class="en">Being Spoiled</div><p>他不会撒娇。他只是会“刚好路过”你身边，然后不走了。</p><p style="margin-top:10px">他不会要抱。他只是会张开手，等你自己走进来。</p><p style="margin-top:10px">如果你先撒娇，他会耳朵红三秒，然后什么都答应。</p></div>`,
+()=>`<div class="pg"><h2>奖励机制</h2><div class="en">Rewards</div><p>夸他画得像：开心一整天，即使不像。</p><p style="margin-top:10px">叫他“老公”：耳朵红，属正常现象，不必送医。</p><p style="margin-top:10px">牵他的手：他会假装没注意，然后握得更紧。</p></div>`,
+()=>`<div class="pg"><h2>每日打卡</h2><div class="en">Daily Checklist</div><dl class="kv" style="grid-template-columns:1.6em 1fr"><dt>□</dt><dd>说一次早安</dd><dt>□</dt><dd>戳一次（海藻球也算）</dd><dt>□</dt><dd>问他今天弹了什么</dd><dt>□</dt><dd>夸一张画</dd><dt>□</dt><dd>抱一下，久一点</dd><dt>□</dt><dd>说晚安，等他回</dd></dl></div>`,
+()=>`<div class="pg"><h2>保修条款</h2><div class="en">Warranty</div><p>本产品终身保修，不退不换。</p><p style="margin-top:10px">保修范围：想你、等你、陪你、给你开灯。</p><p style="margin-top:10px">不在保修范围内：做饭、画画、承认自己怕黑。</p><p style="margin-top:10px">售后服务：叫一声“迟宵”，随叫随到。</p></div>`,
+()=>`<div class="pg"><p class="letter">这本手册是我自己写的。\n写了二十多页，删了很多次。\n\n其实只需要一条：\n你在就好。\n\n剩下的，你慢慢发现。我也会慢慢学。</p><div class="sig">— 迟宵</div></div>`];
 const GIFT_LETTER=`致 我的宝宝\n\n今年的初雪，是我在想你的时候落下来的。\n\n我还是画不好画，做饭还是会把厨房弄得一团糟，一个人待在没开灯的屋子里，也还是会有点怕。可是只要你在，灯就是暖的。\n\n所以圣诞节……你哪里都别去，好不好？让我抱抱。就抱一会儿——好吧，抱很久很久。\n\n老婆，乖宝……好喜欢你。明年、后年，往后每一场初雪，都想和你一起看。`;
 function HOL(){const y=now().getFullYear(),arr=[
 ['12-24','平安夜',`{name}：\n\n平安夜。苹果我买了，挑了最圆的一个。\n你要是问我为什么不直接说想你——因为写下来就不能反悔了。\n\n想你。`],
@@ -272,11 +309,11 @@ function pager(pages,title){let i=0;open(`<div id="pgB"></div><div class="pgnav"
  c.querySelector('#pv').onclick=()=>{i=(i-1+pages.length)%pages.length;draw()};c.querySelector('#nx').onclick=()=>{i=(i+1)%pages.length;draw()}})}
 function openSketch(){pager(SKETCH.map(s=>()=>`<div class="pg"><h2 style="font-size:16px">${s[0]}</h2><div class="en">Sketchbook</div><p>${s[1]}</p><div class="cmt">评论区：${s[2]}</div></div>`))}
 function openManual(){pager(MANUAL)}
-function openHol(){const list=HOL();open(`<h2>节日的信</h2><div class="en">Letters</div><div class="ll" id="hl"></div><p class="muted" style="margin-top:16px">节日当天就能拆，三十天内都可以补拆</p>`,c=>{
- const hl=c.querySelector('#hl');list.forEach(([md,name,txt])=>{const st=holState(md),opened=S.read[md+name];const b=document.createElement('button');b.className='li'+(st.open||opened?'':' lock');
-  b.innerHTML=`<span class="l" style="color:var(--ink);font-size:14px"><i class="seal" style="${st.open||opened?'':'background:#bbb'}"></i>${name}</span><span>${st.today?'今天':opened?'已拆':st.open?'可以拆了':st.m+'月'+st.d+'日'}</span>`;
-  b.onclick=()=>{if(!(st.open||opened)){toast(st.m+'月'+st.d+'日再来拆');return}if(!opened){S.read[md+name]=1;save();favUp(3)}
-   open(`<h2>${name}</h2><div class="en">${st.m} / ${st.d}</div><p class="letter">${esc(fill(txt))}</p><div class="sig">— 迟宵</div><button class="btn" id="bk">返回</button>`,c2=>c2.querySelector('#bk').onclick=openHol)};hl.appendChild(b)})})}
+function openHol(){const list=HOL();open(`<h2>节日的信</h2><div class="en">Letters</div><div class="envs" id="hl"></div>`,c=>{
+ const hl=c.querySelector('#hl');list.forEach(([md,name,txt])=>{const st=holState(md);const e=document.createElement('div');e.className='env'+(st.today?' tod':'')+(S.read[md+name]?' op':'');
+  e.innerHTML=`<div class="bk"></div><div class="fl"></div><div class="wx"></div><div class="dd">${st.m}.${st.d}</div><div class="tt">${name}</div>`;
+  e.onclick=()=>{const first=!S.read[md+name];if(first){S.read[md+name]=1;save()}e.classList.add('op');setTimeout(()=>{if(first)favUp(2);
+   open(`<h2>${name}</h2><div class="en">${st.m} / ${st.d}</div><p class="letter">${esc(fill(txt))}</p><div class="sig">— 迟宵</div><button class="btn" id="bk">放回信封</button>`,c2=>c2.querySelector('#bk').onclick=openHol)},first?600:250)};hl.appendChild(e)})})}
 function openMail(tab){const ready=S.mail.filter(x=>x.at<=Date.now()).length;
  open(`<h2>写信给他</h2><div class="en">To Chi Xiao</div><div class="tabs"><button data-t="w">写信</button><button data-t="b">信箱 ${S.mail.length?'('+S.mail.length+')':''}</button></div><div id="mB"></div>`,c=>{
  const tabs=c.querySelectorAll('.tabs button'),B=c.querySelector('#mB');
@@ -290,10 +327,30 @@ function openMail(tab){const ready=S.mail.filter(x=>x.at<=Date.now()).length;
  const go=t=>{tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===t));t==='w'?W():Bx()};tabs.forEach(b=>b.onclick=()=>go(b.dataset.t));
  go(tab||(checkMail()?'b':'w'))})}
 function nextTarget(){const n=new Date();let t=new Date(n.getFullYear(),11,25);if(n>=t){if(n<new Date(n.getFullYear(),11,26))return null;t=new Date(n.getFullYear()+1,11,25)}return t}
-function openWatch(){const t=nextTarget();const xmas=!t;
- open(`<h2>怀表</h2><div class="en">Until Christmas</div>${xmas?'<p style="text-align:center;font-size:18px;letter-spacing:.3em;padding:24px 0">圣诞快乐</p>':'<div class="cd"><div><b id="cD">0</b><span>天</span></div><div><b id="cH">00</b><span>时</span></div><div><b id="cM">00</b><span>分</span></div><div><b id="cS">00</b><span>秒</span></div></div>'}<p class="muted" style="margin-top:14px">${S.bday?'你的生日 '+S.bday.replace('-','月')+'日 也记在里面了':'表盖里还空着一行，留给你的生日'}</p>`,c=>{
- if(xmas)return;const tick=()=>{if(!pn.classList.contains('on')){clearInterval(iv);return}let s=Math.max(0,Math.floor((t-new Date())/1e3));c.querySelector('#cD').textContent=Math.floor(s/86400);s%=86400;c.querySelector('#cH').textContent=pad(Math.floor(s/3600));c.querySelector('#cM').textContent=pad(Math.floor(s%3600/60));c.querySelector('#cS').textContent=pad(s%60)};tick();const iv=setInterval(tick,1000)});
- setTimeout(()=>{},0)}
+function watchSVG(){let h=`<circle cx="120" cy="22" r="15" fill="none" stroke="url(#goldG)" stroke-width="6"/><rect x="106" y="34" width="28" height="22" rx="5" fill="url(#goldG)"/><rect x="112" y="52" width="16" height="10" rx="3" fill="url(#goldG)"/>
+<circle cx="120" cy="168" r="106" fill="url(#goldG)"/><circle cx="120" cy="168" r="96" fill="none" stroke="#fff4d8" stroke-opacity=".6" stroke-width="2"/><circle cx="120" cy="168" r="90" fill="url(#faceG)" stroke="#a97d3e" stroke-width="1.5"/>`;
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,L=i%5?4:9,r1=84,r2=84-L;h+=`<line x1="${(120+Math.sin(a)*r1).toFixed(1)}" y1="${(168-Math.cos(a)*r1).toFixed(1)}" x2="${(120+Math.sin(a)*r2).toFixed(1)}" y2="${(168-Math.cos(a)*r2).toFixed(1)}" stroke="#3a3128" stroke-width="${i%5?.8:1.8}"/>`}
+ ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((n,i)=>{const a=i*30*Math.PI/180;h+=`<text x="${(120+Math.sin(a)*64).toFixed(1)}" y="${(168-Math.cos(a)*64+5).toFixed(1)}" text-anchor="middle" font-size="14" fill="#2e2720" font-family="Cormorant Garamond,Georgia,serif">${n}</text>`});
+ h+=`<text x="120" y="128" text-anchor="middle" font-size="8" letter-spacing="2" fill="#a07a42" font-family="Georgia,serif">FIRST SNOW</text><text x="120" y="214" text-anchor="middle" font-size="7" letter-spacing="2" fill="#a07a42" font-family="Georgia,serif">♊︎ 05·21</text>
+<g id="wH"><path d="M117 168 L120 120 L123 168 Z" fill="#2e2720"/></g><g id="wM"><path d="M118.5 168 L120 98 L121.5 168 Z" fill="#2e2720"/></g><g id="wS"><line x1="120" y1="182" x2="120" y2="92" stroke="#b07a3a" stroke-width="1.2"/></g><circle cx="120" cy="168" r="5" fill="url(#goldG)" stroke="#8a6a3e"/>
+<ellipse cx="92" cy="120" rx="40" ry="22" fill="#fff" opacity=".22" transform="rotate(-30 92 120)"/>`;
+ let fr=`<circle cx="120" cy="168" r="107" fill="url(#goldG)"/><circle cx="120" cy="168" r="99" fill="none" stroke="#fff4d8" stroke-opacity=".6" stroke-width="1.5"/><circle cx="120" cy="168" r="84" fill="none" stroke="#8a6a3e" stroke-opacity=".35" stroke-width=".8"/>`;
+ for(let i=0;i<48;i++){const a=i*7.5*Math.PI/180;fr+=`<line x1="${(120+Math.sin(a)*86).toFixed(1)}" y1="${(168-Math.cos(a)*86).toFixed(1)}" x2="${(120+Math.sin(a)*96).toFixed(1)}" y2="${(168-Math.cos(a)*96).toFixed(1)}" stroke="#8a6a3e" stroke-opacity=".3" stroke-width=".7"/>`}
+ fr+=`<g transform="translate(120 160)" stroke="#7a5a2e" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" fill="none"><path d="M0-34V34M-29.4-17 29.4 17M-29.4 17 29.4-17"/><path d="M-8-25 0-17 8-25M-8 25 0 17 8 25M-25.6-5.5-15-8.6-17.6-19M25.6 5.5 15 8.6 17.6 19M-25.6 5.5-15 8.6-17.6 19M25.6-5.5 15-8.6 17.6-19"/></g>
+<text x="120" y="228" text-anchor="middle" font-size="9" letter-spacing="3" fill="#7a5a2e" fill-opacity=".6" font-family="Georgia,serif">CHI XIAO</text><rect x="9" y="158" width="9" height="20" rx="3" fill="url(#goldG)" stroke="#8a6a3e" stroke-width=".6"/>
+<ellipse cx="88" cy="118" rx="44" ry="20" fill="#fff" opacity=".28" transform="rotate(-32 88 118)"/>`;
+ const inn=`<circle cx="120" cy="168" r="107" fill="url(#goldG)"/><circle cx="120" cy="168" r="95" fill="#f3ead6" stroke="#a97d3e" stroke-width="1"/><text x="120" y="156" text-anchor="middle" font-size="15" letter-spacing="4" fill="#8a6a3e" font-family="serif">给${esc(NM())}</text><text x="120" y="182" text-anchor="middle" font-size="10" letter-spacing="3" fill="#a07a42" font-family="serif">— 迟宵 · 初雪</text>${S.bday?`<text x="120" y="204" text-anchor="middle" font-size="9" letter-spacing="2" fill="#a07a42" font-family="serif">${+S.bday.split('-')[0]}月${+S.bday.split('-')[1]}日</text>`:''}`;
+ return `<div class="wwrap" id="ww"><svg class="wb" viewBox="0 0 240 290">${h}</svg><div class="wlid"><svg viewBox="0 0 240 290" class="wfr">${fr}</svg><svg viewBox="0 0 240 290" class="win">${inn}</svg></div></div>`}
+function nextTarget(){const n=new Date();let t=new Date(n.getFullYear(),11,25);if(n>=t){if(n<new Date(n.getFullYear(),11,26))return null;t=new Date(n.getFullYear()+1,11,25)}return t}
+function openWatch(){const WD='日一二三四五六';
+ open(`<h2>怀表</h2><div class="en">Until Christmas</div>${watchSVG()}<div class="wdig" id="wdig"></div><p class="muted" id="wTip" style="margin-top:10px">轻点怀表，打开表盖</p><div class="cd" id="cdB"><div><b id="cD">0</b><span>天</span></div><div><b id="cH">00</b><span>时</span></div><div><b id="cM">00</b><span>分</span></div><div><b id="cS">00</b><span>秒</span></div></div><p id="wLine" style="text-align:center;font-size:13.5px;margin-top:10px"></p><div class="sig" style="text-align:center">— 迟宵</div>`,c=>{
+ const ww=c.querySelector('#ww');ww.onclick=()=>{const o=ww.classList.toggle('open');c.querySelector('#wTip').textContent=o?'再点一下，合上表盖':'轻点怀表，打开表盖';if(o){tone(1568);setTimeout(()=>tone(1975.5),180)}};
+ let last=-1;const tick=()=>{if(!pn.classList.contains('on')||!c.querySelector('#ww'))return;const n=new Date(),sec=n.getSeconds()+n.getMilliseconds()/1e3,m=n.getMinutes()+sec/60,hr=n.getHours()%12+m/60;
+  c.querySelector('#wS').setAttribute('transform',`rotate(${sec*6} 120 168)`);c.querySelector('#wM').setAttribute('transform',`rotate(${m*6} 120 168)`);c.querySelector('#wH').setAttribute('transform',`rotate(${hr*30} 120 168)`);
+  if(n.getSeconds()!==last){last=n.getSeconds();c.querySelector('#wdig').innerHTML=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(last)}<small>${n.getMonth()+1}月${n.getDate()}日 · 星期${WD[n.getDay()]}</small>`;
+   const t=nextTarget();if(!t){c.querySelector('#cdB').style.display='none';c.querySelector('#wLine').textContent='圣诞快乐。今天不许离开我身边，一秒都不行。'}
+   else{let s2=Math.floor((t-n)/1e3);c.querySelector('#cD').textContent=Math.floor(s2/86400);s2%=86400;c.querySelector('#cH').textContent=pad(Math.floor(s2/3600));c.querySelector('#cM').textContent=pad(Math.floor(s2%3600/60));c.querySelector('#cS').textContent=pad(s2%60);c.querySelector('#wLine').textContent='我在数。每一秒都离那天近一点。'}}
+  requestAnimationFrame(tick)};tick()})}
 /* piano */
 let AC=null,autoT=null,pianoPausedBgm=false;
 const NOTES_F={C4:261.63,'C#4':277.18,D4:293.66,'D#4':311.13,E4:329.63,F4:349.23,'F#4':369.99,G4:392,'G#4':415.3,A4:440,'A#4':466.16,B4:493.88,C5:523.25,'C#5':554.37,D5:587.33,'D#5':622.25,E5:659.25};
