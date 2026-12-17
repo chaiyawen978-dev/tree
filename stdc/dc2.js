@@ -1,0 +1,309 @@
+// 仿 Discord 手机端「消息」页 · 酒馆欢迎页最近聊天美化 v2
+// 酒馆助手脚本。关闭脚本自动还原。
+(() => {
+  const W = window.parent && window.parent !== window ? window.parent : window;
+  const D = W.document;
+  const ID = 'dc-msg-style';
+
+  const CSS = `
+.welcomePanel.dc{
+  --bg:#fbfbfb;--card:#ffffff;--soft:#f2f3f5;--line:#e6e6ea;--pill:#ebebee;
+  --ink:#060607;--sub:#5c5e66;--faint:#9a9ca4;
+  --blurple:#5865f2;--green:#23a55a;--yellow:#f0b232;--red:#f23f43;--gray:#80848e;
+  display:grid!important;grid-template-columns:68px minmax(0,1fr);grid-auto-rows:auto;column-gap:0;row-gap:0!important;
+  position:relative;padding:0!important;overflow:visible;
+  background:var(--bg)!important;border:none!important;border-radius:22px!important;box-shadow:0 6px 24px rgba(0,0,0,.18)!important;
+  font-family:"gg sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important;color:var(--ink)!important;text-shadow:none!important;
+}
+.welcomePanel.dc>*:not(.dc-rail){grid-column:2;min-width:0}
+.welcomePanel.dc *{text-shadow:none!important}
+
+/* 左侧服务器栏 */
+.welcomePanel.dc .dc-rail{grid-column:1;grid-row:1/span 30;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0 90px;background:var(--soft);border-radius:22px 0 0 22px;border-right:1px solid var(--line)}
+.welcomePanel.dc .dc-rail .ri{position:relative;width:48px;height:48px;flex:0 0 48px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.welcomePanel.dc .dc-rail .ri img,.welcomePanel.dc .dc-rail .home{width:48px;height:48px;border-radius:16px;object-fit:cover;display:block;transition:border-radius .2s}
+.welcomePanel.dc .dc-rail .ri:active img{border-radius:24px}
+.welcomePanel.dc .dc-rail .home{background:var(--blurple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.welcomePanel.dc .dc-rail .home::before{content:"";position:absolute;left:-10px;top:8px;width:4px;height:32px;border-radius:0 4px 4px 0;background:var(--ink)}
+.welcomePanel.dc .dc-rail .ri.dot::before{content:"";position:absolute;left:-10px;top:20px;width:4px;height:8px;border-radius:0 4px 4px 0;background:var(--ink)}
+.welcomePanel.dc .dc-rail .sep{width:30px;height:2px;border-radius:1px;background:var(--line);flex:0 0 2px}
+.welcomePanel.dc .dc-rail .bd{position:absolute;right:-5px;bottom:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;line-height:14px;text-align:center;border:3px solid var(--soft)}
+
+/* 顶部 */
+.welcomePanel.dc .welcomeHeaderTitle{position:absolute;top:16px;right:14px;width:auto!important;gap:2px!important;margin:0!important;z-index:2}
+.welcomePanel.dc .welcomeHeaderLogo,.welcomePanel.dc .welcomeHeaderVersionDisplay{display:none!important}
+.welcomePanel.dc .welcomeHeaderTitle .mes_button{color:var(--faint)!important;opacity:1!important;filter:none!important;padding:4px!important}
+.welcomePanel.dc .welcomeHeader{display:none!important}
+.welcomePanel.dc .dc-top{padding:16px 14px 6px 16px}
+.welcomePanel.dc .dc-top h2{margin:0 0 12px;font-size:26px;font-weight:800;color:var(--ink);letter-spacing:.02em;line-height:1.2;border:none;padding:0}
+.welcomePanel.dc .dc-bar{display:flex;align-items:center;gap:10px}
+.welcomePanel.dc .dc-bar .b{height:40px;border-radius:20px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.welcomePanel.dc .dc-bar .b:active{filter:brightness(.95)}
+.welcomePanel.dc .dc-bar .s{width:40px;flex:0 0 40px}
+.welcomePanel.dc .dc-bar .f{flex:1}
+.welcomePanel.dc .dc-bar .p{width:44px;flex:0 0 44px;border-radius:14px;background:var(--blurple);border-color:var(--blurple);color:#fff;font-size:18px}
+.welcomePanel.dc .dc-search{display:none;margin-top:10px}
+.welcomePanel.dc.dc-sopen .dc-search{display:block}
+.welcomePanel.dc .dc-search input{width:100%;box-sizing:border-box;height:38px;border-radius:12px;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important;font:inherit;font-size:15px;padding:0 12px;outline:none;box-shadow:none!important}
+
+/* 动态卡片 */
+.welcomePanel.dc .dc-cards{display:flex;gap:10px;overflow-x:auto;padding:8px 14px 6px 16px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.welcomePanel.dc .dc-cards::-webkit-scrollbar{display:none}
+.welcomePanel.dc .dc-card{flex:0 0 78%;scroll-snap-align:start;display:flex;gap:12px;align-items:center;padding:10px;border-radius:22px;background:var(--soft);border:1px solid var(--line);cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.welcomePanel.dc .dc-card .cv{width:84px;height:84px;flex:0 0 84px;border-radius:16px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.welcomePanel.dc .dc-card .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(225,236,255,.72),rgba(255,255,255,.35))}
+.welcomePanel.dc .dc-card .ci{min-width:0;flex:1}
+.welcomePanel.dc .dc-card .ca{position:relative;width:34px;height:34px;margin-bottom:6px}
+.welcomePanel.dc .dc-card .ca img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.welcomePanel.dc .dc-card .cn{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.welcomePanel.dc .dc-card .cs{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+
+/* 列表 */
+.welcomePanel.dc .welcomeRecent{padding:4px 8px 8px 8px}
+.welcomePanel.dc .recentChatList{gap:2px!important}
+.welcomePanel.dc .recentChat{
+  border:1px solid transparent!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important;
+  padding:9px 8px!important;gap:12px!important;align-items:center!important;transition:background-color .15s,border-color .15s;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
+.welcomePanel.dc .recentChat:active,.welcomePanel.dc .recentChat.dc-open{background:var(--card)!important;border-color:var(--line)!important}
+@media (hover:hover){.welcomePanel.dc .recentChat:hover{background:var(--card)!important;border-color:var(--line)!important}}
+.welcomePanel.dc .recentChat .recentChatPinned{display:none!important}
+.welcomePanel.dc .recentChat .avatar{position:relative!important;flex:0 0 48px!important;width:48px!important;height:48px!important;margin:0!important;padding:0!important;border:none!important;box-shadow:none!important;background:none!important;align-self:center!important}
+.welcomePanel.dc .recentChat .avatar img{width:48px!important;height:48px!important;border-radius:50%!important;object-fit:cover!important;border:none!important;box-shadow:none!important;outline:none!important}
+
+/* 状态点 */
+.welcomePanel.dc .st{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.welcomePanel.dc .recentChat:active .st,.welcomePanel.dc .recentChat.dc-open .st{background:var(--card)}
+.welcomePanel.dc .dc-card .st,.welcomePanel.dc .dc-rail .st{background:var(--soft);width:16px;height:16px}
+.welcomePanel.dc .st::before{content:"";width:11px;height:11px;border-radius:50%;box-sizing:border-box}
+.welcomePanel.dc .dc-card .st::before{width:9px;height:9px}
+.welcomePanel.dc .st.off::before{border:3px solid var(--gray)}
+.welcomePanel.dc .dc-card .st.off::before{border-width:2.5px}
+.welcomePanel.dc .st.on::before{background:var(--green)}
+.welcomePanel.dc .st.dnd::before{background:var(--red)}
+.welcomePanel.dc .st.dnd::after{content:"";position:absolute;width:6px;height:2px;border-radius:1px;background:#fff}
+.welcomePanel.dc .st.idle::before{background:radial-gradient(circle at 22% 22%,transparent 0 40%,var(--yellow) 42%)}
+
+.welcomePanel.dc .recentChatInfo{align-self:center!important;gap:3px;min-width:0}
+.welcomePanel.dc .chatNameContainer{align-items:center!important;gap:6px!important;font-size:17px!important;min-width:0}
+.welcomePanel.dc .chatName{flex:0 1 auto!important;min-width:0;color:var(--ink)!important;line-height:1.3}
+.welcomePanel.dc .chatName span{display:none!important}
+.welcomePanel.dc .characterName{font-weight:500!important;color:var(--ink)!important}
+.welcomePanel.dc .tag{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:7px;background:var(--pill);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
+.welcomePanel.dc .tag i{color:var(--blurple);font-size:11px}
+.welcomePanel.dc .sp{flex:1}
+.welcomePanel.dc .tm{flex:0 0 auto;font-size:14px;color:var(--sub);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.welcomePanel.dc .tm i{font-size:12px;color:var(--sub);transform:rotate(35deg)}
+.welcomePanel.dc .chatDate{display:none!important}
+.welcomePanel.dc .chatMessageContainer{font-size:15px!important}
+.welcomePanel.dc .chatMessage{color:var(--sub)!important;-webkit-line-clamp:1!important;line-clamp:1!important;line-height:1.35;word-break:break-all}
+.welcomePanel.dc .chatStats{display:none!important}
+
+/* 长按操作 */
+.welcomePanel.dc .recentChat{position:relative!important}
+.welcomePanel.dc .chatActions{display:none!important;position:absolute;right:10px;top:50%;transform:translateY(-50%);gap:4px!important;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:3}
+.welcomePanel.dc .recentChat.dc-open .chatActions{display:flex!important}
+.welcomePanel.dc .chatActions .menu_button{width:34px;height:34px;min-height:0!important;padding:0!important;margin:0!important;border:none!important;box-shadow:none!important;border-radius:10px!important;background:transparent!important;color:var(--sub)!important;display:flex;align-items:center;justify-content:center;font-size:14px!important;filter:none!important}
+.welcomePanel.dc .chatActions .menu_button:active{background:var(--soft)!important}
+.welcomePanel.dc .chatActions .pinChat.active{color:var(--blurple)!important}
+.welcomePanel.dc .chatActions .deleteChat{color:var(--red)!important}
+
+.welcomePanel.dc .recentChat.hidden{display:none!important}
+.welcomePanel.dc.dc-searching .recentChat.hidden{display:flex!important}
+.welcomePanel.dc .recentChat.dc-miss{display:none!important}
+.welcomePanel.dc.dc-searching .showMoreChats{display:none!important}
+.welcomePanel.dc .showMoreChats{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--sub)!important;width:100%;margin:2px 0 0!important;border-radius:12px!important}
+
+/* 底部个人栏 */
+.welcomePanel.dc .dc-me{position:sticky;bottom:6px;z-index:4;margin:6px 10px 10px 0;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.welcomePanel.dc .dc-me .ma{position:relative;width:46px;height:46px;flex:0 0 46px}
+.welcomePanel.dc .dc-me .ma img,.welcomePanel.dc .dc-me .ma .ph{width:46px;height:46px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--blurple);color:#fff;font-weight:700;font-size:18px}
+.welcomePanel.dc .dc-me .ma .st{background:var(--card)}
+.welcomePanel.dc .dc-me .mi{flex:1;min-width:0}
+.welcomePanel.dc .dc-me .mn{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden}
+.welcomePanel.dc .dc-me .mn i{font-size:13px;color:var(--sub)}
+.welcomePanel.dc .dc-me .ms{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.welcomePanel.dc .dc-me .bell{font-size:20px;color:var(--sub)}
+
+/* 收起状态：恢复原样标题 */
+.welcomePanel.dc.recentHidden{display:flex!important}
+.welcomePanel.dc.recentHidden>.dc-rail,.welcomePanel.dc.recentHidden>.dc-top,.welcomePanel.dc.recentHidden>.dc-cards,.welcomePanel.dc.recentHidden>.dc-me{display:none!important}
+.welcomePanel.dc.recentHidden .welcomeHeaderTitle{position:static;padding:12px 14px}
+.welcomePanel.dc.recentHidden .welcomeHeaderLogo,.welcomePanel.dc.recentHidden .welcomeHeaderVersionDisplay{display:block!important}
+`;
+
+  D.getElementById(ID)?.remove();
+  const style = D.createElement('style');
+  style.id = ID;
+  style.textContent = CSS;
+  D.head.appendChild(style);
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+  const statusOf = k => { const n = hash(k) % 10; return n < 5 ? 'off' : n < 7 ? 'idle' : n < 9 ? 'on' : 'dnd'; };
+
+  function parseTime(row) {
+    const el = row.querySelector('.chatDate');
+    const t = el?.getAttribute('title') || '';
+    let d = Date.parse(t);
+    if (!isNaN(d)) return d;
+    let m = t.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*?(\d{1,2})[:：](\d{2})/);
+    if (m) return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+    m = (row.dataset.file || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})\s*@(\d{1,2})h\s*(\d{1,2})m/);
+    if (m) return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+    d = Date.parse(el?.textContent?.trim() || '');
+    return isNaN(d) ? null : d;
+  }
+  function rel(ts, fallback) {
+    if (!ts) return fallback || '';
+    const s = (Date.now() - ts) / 1000;
+    if (s < 60) return '刚刚';
+    if (s < 3600) return Math.floor(s / 60) + '分钟';
+    if (s < 86400) return Math.floor(s / 3600) + '小时';
+    if (s < 86400 * 30) return Math.floor(s / 86400) + '天';
+    const d = new Date(ts), n = new Date();
+    return d.getFullYear() === n.getFullYear() ? (d.getMonth() + 1) + '月' : d.getFullYear() + '/' + (d.getMonth() + 1);
+  }
+  const rowInfo = r => ({
+    row: r,
+    name: r.querySelector('.characterName')?.textContent?.trim() || '',
+    img: r.querySelector('.avatar img')?.getAttribute('src') || '',
+    msg: (r.querySelector('.chatMessage')?.textContent || '').trim(),
+    count: +(r.querySelector('.counterBlock small')?.textContent || 0) || 0,
+    key: r.dataset.avatar || r.dataset.group || r.querySelector('.characterName')?.textContent || '',
+  });
+
+  function enhanceRow(row) {
+    if (row.dataset.dc) return;
+    row.dataset.dc = '1';
+    const info = rowInfo(row);
+    const av = row.querySelector('.avatar');
+    if (av) av.insertAdjacentHTML('beforeend', `<i class="st ${statusOf(info.key)}"></i>`);
+    const box = row.querySelector('.chatNameContainer');
+    const nm = row.querySelector('.chatName');
+    if (box && nm) {
+      const pinned = !!row.querySelector('.recentChatPinned');
+      nm.insertAdjacentHTML('afterend',
+        (info.count ? `<span class="tag"><i class="fa-solid fa-comment"></i>${info.count}</span>` : '') +
+        `<span class="sp"></span><span class="tm">${pinned ? '<i class="fa-solid fa-thumbtack"></i>' : ''}${esc(rel(parseTime(row), row.querySelector('.chatDate')?.textContent?.trim()))}</span>`);
+    }
+    // 长按 / 右键 打开操作
+    let timer = null, fired = false, sx = 0, sy = 0;
+    const open = () => {
+      fired = true;
+      const was = row.classList.contains('dc-open');
+      D.querySelectorAll('.welcomePanel.dc .recentChat.dc-open').forEach(r => r.classList.remove('dc-open'));
+      if (!was) row.classList.add('dc-open');
+      if (W.navigator.vibrate) W.navigator.vibrate(15);
+    };
+    row.addEventListener('touchstart', e => { fired = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; timer = setTimeout(open, 450); }, { passive: true });
+    row.addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientX - sx) + Math.abs(e.touches[0].clientY - sy) > 10) clearTimeout(timer); }, { passive: true });
+    row.addEventListener('touchend', () => clearTimeout(timer));
+    row.addEventListener('contextmenu', e => { e.preventDefault(); open(); });
+    row.addEventListener('click', e => {
+      if (fired && !e.target.closest('.chatActions')) { e.stopPropagation(); e.preventDefault(); fired = false; }
+    }, true);
+  }
+
+  function build(panel) {
+    const rows = [...panel.querySelectorAll('.recentChat')];
+    rows.forEach(enhanceRow);
+    const infos = rows.map(rowInfo);
+    const sig = infos.map(i => i.key + i.count).join('|');
+    if (panel.dataset.dcSig === sig && panel.querySelector('.dc-rail')) return;
+    panel.dataset.dcSig = sig;
+    panel.querySelectorAll(':scope>.dc-rail,:scope>.dc-top,:scope>.dc-cards,:scope>.dc-me').forEach(n => n.remove());
+
+    // 左栏
+    const seen = new Set(), rail = [];
+    for (const i of infos) { if (i.img && !seen.has(i.key)) { seen.add(i.key); rail.push(i); } if (rail.length >= 9) break; }
+    const railEl = D.createElement('div');
+    railEl.className = 'dc-rail';
+    railEl.innerHTML = `<div class="ri"><div class="home"><i class="fa-solid fa-comment"></i></div></div><div class="sep"></div>` +
+      rail.map((i, n) => `<div class="ri${n < 3 ? ' dot' : ''}" data-n="${infos.indexOf(i)}"><img src="${esc(i.img)}" alt="">${i.count && n < 4 ? `<span class="bd">${i.count > 99 ? '99+' : i.count}</span>` : ''}</div>`).join('');
+    railEl.addEventListener('click', e => {
+      const ri = e.target.closest('.ri[data-n]');
+      if (ri) { e.stopPropagation(); infos[+ri.dataset.n]?.row.click(); }
+      else if (e.target.closest('.home')) { e.stopPropagation(); panel.querySelector('.dc-cards')?.scrollTo({ left: 0, behavior: 'smooth' }); }
+    });
+    panel.prepend(railEl);
+
+    // 顶部
+    const top = D.createElement('div');
+    top.className = 'dc-top';
+    top.innerHTML = `<h2>消息</h2><div class="dc-bar"><div class="b s" data-a="search"><i class="fa-solid fa-magnifying-glass"></i></div><div class="b f" data-a="chars"><i class="fa-solid fa-user-plus"></i>添加好友</div><div class="b p" data-a="temp"><i class="fa-solid fa-plus"></i></div></div><div class="dc-search"><input type="search" placeholder="搜索" autocomplete="off"></div>`;
+    top.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]');
+      if (!b) return;
+      e.stopPropagation();
+      const a = b.dataset.a;
+      if (a === 'search') { panel.classList.toggle('dc-sopen'); if (panel.classList.contains('dc-sopen')) top.querySelector('input').focus(); }
+      if (a === 'chars') D.querySelector('#rightNavHolder .drawer-toggle, #rightNavDrawerIcon')?.click();
+      if (a === 'temp') panel.querySelector('.openTemporaryChat')?.click();
+    });
+    const input = top.querySelector('input');
+    ['click', 'mousedown', 'touchstart', 'keydown'].forEach(ev => input.addEventListener(ev, e => e.stopPropagation()));
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      panel.classList.toggle('dc-searching', !!q);
+      panel.querySelectorAll('.recentChat').forEach(r => {
+        const i = rowInfo(r);
+        r.classList.toggle('dc-miss', !!q && !(i.name + ' ' + i.msg + ' ' + (r.dataset.file || '')).toLowerCase().includes(q));
+      });
+    });
+    const recent = panel.querySelector('.welcomeRecent');
+    recent?.parentNode.insertBefore(top, recent);
+
+    // 动态卡片
+    const cards = infos.slice(0, 3);
+    if (cards.length) {
+      const c = D.createElement('div');
+      c.className = 'dc-cards';
+      c.innerHTML = cards.map((i, n) => `<div class="dc-card" data-n="${n}"><div class="cv" style="background-image:url('${esc(i.img)}')"></div><div class="ci"><div class="ca"><img src="${esc(i.img)}" alt=""><i class="st ${statusOf(i.key)}"></i></div><div class="cn">${esc(i.name)}</div><div class="cs">${esc(i.msg.replace(/^[.…\s]+/, ''))}</div></div></div>`).join('');
+      c.addEventListener('click', e => { const k = e.target.closest('.dc-card'); if (k) { e.stopPropagation(); infos[+k.dataset.n]?.row.click(); } });
+      recent?.parentNode.insertBefore(c, recent);
+    }
+
+    // 底部个人栏
+    let uname = 'You';
+    try { uname = W.SillyTavern?.getContext?.()?.name1 || W.name1 || uname; } catch (e) { }
+    const uimg = D.querySelector('#user_avatar_block .avatar-container.selected img, #user_avatar_block .avatar.selected img')?.getAttribute('src');
+    const me = D.createElement('div');
+    me.className = 'dc-me';
+    me.innerHTML = `<div class="ma">${uimg ? `<img src="${esc(uimg)}" alt="">` : `<div class="ph">${esc(uname.slice(0, 1))}</div>`}<i class="st on"></i></div><div class="mi"><div class="mn">${esc(uname)}<i class="fa-solid fa-chevron-down"></i></div><div class="ms">在线</div></div><i class="bell fa-solid fa-bell"></i>`;
+    me.addEventListener('click', e => { e.stopPropagation(); D.querySelector('#persona-management-button .drawer-toggle')?.click(); });
+    panel.appendChild(me);
+  }
+
+  function enhance() {
+    D.querySelectorAll('.welcomePanel').forEach(p => { p.classList.add('dc'); build(p); });
+  }
+
+  let queued = false;
+  const schedule = () => { if (queued) return; queued = true; W.requestAnimationFrame(() => { queued = false; enhance(); }); };
+  const obs = new W.MutationObserver(muts => {
+    if (muts.every(m => [...m.addedNodes, ...m.removedNodes].every(n => n.nodeType === 1 && (n.classList?.contains('st') || n.closest?.('.dc-rail,.dc-top,.dc-cards,.dc-me'))))) return;
+    schedule();
+  });
+  obs.observe(D.body, { childList: true, subtree: true });
+
+  const closeOpen = e => { if (!e.target.closest?.('.chatActions')) D.querySelectorAll('.welcomePanel.dc .recentChat.dc-open').forEach(r => { if (!r.contains(e.target)) r.classList.remove('dc-open'); }); };
+  D.addEventListener('click', closeOpen, true);
+  D.addEventListener('touchstart', closeOpen, { capture: true, passive: true });
+
+  enhance();
+
+  function cleanup() {
+    obs.disconnect();
+    D.removeEventListener('click', closeOpen, true);
+    D.removeEventListener('touchstart', closeOpen, { capture: true });
+    style.remove();
+    D.querySelectorAll('.welcomePanel.dc').forEach(p => {
+      p.classList.remove('dc', 'dc-searching', 'dc-sopen');
+      delete p.dataset.dcSig;
+      p.querySelectorAll('.dc-rail,.dc-top,.dc-cards,.dc-me,.st,.tag,.sp,.tm').forEach(n => n.remove());
+      p.querySelectorAll('.recentChat').forEach(r => { r.classList.remove('dc-open', 'dc-miss'); delete r.dataset.dc; });
+    });
+  }
+  window.addEventListener('pagehide', cleanup);
+  window.addEventListener('unload', cleanup);
+})();
