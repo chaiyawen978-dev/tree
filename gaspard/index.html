@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Gaspard de Valois · 蒙索街的圣诞</title>
 <meta name="theme-color" content="#0a0d14">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="apple-touch-icon" href="icon-192.png?v=3">
+<link rel="icon" href="icon-192.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" as="image" href="tree.jpg">
@@ -28,8 +28,8 @@ svg{display:block}
 .hot i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:rgba(255,250,238,.95);box-shadow:0 0 10px 3px rgba(255,236,200,.55)}
 .hot i::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(255,245,225,.55);animation:ring 3.2s ease-out infinite}
 .hot:nth-child(3n) i::after{animation-delay:1.1s}.hot:nth-child(3n+1) i::after{animation-delay:2.1s}
-.hot span{position:absolute;left:50%;top:36px;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;letter-spacing:.18em;color:rgba(255,250,240,.0);text-shadow:0 1px 4px rgba(0,0,0,.6);transition:color .4s}
-body.labels .hot span{color:rgba(255,250,240,.82)}
+.hot span{position:absolute;left:50%;top:36px;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;letter-spacing:.18em;color:rgba(255,250,240,.85);text-shadow:0 1px 4px rgba(0,0,0,.6);transition:color .4s}
+body.nolabels .hot span{color:transparent}
 .hot.seen i{background:rgba(220,224,232,.8);box-shadow:0 0 8px 2px rgba(220,226,240,.35)}
 @keyframes ring{0%{transform:scale(.6);opacity:.9}80%,100%{transform:scale(1.7);opacity:0}}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:4}
@@ -53,34 +53,58 @@ body.labels .hot span{color:rgba(255,250,240,.82)}
 .ov.on{opacity:1;visibility:visible}
 .close{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:16px;z-index:6;font-size:13px;letter-spacing:.3em;padding:8px 4px 8px 12px}
 
-/* object page */
-#page{background:var(--ivory)}
-#pgTrack{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-#pgTrack::-webkit-scrollbar{display:none}
-.pg{flex:0 0 100%;height:100%;scroll-snap-align:center;overflow-y:auto;padding-bottom:70px}
-.crop{position:relative;height:52vh;min-height:300px;overflow:hidden;background:#111 center/cover no-repeat;cursor:pointer}
-.crop .drift{position:absolute;inset:-4%;background:inherit;background-size:inherit;animation:drift 18s ease-in-out infinite alternate}
-@keyframes drift{from{transform:scale(1)}to{transform:scale(1.045) translate(-1%,-.6%)}}
-.crop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 30%,transparent 70%,rgba(245,241,234,1));pointer-events:none}
-.tapme{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;font-size:11px;letter-spacing:.42em;text-indent:.42em;color:#fff;padding:6px 14px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:rgba(10,12,18,.25);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:opacity .5s}
-.pg.done .tapme{opacity:0}
-.fx{position:absolute;inset:0;pointer-events:none;z-index:2}
-.pgBody{padding:4px 30px 0;text-align:center}
-.pgT{font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:.5em;text-indent:.5em;color:#1d2230}
-.pgS{margin-top:8px;font-family:var(--serif);font-style:italic;font-size:13px;letter-spacing:.08em;color:#8a8d96}
-.rule{width:34px;height:1px;background:#b9b3a8;margin:20px auto}
-.q{font-size:14.5px;line-height:2;color:#2a2f3b;text-align:left}
-.q em,.lt em{font-family:var(--serif);font-style:italic;font-size:1.04em;color:#1d2230}
-.q small,.lt small{font-size:.92em;color:#6b6f79}
-.rev{margin-top:18px;max-height:0;opacity:0;overflow:hidden;transition:max-height .9s ease,opacity .9s ease .2s}
-.pg.done .rev{max-height:640px;opacity:1}
-.sig{margin-top:22px;font-family:var(--serif);font-style:italic;font-size:15px;color:#555a66;text-align:right}
-.extra{margin:18px auto 0;max-width:330px}
-.btnL{margin-top:22px;font-size:12px;letter-spacing:.36em;text-indent:.36em;padding:10px 20px;border:1px solid #b4ad9f;border-radius:20px;color:#3a3f4b}
-#dots{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;justify-content:center;gap:7px;z-index:5;pointer-events:none}
-#dots b{width:5px;height:5px;border-radius:3px;background:#cfc9be;transition:.3s}
-#dots b.on{width:16px;background:#5c616d}
-
+/* object page (single, interactive) */
+#page{background:radial-gradient(ellipse at 50% 18%,#fbf8f2 0,#efe9df 70%);overflow-y:auto;overflow-x:hidden}
+#page .close{color:#3a3f4b;position:fixed}
+.pgNav{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:14px;z-index:6;display:flex;gap:6px}
+.pgNav button{width:34px;height:34px;border-radius:17px;border:1px solid rgba(60,64,75,.25);display:flex;align-items:center;justify-content:center;color:#3a3f4b;background:rgba(255,255,255,.5)}
+.pgNav svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#pgBd{min-height:100%;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 40px);animation:pgIn .6s ease}
+@keyframes pgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.obj{position:relative;width:min(78vw,360px);margin:0 auto;perspective:900px;cursor:pointer;touch-action:pan-y}
+.flt{animation:flt 6s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.tilt{position:relative;border-radius:6px;overflow:hidden;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 22px 40px -14px rgba(30,26,18,.45),0 0 0 6px #fff,0 0 0 7px rgba(160,150,130,.35);transition:filter .9s ease}
+.tilt img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.tilt .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.35),transparent 55%);mix-blend-mode:soft-light}
+.shd{width:70%;height:18px;margin:18px auto 0;border-radius:50%;background:radial-gradient(ellipse,rgba(40,30,15,.28),transparent 70%);animation:shd 6s ease-in-out infinite}
+@keyframes shd{50%{transform:scaleX(.9);opacity:.7}}
+.obj.hold .tilt{transition:none}
+.fxl{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+.fxl .ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:1.5px solid #fff;animation:rg .9s ease-out forwards}
+@keyframes rg{from{transform:scale(.4);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.fxl b{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;animation:sp 1.1s ease-out forwards}
+@keyframes sp{from{transform:none;opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.tilt .lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.obj.fx-pop .tilt{animation:pop .6s ease}
+@keyframes pop{40%{transform:scale(1.04)}}
+.obj.fx-shake .tilt{animation:shk .7s ease}
+@keyframes shk{20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
+.obj.fx-swing .flt{animation:swg 1.4s ease}
+@keyframes swg{25%{transform:rotate(4deg)}55%{transform:rotate(-3deg)}80%{transform:rotate(1.5deg)}}
+.dark .tilt{filter:brightness(.42) saturate(.6)}
+.warm .tilt{filter:brightness(1.12) saturate(1.15) sepia(.12)}
+.ttl2{text-align:center;margin-top:20px}
+.ttl2 h2{font-family:var(--zh);font-weight:400;font-size:23px;letter-spacing:.5em;text-indent:.5em;color:#1d2230}
+.ttl2 i{display:block;margin-top:7px;font-family:var(--serif);font-size:13px;letter-spacing:.1em;color:#8a8d96}
+.ttl2 hr{width:34px;border:0;border-top:1px solid #b9b3a8;margin:16px auto 0}
+.say{margin:18px 26px 0;min-height:7.6em;padding:16px 18px 14px;border-radius:4px;background:rgba(255,255,255,.62);box-shadow:0 0 0 1px rgba(170,160,140,.28);cursor:pointer;position:relative}
+.say .fr{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.6;color:#1d2230;min-height:1.6em}
+.say .zh{margin-top:6px;font-size:14.5px;line-height:1.8;color:#5d616b;min-height:1.8em}
+.say .nx{position:absolute;right:12px;bottom:8px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #9a948a;animation:nx 1.2s ease-in-out infinite;opacity:0}
+.say.ready .nx{opacity:1}
+@keyframes nx{50%{transform:translateY(3px)}}
+.who{display:flex;align-items:center;justify-content:space-between;margin:10px 30px 0;font-family:var(--serif);font-style:italic;font-size:13px;color:#6b6f79}
+.dts{display:flex;gap:5px}.dts i{width:5px;height:5px;border-radius:3px;background:#d3ccc0;transition:.3s}.dts i.on{width:14px;background:#5c616d}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 20px 0}
+.acts button{font-size:13px;letter-spacing:.24em;text-indent:.24em;padding:10px 20px;border:1px solid #a9a294;border-radius:20px;color:#2f3440;background:rgba(255,255,255,.55);transition:transform .15s,background .3s}
+.acts button:active{transform:scale(.95);background:#fff}
+.tch{text-align:center;margin-top:16px;font-size:11.5px;letter-spacing:.38em;color:#9a948a;transition:opacity .6s}
+.tch.done{opacity:0}
+.extra{margin:22px auto 0;width:min(84vw,360px);display:none}
+.extra.on{display:block;animation:pgIn .8s ease}
+.clock{text-align:center;font-family:var(--serif);font-size:38px;letter-spacing:.06em;color:#1d2230;margin-top:18px}
+.clock small{display:block;font-size:11px;letter-spacing:.3em;color:#8a8d96;margin-top:4px;font-family:var(--zh)}
 /* effects, kept gentle */
 .shine{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);background-size:250% 100%;animation:shine 1.8s ease forwards}
 @keyframes shine{from{background-position:120% 0}to{background-position:-30% 0}}
@@ -94,8 +118,7 @@ body.labels .hot span{color:rgba(255,250,240,.82)}
 @keyframes fall{to{transform:translate(var(--dx),50vh);opacity:0}}
 
 /* extras: newspaper, note, voucher */
-.paper{background:#efe9dc;box-shadow:0 10px 30px rgba(30,26,18,.18);padding:16px 16px 18px;text-align:left;transform:perspective(700px) rotateX(10deg) scale(.97);opacity:0;transition:1s ease}
-.pg.done .paper{transform:none;opacity:1}
+.paper{background:#efe9dc;box-shadow:0 10px 30px rgba(30,26,18,.18);padding:16px 16px 18px;text-align:left}
 .np1{font-family:var(--serif);text-align:center;font-size:24px;letter-spacing:.06em;border-bottom:2px solid #222;padding-bottom:4px}
 .np2{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.12em;color:#555;border-bottom:1px solid #222;padding:3px 0;margin-bottom:10px;font-family:var(--serif)}
 .np3{font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.25;letter-spacing:.02em}
@@ -161,6 +184,12 @@ body.labels .hot span{color:rgba(255,250,240,.82)}
 .lnav{display:flex;justify-content:space-between;margin-top:26px;font-size:12px;letter-spacing:.26em;color:#6b6f79}
 .lnav button{padding:6px 2px}
 
+/* install */
+#instSh{background:rgba(8,10,16,.6);z-index:60}
+#instSh .box{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#f7f3eb;border-radius:14px;padding:22px 20px 18px;color:#2a2f3b;font-size:14px;line-height:1.9}
+#instSh .box b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;letter-spacing:.2em;margin-bottom:8px;color:#1d2230}
+#instSh .box img{width:56px;height:56px;border-radius:13px;float:right;margin-left:12px;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+#instSh .box button{margin-top:12px;width:100%;padding:11px;border-radius:22px;background:#1d2230;color:#f5f1ea;letter-spacing:.3em}
 /* splash */
 #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 42%,#151b2a 0,#07090f 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .9s ease,visibility .9s}
 #splash.out{opacity:0;visibility:hidden}
@@ -178,12 +207,13 @@ body.labels .hot span{color:rgba(255,250,240,.82)}
 <canvas id="snow"></canvas>
 
 <div class="bar" id="barL"><button class="ib" id="musBtn" aria-label="音乐"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/></svg></button><button class="ib" id="lblBtn" aria-label="显示名称"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg></button></div>
-<div class="bar" id="barR"><button class="ib" id="letBtn"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>信</button></div>
+<div class="bar" id="barR"><button class="ib" id="instBtn" aria-label="添加到桌面"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8v6M9 11h6"/></svg>桌面</button><button class="ib" id="letBtn"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>信</button></div>
 <div id="np"><span id="npT"></span><button id="npN" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM17 5h2v14h-2z"/></svg></button></div>
 <div id="hint">轻触树上的光点</div>
 <audio id="au" preload="none"></audio>
 
-<div class="ov" id="page"><button class="close" id="pgClose">关闭</button><div id="pgTrack"></div><div id="dots"></div></div>
+<div class="ov" id="page"><div class="pgNav"><button id="pgPrev" aria-label="上一件"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="pgNext" aria-label="下一件"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="close" id="pgClose">关闭</button><div id="pgBd"></div></div>
+<div class="ov" id="instSh"><div class="box"><img src="icon-192.png" alt=""><b>添加到桌面</b><div id="instTx"></div><button id="instOk">知道了</button></div></div>
 
 <div class="ov" id="letters"><button class="close" id="lsClose">关闭</button>
 <div class="lhead"><b>一年的信</b><i>Lettres de Papa · Valois Residence</i></div>
@@ -260,29 +290,110 @@ const P=[
 const scene=$('#scene');
 P.forEach((p,i)=>{const b=document.createElement('button');b.className='hot'+(st.seen[p.k]?' seen':'');b.style.left=p.x+'%';b.style.top=p.y+'%';b.setAttribute('aria-label',p.n);b.innerHTML='<i></i><span>'+p.n+'</span>';b.onclick=e=>{e.stopPropagation();openPage(i)};scene.appendChild(b)});
 requestAnimationFrame(()=>{const w=$('#wrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2});
-$('#lblBtn').onclick=()=>document.body.classList.toggle('labels');
+$('#lblBtn').onclick=()=>document.body.classList.toggle('nolabels');
 
-const qHTML=arr=>arr.map(([f,c])=>`<em>${f}</em><small>（${c}）</small>`).join('<br>');
-const track=$('#pgTrack'),dots=$('#dots');
-track.innerHTML=P.map((p,i)=>`<section class="pg" data-i="${i}"><div class="crop" style="background-image:url(p_${p.k}.jpg);background-position:center ${p.k==='fox'?'28%':'center'}"><div class="drift"></div><div class="fx"></div><span class="tapme">${p.tap||'轻触它'}</span></div><div class="pgBody"><div class="pgT">${p.t}</div><div class="pgS">${p.s}</div><div class="rule"></div><div class="q">${qHTML(p.l)}</div><div class="rev">${p.ex?'<div class="extra">'+p.ex+'</div>':''}<div class="q" style="margin-top:18px">${qHTML(p.a)}</div>${p.btn?'<button class="btnL" data-l="1">'+p.btn+'</button>':''}<div class="sig">— G.</div></div></div></section>`).join('');
-dots.innerHTML=P.map(()=>'<b></b>').join('');
-const pgs=[...track.children];
-function posCrop(el,p){const cw=el.clientWidth,ch=el.clientHeight,bw=cw*p.z,bh=bw*1672/941;const px=bw>cw?Math.min(1,Math.max(0,(p.x/100*bw-cw/2)/(bw-cw))):.5;const py=bh>ch?Math.min(1,Math.max(0,(p.y/100*bh-ch/2)/(bh-ch))):.5;el.style.backgroundSize=bw+'px auto';el.style.backgroundPosition=(px*100)+'% '+(py*100)+'%'}
-function layout(){}
-let cur=0;
-function setDot(i){cur=i;[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));const p=P[i];if(!st.seen[p.k]){st.seen[p.k]=1;save();scene.children[i]&&scene.children[i].classList.add('seen')}}
-function openPage(i){$('#page').classList.add('on');requestAnimationFrame(()=>{layout();track.scrollLeft=i*track.clientWidth;setDot(i)})}
-track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==cur&&i>=0&&i<P.length)setDot(i)},{passive:true});
-$('#pgClose').onclick=()=>$('#page').classList.remove('on');
-window.addEventListener('resize',layout);
-pgs.forEach((s,i)=>{const c=s.querySelector('.crop'),fx=s.querySelector('.fx');c.onclick=()=>{s.classList.add('done');runFx(P[i].fx,fx,c)};const b=s.querySelector('[data-l]');if(b)b.onclick=()=>openLetters()});
-function runFx(t,fx,c){fx.className='fx';fx.innerHTML='';void fx.offsetWidth;
- if(t==='shine')fx.classList.add('shine');
- else if(t==='glow')fx.classList.add('glow');
- else if(t==='flick'){c.classList.remove('flick');void c.offsetWidth;c.classList.add('flick');fx.classList.add('glow')}
- else if(t==='bubbles'){for(let k=0;k<14;k++){const b=document.createElement('i');b.className='bub';b.style.left=(42+Math.random()*16)+'%';const s=3+Math.random()*4;b.style.width=b.style.height=s+'px';b.style.animationDelay=(Math.random()*1.6)+'s';fx.appendChild(b)}}
- else if(t==='snow'){for(let k=0;k<40;k++){const f=document.createElement('i');f.className='flake';f.style.left=Math.random()*100+'%';const s=2+Math.random()*3;f.style.width=f.style.height=s+'px';f.style.setProperty('--dx',(Math.random()*40-20)+'px');f.style.animationDuration=(3+Math.random()*3)+'s';f.style.animationDelay=(Math.random()*2)+'s';fx.appendChild(f)}}
+/* ===== interactive object pages ===== */
+const A={
+fox:[{b:'摸摸它',fx:'shine',s:[["Doucement, il est en platine.","轻点，它是铂金的。"],["Il te ressemble un peu : il fait semblant d'être sérieux.","它有点像你：装作很正经。"]]},
+     {b:'叫一声爸爸',fx:'warm',s:[["Encore une fois ?","再叫一次？"],["Je n'ai rien entendu. Encore.","我没听见。再叫一次。"],["Bon. J'ai entendu. Joyeux Noël, ma petite étoile.","好吧，听见了。圣诞快乐，我的小星星。"]]}],
+paper:[{b:'翻开报纸',fx:'pop',ex:1,s:[["Lis le titre. Lentement.","读标题。慢慢读。"],["Oui, c'est en première page. Oui, c'était nécessaire.","对，头版。对，有必要。"]]},
+     {b:'换个标题',fx:'shake',s:[["Proposition refusée. Ce titre est parfait.","提议驳回。这个标题完美。"],["Tu peux faire appel. Le juge, c'est moi.","你可以上诉。法官是我。"]]}],
+rose:[{b:'闻一闻',fx:'glow',s:[["Elle les coupe elle-même, à l'aube.","她每天清晨亲手剪的。"],["Elles sentent l'Angleterre. Et un peu le thé.","有英国的味道。还有一点红茶。"]]},
+     {b:'祖母的卡片',fx:'pop',ex:1,s:[["Ne crois pas tout ce qu'elle écrit.","她写的别全信。"],["… D'accord, crois tout.","……好吧，全信。"]]}],
+seal:[{b:'盖个印',fx:'shine',s:[["Appuie fort. Voilà : maintenant c'est officiel.","用力按。好了，现在正式生效。"],["Tu viens de signer un contrat : un câlin par jour.","你刚签了份合同：每天一个拥抱。"]]},
+     {b:'拆信',letters:1}],
+watch:[{b:'看时间',fx:'shine',ex:1,s:[["Paris, maintenant. Tu es là : c'est tout ce que je vérifie.","巴黎此刻。你在这儿，我只确认这个。"]]},
+     {b:'帮他上弦',fx:'pop',seq:1,s:[["Doucement. Trois tours suffisent.","轻一点。三圈就够。"],["Encore un.","再一圈。"],["Parfait. Elle tiendra jusqu'au Nouvel An.","完美。能撑到新年。"]]}],
+candle:[{b:'吹蜡烛',toggle:'dark',b2:'重新点上',fx:'pop',s:[["Fais un vœu d'abord… Voilà. Je ne demande rien.","先许愿……好了。我什么都不问。"]],s2:[["Je les rallume. Un vœu de plus ne coûte rien.","我再点上。多许一个愿不要钱。"]]}],
+mirror:[{b:'看不出来',fx:'shine',s:[["Merci. Tu mens très bien, c'est de famille.","谢谢。你撒谎撒得真好，家族遗传。"]]},
+     {b:'看得出来',fx:'shake',s:[["Je vais faire semblant de ne pas avoir entendu.","我假装没听见。"],["… Ça me donne l'air distingué, non ?","……显得有气质，对吧？"]]}],
+window:[{b:'开窗',fx:'snow',s:[["Sens ça : l'air de Paris quand il neige.","闻闻：下雪时巴黎的空气。"],["Deux minutes. Après, je referme : tu vas avoir froid.","两分钟。然后关上，你会冷。"]]},
+     {b:'穿上大衣',fx:'warm',s:[["Elle est trop grande pour toi. C'est parfait.","太大了。正好。"]]}],
+hearth:[{b:'摸摸袜子',fx:'shake',seq:1,s:[["C'est… rond.","是……圆的。"],["Non, ce n'est pas une orange.","不，不是橙子。"],["Bon : la clé de la maison du lac. On y va en janvier, tous les deux.","好吧：湖边小屋的钥匙。一月我们俩去。"]]},
+     {b:'添一块柴',fx:'warm',s:[["Voilà. Reste encore un peu.","好了。再坐一会儿。"]]}],
+champ:[{b:'碰杯',fx:'bubbles',s:[["Santé, ma fille.","干杯，我的女儿。"],["À toi. À cette année. À la prochaine.","敬你。敬今年。敬明年。"]]},
+     {b:'换热可可',fx:'shake',s:[["Je ne suis pas vexé. Du tout.","我没受伤。一点也没有。"],["Luen, un chocolat chaud. Avec de la chantilly. Beaucoup.","Luen，一杯热可可。加奶油。多加。"]]}],
+gift:[{b:'摇一摇',fx:'shake',s:[["Ça ne fait pas de bruit. C'est voulu.","不会响。故意的。"],["Indice : ce n'est pas un objet.","提示：不是一样东西。"]]},
+     {b:'拆开',fx:'glow',ex:1,s:[["Valable toute l'année. Et l'année suivante aussi.","全年有效。明年也有效。"]]}],
+sofa:[{b:'坐下',fx:'warm',s:[["Le plaid, sur les genoux. Comme ça.","毯子盖腿上。这样。"],["Je reste à côté. Je ne parle pas. Promis.","我坐旁边。不说话。保证。"]]},
+     {b:'让 Raymond 让座',fx:'pop',s:[["Il s'est levé avant même que je parle.","我还没开口他就起身了。"]]}],
+box:[{b:'拆信',letters:1},{b:'数一数',fx:'pop',s:[["Quatorze. J'ai compté deux fois.","十四封。我数了两遍。"]]}]
+};
+const EX={
+ paper:P[1].ex, rose:P[2].ex, gift:P[10].ex,
+ watch:'<div class="clock" id="clk">--:--:--<small>巴黎 · 此刻</small></div>'
+};
+const FXC={fox:'#e9edf3',paper:'#efe7d4',rose:'#fff',seal:'#d9dce2',watch:'#e5e8ee',candle:'#ffd68a',mirror:'#f1d9a0',window:'#ffffff',hearth:'#ffc27a',champ:'#f6e7b4',gift:'#c9d3e6',sofa:'#f1e6d0',box:'#e3e6ec'};
+let CL=[];const later=(f,t)=>{const id=setTimeout(f,t);CL.push(()=>clearTimeout(id))};const every=(f,t)=>{const id=setInterval(f,t);CL.push(()=>clearInterval(id))};
+const clean=()=>{CL.forEach(f=>f());CL=[]};
+const bd=$('#pgBd');let cur=0,lines=[],sl=0,typing=null;
+function openPage(i){cur=(i+P.length)%P.length;const p=P[cur];clean();
+ if(!st.seen[p.k]){st.seen[p.k]=1;save();scene.children[cur]&&scene.children[cur].classList.add('seen')}
+ lines=p.l.concat(p.a);sl=0;
+ const acts=(A[p.k]||[]).map((a,j)=>`<button data-j="${j}">${a.b}</button>`).join('');
+ const dts=lines.map((_,j)=>`<i${j?'':' class="on"'}></i>`).join('');
+ bd.innerHTML=`<div class="obj" id="ob"><div class="flt"><div class="tilt"><img src="p_${p.k}.jpg" alt="${p.t}" draggable="false" style="object-position:center ${p.k==='fox'?'30%':'center'}"><div class="lay" id="lay"></div><div class="glare"></div></div></div><div class="shd"></div><div class="fxl" id="fxl"></div></div>
+ <div class="tch" id="tch">轻 触 它</div>
+ <div class="ttl2"><h2>${p.t}</h2><i>${p.s}</i><hr></div>
+ <div class="say" id="say"><div class="fr" id="sFr"></div><div class="zh" id="sZh"></div><span class="nx"></span></div>
+ <div class="who"><span>— Gaspard de Valois</span><span class="dts" id="dts">${dts}</span></div>
+ <div class="acts">${acts}</div>
+ <div class="extra" id="ext">${EX[p.k]||''}</div>`;
+ $('#page').classList.add('on');$('#page').scrollTop=0;
+ type(lines[0]);
+ $('#say').onclick=()=>{if(typing){finish();return}nextLine()};
+ bindObj();
+ bd.querySelectorAll('.acts button').forEach(b=>b.onclick=()=>act(+b.dataset.j,b));
 }
+function setDots(){const ds=bd.querySelectorAll('#dts i');ds.forEach((d,j)=>d.classList.toggle('on',j===sl))}
+function nextLine(){sl=(sl+1)%lines.length;setDots();type(lines[sl])}
+let full=null;
+function type(l){const fr=$('#sFr'),zh=$('#sZh'),sy=$('#say');if(!fr)return;sy.classList.remove('ready');full=l;fr.textContent='';zh.textContent='';
+ let i=0,j=0;const F=l[0],Z=l[1];clearInterval(typing);
+ typing=setInterval(()=>{if(i<F.length){i+=2;fr.textContent=F.slice(0,i)}else if(j<Z.length){j++;zh.textContent=Z.slice(0,j)}else finish()},28);CL.push(()=>clearInterval(typing))}
+function finish(){clearInterval(typing);typing=null;if(!full)return;$('#sFr').textContent=full[0];$('#sZh').textContent=full[1];$('#say').classList.add('ready')}
+function say(l){sl=-1;setDots();type(l)}
+const cnt={};
+function act(j,btn){const p=P[cur],a=A[p.k][j];if(navigator.vibrate)navigator.vibrate(10);
+ if(a.letters){openLetters();return}
+ const key=p.k+j;cnt[key]=(cnt[key]||0);
+ if(a.toggle){const ob=$('#ob'),on=ob.classList.toggle(a.toggle);btn.textContent=on?a.b2:a.b;fx(on?'pop':'glow');say(on?a.s[0]:a.s2[0]);return}
+ const arr=a.s,l=a.seq?arr[Math.min(cnt[key],arr.length-1)]:arr[cnt[key]%arr.length];cnt[key]++;
+ if(a.ex){const e=$('#ext');if(!e.classList.contains('on')){e.classList.add('on');later(()=>e.scrollIntoView({behavior:'smooth',block:'center'}),300)}if(p.k==='watch')startClock()}
+ fx(a.fx);say(l)}
+function startClock(){const c=$('#clk');if(!c)return;const f=()=>{c.firstChild.nodeValue=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour12:false})};f();every(f,1000)}
+function fx(t){const ob=$('#ob');if(!ob)return;const lay=$('#lay'),fl=$('#fxl'),c=FXC[P[cur].k]||'#fff';
+ const ring=document.createElement('i');ring.className='ring';ring.style.borderColor=c;fl.appendChild(ring);later(()=>ring.remove(),950);
+ for(let k=0;k<7;k++){const s=document.createElement('b');const a=Math.random()*6.283,d=40+Math.random()*50;s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');s.style.background=c;s.style.boxShadow='0 0 6px '+c;fl.appendChild(s);later(()=>s.remove(),1200)}
+ const cls=t==='shake'?'fx-shake':t==='bubbles'?'fx-swing':'fx-pop';ob.classList.remove(cls);void ob.offsetWidth;ob.classList.add(cls);later(()=>ob.classList.remove(cls),1500);
+ if(t==='warm'){ob.classList.add('warm');later(()=>ob.classList.remove('warm'),2600)}
+ lay.className='lay';lay.innerHTML='';void lay.offsetWidth;
+ if(t==='shine')lay.classList.add('shine');
+ else if(t==='glow')lay.classList.add('glow');
+ else if(t==='bubbles'){for(let k=0;k<18;k++){const b=document.createElement('i');b.className='bub';b.style.left=(30+Math.random()*45)+'%';const s=3+Math.random()*4;b.style.width=b.style.height=s+'px';b.style.animationDelay=(Math.random()*1.4)+'s';lay.appendChild(b)}}
+ else if(t==='snow'){for(let k=0;k<44;k++){const f=document.createElement('i');f.className='flake';f.style.left=Math.random()*100+'%';const s=2+Math.random()*3;f.style.width=f.style.height=s+'px';f.style.setProperty('--dx',(Math.random()*40-20)+'px');f.style.animationDuration=(2.6+Math.random()*2.6)+'s';f.style.animationDelay=(Math.random()*1.8)+'s';lay.appendChild(f)}}
+ const tc=$('#tch');tc&&tc.classList.add('done')}
+const OFX={fox:'shine',paper:'shine',rose:'glow',seal:'shine',watch:'shine',candle:'glow',mirror:'shine',window:'snow',hearth:'glow',champ:'bubbles',gift:'shake',sofa:'glow',box:'shine'};
+function bindObj(){const o=$('#ob'),t=o.querySelector('.tilt');let rx=0,ry=0,drag=false,sx=0,sy=0,moved=false;
+ const setT=()=>{t.style.setProperty('--rx',rx+'deg');t.style.setProperty('--ry',ry+'deg');t.style.setProperty('--gx',(50+ry*3)+'%');t.style.setProperty('--gy',(30-rx*3)+'%')};
+ const down=e=>{const p=e.touches?e.touches[0]:e;drag=true;moved=false;sx=p.clientX;sy=p.clientY;o.classList.add('hold')};
+ const move=e=>{if(!drag)return;const p=e.touches?e.touches[0]:e;const dx=p.clientX-sx,dy=p.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;ry=Math.max(-12,Math.min(12,dx/8));rx=Math.max(-9,Math.min(9,-dy/10));setT()};
+ const up=()=>{if(!drag)return;drag=false;o.classList.remove('hold');rx=ry=0;t.style.transition='transform .7s ease-out,filter .9s';setT();later(()=>t.style.transition='',700);if(!moved){fx(OFX[P[cur].k]);if(typing)finish();else nextLine()}};
+ o.addEventListener('touchstart',down,{passive:true});o.addEventListener('touchmove',move,{passive:true});o.addEventListener('touchend',up);
+ o.addEventListener('mousedown',down);const mm=e=>move(e),mu=()=>up();window.addEventListener('mousemove',mm);window.addEventListener('mouseup',mu);CL.push(()=>{window.removeEventListener('mousemove',mm);window.removeEventListener('mouseup',mu)})}
+$('#pgClose').onclick=()=>{clean();$('#page').classList.remove('on')};
+$('#pgPrev').onclick=()=>openPage(cur-1);$('#pgNext').onclick=()=>openPage(cur+1);
+/* swipe between objects on the text area */
+(function(){let x0=null,y0=0;bd.addEventListener('touchstart',e=>{if(e.target.closest('#ob'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});bd.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)openPage(cur+(dx<0?1:-1))},{passive:true})})();
+
+/* ===== add to home screen ===== */
+let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)$('#instBtn').style.display='none';
+$('#instBtn').onclick=async e=>{e.stopPropagation();if(dip){dip.prompt();const r=await dip.userChoice.catch(()=>null);dip=null;if(r&&r.outcome==='accepted')$('#instBtn').style.display='none';return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inapp=/; wv\)|MicroMessenger|QQ\/|Weibo|Hark/i.test(navigator.userAgent);
+ $('#instTx').innerHTML=ios?'用 Safari 打开这个页面，点底部的分享按钮，选「添加到主屏幕」。桌面就会出现这个狐狸图标，点开是全屏的。':(inapp?'现在是在应用内打开的，先点右上角，选「在浏览器中打开」，用 Chrome 打开后再点这个「桌面」按钮。<br>或者 Chrome 右上角 ⋮ → 「添加到主屏幕」/「安装应用」。':'在 Chrome 里点右上角 ⋮，选「添加到主屏幕」或「安装应用」。桌面就会出现这个狐狸图标，点开是全屏的，没有地址栏。');
+ $('#instSh').classList.add('on')};
+$('#instOk').onclick=()=>$('#instSh').classList.remove('on');$('#instSh').onclick=e=>{if(e.target.id==='instSh')$('#instSh').classList.remove('on')};
 
 /* ===== letters ===== */
 const L=[
@@ -322,7 +433,7 @@ function centerIdx(){const m=car.scrollLeft+car.clientWidth/2;let b=0,bd=1e9;env
 function markC(){const c=centerIdx();envs.forEach((e,i)=>e.classList.toggle('c',i===c))}
 car.addEventListener('scroll',()=>requestAnimationFrame(markC),{passive:true});
 function scrollToEnv(i,smooth){const e=envs[i];car.scrollTo({left:e.offsetLeft+e.offsetWidth/2-car.clientWidth/2,behavior:smooth?'smooth':'auto'})}
-function openLetters(){$('#page').classList.remove('on');$('#letters').classList.add('on');requestAnimationFrame(()=>{envs.forEach(e=>e.classList.remove('open'));const i=st.lastL!=null?st.lastL:L.findIndex(x=>x.k==='reveil');scrollToEnv(i,false);markC()})}
+function openLetters(){$('#letters').classList.add('on');requestAnimationFrame(()=>{envs.forEach(e=>e.classList.remove('open'));const i=st.lastL!=null?st.lastL:L.findIndex(x=>x.k==='reveil');scrollToEnv(i,false);markC()})}
 $('#letBtn').onclick=openLetters;
 $('#lsClose').onclick=()=>$('#letters').classList.remove('on');
 envs.forEach((e,i)=>e.querySelector('.env').onclick=()=>{if(!e.classList.contains('c')){scrollToEnv(i,true);return}e.classList.add('open');setTimeout(()=>showLetter(i),1250)});
