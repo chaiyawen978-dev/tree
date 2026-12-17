@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>素笺 · 预览</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>html,body{margin:0;height:100%}#sheld{display:flex;flex-direction:column;height:100dvh}#chat{flex:1;overflow-y:auto}.flex-container{display:flex}
+/* 素笺 · 聊天页（证件卡风：珍珠白纸面、宋体、细线、字距） */
+
+:root{--sbg:#efefed;--scard:#fafaf8;--sline:#e3e3df;--sline2:#ecece8;--sink:#262626;--ssub:#8b8b86;--sfaint:#b3b3ad;--sacc:#4a4a48;--suser:#f2f3f4;
+--sserif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif}
+
+#sheld,#chat{background:var(--sbg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:none!important;box-shadow:none!important}
+#chat{padding:8px 0 16px!important;font-family:var(--sserif)!important}
+#chat *{text-shadow:none!important}
+
+/* 每条消息是一张卡片：头像+名字一行，正文占满整宽 */
+#chat .mes{display:grid!important;grid-template-columns:38px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:center!important;
+  background:var(--scard)!important;border:1px solid var(--sline)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(0,0,0,.03),0 6px 18px rgba(0,0,0,.035)!important;outline:none!important;
+  margin:10px 12px!important;padding:14px 16px 10px!important;width:auto!important;max-width:none!important;filter:none!important;backdrop-filter:none!important;position:relative}
+#chat .mes[is_user="true"]{background:var(--suser)!important}
+#chat .mes .mesAvatarWrapper{grid-column:1;grid-row:1;width:38px!important;margin:0!important;padding:0!important;display:block!important}
+#chat .mes .avatar{width:38px!important;height:38px!important;margin:0!important;padding:0!important;border:1px solid var(--sline)!important;border-radius:50%!important;box-shadow:0 0 0 3px var(--scard),0 0 0 4px var(--sline2)!important;background:#fff!important;overflow:hidden}
+#chat .mes .avatar img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important;border:none!important;box-shadow:none!important}
+#chat .mes .mesIDDisplay,#chat .mes .tokenCounterDisplay{display:none!important}
+#chat .mes .mes_block{display:contents!important}
+#chat .mes .mes_block>*{grid-column:1 / -1}
+
+/* 名字 + 时间 */
+#chat .mes .ch_name{grid-column:2!important;grid-row:1;margin:0!important;padding:0!important;min-height:0!important;background:none!important;border:none!important;align-items:center!important}
+#chat .mes .ch_name .alignItemsBaseline{align-items:baseline!important;gap:10px!important;flex-wrap:nowrap!important;min-width:0;flex:1}
+#chat .mes .name_text{font-family:var(--sserif)!important;font-size:18px!important;font-weight:600!important;letter-spacing:.32em!important;color:var(--sink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#chat .mes .timestamp{display:inline!important;margin-left:auto!important;font-family:var(--sserif)!important;font-size:11.5px!important;letter-spacing:.12em!important;color:var(--sfaint)!important;white-space:nowrap;opacity:1!important}
+#chat .mes .mes_buttons{color:var(--sfaint)!important;filter:none!important}
+#chat .mes .mes_button{color:var(--sfaint)!important}
+#chat .mes .mes_timer{display:none!important}
+
+/* 名字下方细分隔线 */
+#chat .mes .mes_text,#chat .mes .mes_reasoning_details{margin-top:12px!important}
+#chat .mes .mes_text{border-top:1px solid var(--sline2)!important;padding:12px 0 2px!important}
+
+/* 正文：完整清晰 */
+#chat .mes .mes_text{font-family:var(--sserif)!important;font-size:16.5px!important;line-height:1.9!important;color:var(--sink)!important;background:none!important;border-left:none!important;border-right:none!important;border-bottom:none!important;box-shadow:none!important;text-align:justify!important;letter-spacing:.02em;word-break:break-word}
+#chat .mes .mes_text p{margin:0 0 .7em!important}
+#chat .mes .mes_text p:last-child{margin-bottom:0!important}
+#chat .mes .mes_text em,#chat .mes .mes_text i{color:#6f6f6a!important;font-style:normal!important}
+#chat .mes .mes_text q{color:#3c3c3a!important;font-weight:600}
+#chat .mes .mes_text strong,#chat .mes .mes_text b{color:#111!important}
+#chat .mes .mes_text blockquote{border-left:2px solid var(--sline)!important;margin:6px 0!important;padding:0 0 0 12px!important;background:none!important;color:#5c5c58!important}
+#chat .mes .mes_text code{background:#f0f0ec!important;color:var(--sink)!important;border-radius:4px;border:none!important;font-size:.9em}
+#chat .mes .mes_text pre{background:#f4f4f1!important;border:1px solid var(--sline2)!important;border-radius:8px!important}
+#chat .mes .mes_text hr{border:none!important;border-top:1px dashed var(--sline)!important;margin:12px 0!important}
+#chat .mes .mes_text img,#chat .mes .mes_media_wrapper img{border-radius:8px!important;border:1px solid var(--sline)!important;max-width:100%!important}
+#chat .mes .mes_reasoning_details{background:#f4f4f1!important;border:1px solid var(--sline2)!important;border-radius:10px!important;color:var(--ssub)!important;font-size:14px!important}
+#chat .mes .mes_reasoning_details *{color:var(--ssub)!important;background:none!important}
+#chat .mes[is_system="true"] .mes_text{color:var(--ssub)!important;text-align:center!important}
+
+/* 翻页 */
+#chat .mes .swipe_left,#chat .mes .swipe_right{color:var(--sfaint)!important;filter:none!important}
+#chat .mes .swipes-counter{color:var(--sfaint)!important;font-family:var(--sserif)!important;letter-spacing:.1em}
+
+/* 输入栏：一张白卡 */
+#form_sheld{background:var(--sbg)!important;border:none!important;box-shadow:none!important;padding:6px 12px calc(10px + env(safe-area-inset-bottom))!important;backdrop-filter:none!important}
+#send_form{background:var(--scard)!important;border:1px solid var(--sline)!important;border-radius:14px!important;box-shadow:0 6px 18px rgba(0,0,0,.04)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-height:52px;padding:0 6px!important;margin:0!important;overflow:hidden}
+#nonQRFormItems{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:2px}
+#leftSendForm,#rightSendForm{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:2px;flex:0 0 auto!important;width:auto!important;height:auto!important}
+#options_button,#extensionsMenuButton{color:var(--ssub)!important;opacity:1!important;filter:none!important;font-size:18px!important;width:36px;height:42px;display:flex!important;align-items:center;justify-content:center}
+#send_textarea{flex:1 1 auto!important;min-width:0!important;resize:none!important;background:transparent!important;border:none!important;box-shadow:none!important;outline:none!important;color:var(--sink)!important;font-family:var(--sserif)!important;font-size:16px!important;letter-spacing:.04em;padding:14px 6px!important}
+#send_textarea::placeholder{color:var(--sfaint)!important;opacity:1}
+#mes_impersonate,#mes_continue{color:var(--sfaint)!important;filter:none!important}
+#send_but{width:38px;height:38px;border-radius:50%;background:var(--sacc)!important;color:#fafaf8!important;align-items:center;justify-content:center;font-size:14px!important;opacity:1!important;filter:none!important}
+#send_but:not(.displayNone){display:flex}
+#mes_stop{color:#a14a3c!important}
+</style>
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap"></head><body>
+<div id="sheld"><div id="chat"><div class="mes" is_user="false"><div class="mesAvatarWrapper"><div class="avatar"><img src="https://picsum.photos/id/1005/120/120"></div></div><div class="mes_block"><div class="ch_name flex-container"><div class="flex-container alignItemsBaseline"><span class="name_text">迟宵</span><small class="timestamp">2026.12.13 · 18:20</small></div></div><div class="mes_text"><p>十二月中旬的天暗得早，不到六点，白塔坊南口步行街两侧的银杏树便亮起了提前缠好的暖金色灯串。距离圣诞只剩十来天，临街面包房和花店的玻璃窗里早早挂出了松枝花环。</p><p>迟宵把车停在主干道外侧的泊位上，自己步行拐进了人流略疏的石板巷子。</p><p><q>“迟宵，这边。”</q></p><p>地铁口方向跑过来一道明快的身影。<em>她今天穿了件天蓝色的短款羽绒服，脖子上松松绕着一条浅灰针织围巾。</em></p></div></div></div><div class="mes" is_user="true"><div class="mesAvatarWrapper"><div class="avatar"><img src="https://picsum.photos/id/1027/120/120"></div></div><div class="mes_block"><div class="ch_name flex-container"><div class="flex-container alignItemsBaseline"><span class="name_text">沈眠馨</span><small class="timestamp">2026.12.13 · 18:24</small></div></div><div class="mes_text"><p>“下班过来一路挺顺利吧？我刚在前面看见新支了个炒栗子摊，还排着四五个人。”</p></div></div></div><div class="mes" is_user="false"><div class="mesAvatarWrapper"><div class="avatar"><img src="https://picsum.photos/id/1005/120/120"></div></div><div class="mes_block"><div class="ch_name flex-container"><div class="flex-container alignItemsBaseline"><span class="name_text">迟宵</span><small class="timestamp">2026.12.13 · 18:25</small></div></div><div class="mes_text"><p>他低头看了她一眼，把她歪掉的围巾往上拢了拢。</p><p><q>“走吧，去排。”</q></p></div></div></div></div>
+<div id="form_sheld"><div id="send_form"><div id="nonQRFormItems"><div id="leftSendForm"><div id="options_button" class="fa-solid fa-bars"></div></div><textarea id="send_textarea" rows="1" placeholder="写点什么……"></textarea><div id="rightSendForm"><div id="send_but" class="fa-solid fa-paper-plane"></div></div></div></div></div></div>
+</body></html>
