@@ -184,6 +184,11 @@ body.nolabels .hot span{color:transparent}
 .lnav{display:flex;justify-content:space-between;margin-top:26px;font-size:12px;letter-spacing:.26em;color:#6b6f79}
 .lnav button{padding:6px 2px}
 
+.bdset{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:-8px 0 6px;font-size:12px;letter-spacing:.2em;color:#7a7d86}
+.bdset select{appearance:none;-webkit-appearance:none;font:inherit;font-family:var(--serif);font-size:14px;letter-spacing:.05em;color:#2b3450;background:transparent;border:0;border-bottom:1px solid #b9bcc4;padding:3px 6px;border-radius:0;text-align:center}
+.bdleft{text-align:right;margin-bottom:18px;font-family:var(--serif);font-style:italic;font-size:12px;letter-spacing:.12em;color:#9a9ca3}
+.conf{position:absolute;top:0;width:6px;height:9px;opacity:.9;animation:cf 3.6s ease-in forwards;pointer-events:none}
+@keyframes cf{to{transform:translate(var(--dx),70vh) rotate(540deg);opacity:0}}
 /* install */
 #instSh{background:rgba(8,10,16,.6);z-index:60}
 #instSh .box{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#f7f3eb;border-radius:14px;padding:22px 20px 18px;color:#2a2f3b;font-size:14px;line-height:1.9}
@@ -426,6 +431,10 @@ const L=[
  {k:'sylv',d:'31 décembre',f:'Saint-Sylvestre',c:'跨年夜',e:'#0f1116',t:'#e3d6b8',edge:'rgba(210,185,130,.45)',s:['#e2c98f','#7d6431'],l1:'#c7a764',l2:'#0f1116',sb:'#2a2c33',pm:'#d8c393',
   p:[["Ma petite étoile,","我的小星星，"],["Dernière lettre de l'année. J'ai relu les autres avant de l'écrire.","今年最后一封信。写之前，我把前面的都重读了一遍。"],["J'ai beaucoup promis. J'ai presque tout tenu.","我许了很多诺言，差不多都做到了。"],["Pour l'année prochaine, je ne promets qu'une chose : être là quand tu te retourneras.","明年我只承诺一件事：你回头的时候，我在。"],["Le Salon est au frais. Pour une fois, c'est une occasion importante.","Salon 香槟冰着。难得一次，是真正的重要场合。"],["Bonne année, ma fille.","新年快乐，我的女儿。"]]}
 ];
+const MFR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function bdStr(){return st.bday?(st.bday.d===1?'1er':st.bday.d)+' '+MFR[st.bday.m-1]:'le jour de ta naissance'}
+function bdLeft(){if(!st.bday)return null;const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());let b=new Date(n.getFullYear(),st.bday.m-1,st.bday.d);if(b<t)b=new Date(n.getFullYear()+1,st.bday.m-1,st.bday.d);return Math.round((b-t)/864e5)}
+const BI=L.findIndex(x=>x.k==='anniv');L[BI].d=bdStr();
 const car=$('#car');
 car.innerHTML=L.map((x,i)=>`<div class="envW" data-i="${i}" style="--e:${x.e};--t:${x.t};--edge:${x.edge};--l1:${x.l1};--l2:${x.l2};--sb:${x.sb};--pm:${x.pm}"><div class="env"><div class="inPaper"></div><div class="liner"></div><div class="side"></div><div class="flap"></div><div class="edge"></div><svg class="seal" viewBox="0 0 100 100">${sealSVG(x.s[0],x.s[1],'e'+i)}</svg><div class="stamp"><div><span>${x.c}</span>${crestSVG('#f3efe6').replace('<svg','<svg')}<span>RF</span></div></div><div class="pm"><span>PARIS VIII</span><span style="font-size:8px;margin:2px 0">${x.d.length<14?x.d.toUpperCase():'VALOIS'}</span><span>RUE DE MONCEAU</span></div><div class="addr"><b>Mademoiselle de Valois</b><br>Valois Residence<br>rue de Monceau, Paris VIII<sup>e</sup></div></div><div class="envCap"><b>${x.f}</b><i>${x.c}${st.read[x.k]?' · 已读':''}</i></div></div>`).join('');
 const envs=[...car.children];
@@ -440,11 +449,20 @@ envs.forEach((e,i)=>e.querySelector('.env').onclick=()=>{if(!e.classList.contain
 let li=0;
 function showLetter(i){li=i;const x=L[i];st.read[x.k]=1;st.lastL=i;save();envs[i].querySelector('.envCap i').textContent=x.c+' · 已读';
  const sh=$('#sheet');sh.style.setProperty('--lh',x.sb);
- sh.innerHTML=`<div class="lhd">${crestSVG(x.sb)}<b>VALOIS</b><i>RUE DE MONCEAU · PARIS VIII</i></div><div class="ldate">${x.d} · ${x.f}</div><div class="lt">${x.p.map(([f,c])=>`<p><em>${f}</em><small>（${c}）</small></p>`).join('')}</div><div class="lsig">Papa<small>GASPARD DE VALOIS</small></div><svg class="lseal" viewBox="0 0 100 100">${sealSVG(x.s[0],x.s[1],'ls'+i)}</svg><div class="lnav"><button id="lPrev">${i>0?'上一封':''}</button><button id="lNext">${i<L.length-1?'下一封':''}</button></div>`;
- sh.scrollTop=0;$('#letter').classList.add('on');
+ sh.innerHTML=`<div class="lhd">${crestSVG(x.sb)}<b>VALOIS</b><i>RUE DE MONCEAU · PARIS VIII</i></div><div class="ldate">${x.d} · ${x.f}</div>${x.k==='anniv'?bdUI():''}<div class="lt">${x.p.map(([f,c])=>`<p><em>${f}</em><small>（${c}）</small></p>`).join('')}</div><div class="lsig">Papa<small>GASPARD DE VALOIS</small></div><svg class="lseal" viewBox="0 0 100 100">${sealSVG(x.s[0],x.s[1],'ls'+i)}</svg><div class="lnav"><button id="lPrev">${i>0?'上一封':''}</button><button id="lNext">${i<L.length-1?'下一封':''}</button></div>`;
+ sh.scrollTop=0;$('#letter').classList.add('on');if(x.k==='anniv')bindBd();
  $('#lPrev').onclick=()=>{if(li>0){envs[li].classList.remove('open');scrollToEnv(li-1,false);markC();showLetter(li-1)}};
  $('#lNext').onclick=()=>{if(li<L.length-1){envs[li].classList.remove('open');scrollToEnv(li+1,false);markC();showLetter(li+1)}};
 }
+function bdUI(){const m=st.bday?st.bday.m:'',d=st.bday?st.bday.d:'';const left=bdLeft();
+ const ms=Array.from({length:12},(_,i)=>`<option value="${i+1}"${m===i+1?' selected':''}>${i+1} 月</option>`).join('');
+ const ds=Array.from({length:31},(_,i)=>`<option value="${i+1}"${d===i+1?' selected':''}>${i+1} 日</option>`).join('');
+ return `<div class="bdset"><span>我的生日</span><select id="bdM"><option value="">月</option>${ms}</select><select id="bdD"><option value="">日</option>${ds}</select></div><div class="bdleft" id="bdLeft">${left==null?'选好日期，Papa 会记住':left===0?'就是今天。生日快乐。':'距离你的生日还有 '+left+' 天'}</div>`}
+function bindBd(){const f=()=>{const m=+$('#bdM').value,d=+$('#bdD').value;if(!m||!d)return;const max=new Date(2024,m,0).getDate();const dd=Math.min(d,max);st.bday={m,d:dd};save();L[BI].d=bdStr();
+ const pm=envs[BI].querySelector('.pm span:nth-child(2)');if(pm)pm.textContent=L[BI].d.length<14?L[BI].d.toUpperCase():'VALOIS';
+ $('#sheet .ldate').textContent=L[BI].d+' · '+L[BI].f;const l=bdLeft();$('#bdLeft').textContent=l===0?'就是今天。生日快乐。':'距离你的生日还有 '+l+' 天';if(l===0)bdCelebrate()};
+ $('#bdM').onchange=f;$('#bdD').onchange=f}
+function bdCelebrate(){const sh=$('#sheet');for(let k=0;k<26;k++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=['#c9ccd2','#e3d3a8','#2b3450','#f4f0e8'][k%4];c.style.animationDelay=Math.random()*1.2+'s';c.style.setProperty('--dx',(Math.random()*60-30)+'px');sh.appendChild(c);setTimeout(()=>c.remove(),4200)}}
 $('#lClose').onclick=()=>{$('#letter').classList.remove('on');setTimeout(()=>envs.forEach(e=>e.classList.remove('open')),400)};
 
 /* ===== snow (gentle) ===== */
@@ -464,6 +482,7 @@ document.addEventListener('click',function f(e){document.removeEventListener('cl
 
 /* ===== splash ===== */
 (function(){const s=$('#splash');let done=0;const go=()=>{if(done)return;done=1;s.classList.add('out');setTimeout(()=>s.remove(),1000)};s.addEventListener('click',go);setTimeout(go,3400)})();
+if(bdLeft()===0&&!sessionStorage.gdvBd){sessionStorage.gdvBd=1;setTimeout(()=>{openLetters();setTimeout(()=>{scrollToEnv(BI,false);markC();envs[BI].classList.add('open');setTimeout(()=>{showLetter(BI);bdCelebrate()},1250)},500)},4200)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
