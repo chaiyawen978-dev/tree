@@ -397,11 +397,11 @@ button{font-family:inherit;cursor:pointer}
 .fx-flicker img{animation:flk 1s steps(1)}
 @keyframes flk{0%{filter:brightness(1.8)}10%{filter:brightness(.6)}20%{filter:brightness(1.6) saturate(1.5)}35%{filter:brightness(.8)}50%{filter:brightness(1.4) drop-shadow(0 0 26px #a99bff)}}
 .o-him .tilt{transition:transform .7s}
-.o-him.alt .tilt,.o-him.alt.hold .tilt{transform:rotateY(180deg)}
+#pg.wc .o-him.alt .tilt{transform:rotateY(calc(180deg + var(--ry,0deg))) rotateX(var(--rx,0deg))}#pg.wc .o-him .tilt{transition:transform .7s}
 .o-him img{backface-visibility:hidden}
 .o-him .back{position:absolute;inset:3%;background:#fbfaf6;border-radius:3px;transform:rotateY(180deg);backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(60,45,30,.2);color:#4a4844;font-size:16px;line-height:2;text-align:center}
 .o-him .back span{margin-top:14px;font-size:13px;letter-spacing:.3em;color:#8d8a85}
-.o-book.alt .tilt{rotate:x 14deg}
+#pg.wc .o-book.alt .tilt{rotate:x 14deg}
 .fx-shimmer img{animation:shm 1.4s ease-out}
 @keyframes shm{30%{filter:brightness(1.35) saturate(1.2)}}
 .o-bridge img{border-radius:6px;max-height:none}
@@ -703,7 +703,7 @@ const send=()=>{const v=$('#dmi').value.trim();if(!v)return;$('#dmi').value='';a
 
 /* ===== lego shelf ===== */
 const SHELF=[[30,14,'左上那栋是第一个拼的。拼错了两块，一直没拆。','第一个'],[28,47,'这盆盆景拼了两个星期，直播间的人都看着我拼。','直播拼的'],[28,86,'这辆车是你出道那天拼完的。','那天拼的'],[74,60,'灯塔。……落日码头那边也有一座真的，下次带你去。','灯塔'],[74,18,'这一格还空着，给你留着。……以后你的周边也想摆这儿。我说的是官方周边。','空的那格']];
-function openShelf(){page('乐高架子','slow builds','<div style="position:relative;width:min(80vw,400px);margin:0 auto">'+hero('shelf')+SHELF.map((s,i)=>{const x=s[0],y=s[1];return '<button class="hs" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+s[3]+'"><span>'+s[3]+'</span></button>'}).join('')+'</div>'+lines(['休息日没事就拼这些。拼得慢，不着急。'],'shelf')+'<div class="tip">点架子上发光的地方</div>',b=>{$$('.hs',b).forEach(h=>h.onclick=()=>say('shelf',SHELF[h.dataset.i][2]))})}
+function openShelf(){page('乐高架子','slow builds','<div style="position:relative;width:min(80vw,400px);margin:0 auto">'+hero('shelf').replace('<!--T-->','')+SHELF.map((s,i)=>{const x=s[0],y=s[1];return '<button class="hs" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+s[3]+'"><span>'+s[3]+'</span></button>'}).join('')+'</div><!--T-->'+lines(['休息日没事就拼这些。拼得慢，不着急。'],'shelf')+'<div class="tip">点架子上发光的地方</div>',b=>{$$('.hs',b).forEach(h=>h.onclick=()=>say('shelf',SHELF[h.dataset.i][2]))})}
 
 /* ===== gift ===== */
 function openGift(){const xm=Date.now()>=XMAS;page('礼物','not yet',''+hero('gift')+''+lines([st.gOpen?'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”':(xm?'圣诞了。……拆吧。':'圣诞之前不许拆。')],'gift')+'<div class="acts"><button id="gs">'+(st.gOpen?'包回去':'摇一摇')+'</button><button id="go">拆开</button></div>',b=>{let sh=0;const o=$('.obj',b);o.id='gf';if(st.gOpen)o.classList.add('op');$('.tilt',o).insertAdjacentHTML('beforeend','<img class="iem" src="img/r_iem.webp" alt="">');b.addEventListener('objtap',()=>$('#gs').click());
