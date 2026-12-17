@@ -10,17 +10,17 @@
   --bg:#fbfbfb;--card:#ffffff;--soft:#f2f3f5;--line:#e6e6ea;--pill:#ebebee;
   --ink:#060607;--sub:#5c5e66;--faint:#9a9ca4;
   --blurple:#5865f2;--green:#23a55a;--yellow:#f0b232;--red:#f23f43;--gray:#80848e;
-  display:grid!important;grid-template-columns:68px minmax(0,1fr);grid-auto-rows:auto;column-gap:0;row-gap:0!important;
+  display:grid!important;grid-template-columns:68px minmax(0,1fr);grid-auto-rows:max-content;column-gap:0;row-gap:0!important;
   position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;
   padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;align-content:start;
   background:var(--bg)!important;border:none!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;opacity:1!important;
   font-family:"gg sans","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important;color:var(--ink)!important;text-shadow:none!important;
 }
-.welcomePanel.dc>*:not(.dc-rail){grid-column:2;min-width:0}
+.welcomePanel.dc>*:not(.dc-rail){grid-column:2;min-width:0;min-height:min-content}
 .welcomePanel.dc *{text-shadow:none!important}
 
 /* 左侧服务器栏 */
-.welcomePanel.dc .dc-rail{grid-column:1;grid-row:1/span 30;position:sticky;top:0;align-self:start;height:100vh;height:100dvh;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 24px;background:var(--soft);border-right:1px solid var(--line)}
+.welcomePanel.dc .dc-rail{position:fixed;top:0;left:0;bottom:0;width:68px;z-index:6;height:100vh;height:100dvh;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 24px;background:var(--soft);border-right:1px solid var(--line)}
 .welcomePanel.dc .dc-rail::-webkit-scrollbar{display:none}
 .welcomePanel.dc .dc-rail .ri{position:relative;width:48px;height:48px;flex:0 0 48px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .welcomePanel.dc .dc-rail .ri img,.welcomePanel.dc .dc-rail .home{width:48px;height:48px;border-radius:16px;object-fit:cover;display:block;transition:border-radius .2s}
@@ -49,19 +49,19 @@
 .welcomePanel.dc .dc-search input{width:100%;box-sizing:border-box;height:38px;border-radius:12px;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important;font:inherit;font-size:15px;padding:0 12px;outline:none;box-shadow:none!important}
 
 /* 动态卡片 */
-.welcomePanel.dc .dc-cards{display:flex;gap:10px;overflow-x:auto;padding:8px 14px 6px 16px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.welcomePanel.dc .dc-cards{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;min-height:122px;box-sizing:border-box;flex-shrink:0;padding:8px 14px 6px 16px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .welcomePanel.dc .dc-cards::-webkit-scrollbar{display:none}
-.welcomePanel.dc .dc-card{flex:0 0 78%;width:78%;max-width:320px;min-width:0;overflow:hidden;scroll-snap-align:start;display:flex;gap:12px;align-items:center;padding:10px;border-radius:22px;background:var(--soft);border:1px solid var(--line);cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.welcomePanel.dc .dc-card{flex:0 0 78%;width:78%;max-width:320px;min-width:0;min-height:106px;scroll-snap-align:start;display:flex;gap:12px;align-items:center;padding:10px;border-radius:22px;background:var(--soft);border:1px solid var(--line);cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .welcomePanel.dc .dc-card .cv{width:84px;height:84px;flex:0 0 84px;border-radius:16px;background-size:cover;background-position:center;position:relative;overflow:hidden}
 .welcomePanel.dc .dc-card .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(225,236,255,.72),rgba(255,255,255,.35))}
-.welcomePanel.dc .dc-card .ci{min-width:0;flex:1}
+.welcomePanel.dc .dc-card .ci{min-width:0;flex:1;overflow:hidden;padding:2px 0}
 .welcomePanel.dc .dc-card .ca{position:relative;width:34px;height:34px;margin-bottom:6px}
 .welcomePanel.dc .dc-card .ca img{width:34px;height:34px;border-radius:50%;object-fit:cover}
-.welcomePanel.dc .dc-card .cn{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.welcomePanel.dc .dc-card .cs{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.welcomePanel.dc .dc-card .cn{line-height:1.35;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.welcomePanel.dc .dc-card .cs{line-height:1.35;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 
 /* 列表 */
-.welcomePanel.dc .welcomeRecent{padding:4px 8px 8px 8px}
+.welcomePanel.dc .welcomeRecent{padding:4px 8px calc(96px + env(safe-area-inset-bottom)) 8px}
 .welcomePanel.dc .recentChatList{gap:2px!important}
 .welcomePanel.dc .recentChat{
   border:1px solid transparent!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important;
@@ -104,6 +104,7 @@
 .welcomePanel.dc .recentChat{position:relative!important}
 .welcomePanel.dc .chatActions{display:none!important;position:absolute;right:10px;top:50%;transform:translateY(-50%);gap:4px!important;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:3}
 .welcomePanel.dc .recentChat.dc-open .chatActions{display:flex!important}
+.welcomePanel.dc .recentChat.dc-open .tm{visibility:hidden}
 .welcomePanel.dc .chatActions .menu_button{width:34px;height:34px;min-height:0!important;padding:0!important;margin:0!important;border:none!important;box-shadow:none!important;border-radius:10px!important;background:transparent!important;color:var(--sub)!important;display:flex;align-items:center;justify-content:center;font-size:14px!important;filter:none!important}
 .welcomePanel.dc .chatActions .menu_button:active{background:var(--soft)!important}
 .welcomePanel.dc .chatActions .pinChat.active{color:var(--blurple)!important}
@@ -116,7 +117,7 @@
 .welcomePanel.dc .showMoreChats{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--sub)!important;width:100%;margin:2px 0 0!important;border-radius:12px!important}
 
 /* 底部个人栏 */
-.welcomePanel.dc .dc-me{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;margin:6px 10px calc(10px + env(safe-area-inset-bottom)) 10px;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.welcomePanel.dc .dc-me{position:fixed;left:78px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;margin:0;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .welcomePanel.dc .dc-me .ma{position:relative;width:46px;height:46px;flex:0 0 46px}
 .welcomePanel.dc .dc-me .ma img,.welcomePanel.dc .dc-me .ma .ph{width:46px;height:46px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--blurple);color:#fff;font-weight:700;font-size:18px}
 .welcomePanel.dc .dc-me .ma .st{background:var(--card)}
@@ -125,6 +126,9 @@
 .welcomePanel.dc .dc-me .mn i{font-size:13px;color:var(--sub)}
 .welcomePanel.dc .dc-me .ms{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .welcomePanel.dc .dc-me .bell{font-size:20px;color:var(--sub)}
+
+/* 全屏时隐藏酒馆输入栏等底部元素 */
+body.dc-full #form_sheld,body.dc-full #send_form,body.dc-full #movingDivs~#form_sheld{display:none!important}
 
 /* 收起状态：恢复原样标题 */
 .welcomePanel.dc.recentHidden{display:flex!important;position:relative!important;inset:auto!important;width:auto!important;height:auto!important;z-index:auto!important;border-radius:14px!important}
@@ -314,6 +318,7 @@
       if (!p.classList.contains('recentHidden')) freeAncestors(p);
     });
     restoreAncestors(false);
+    D.body.classList.toggle('dc-full', !!D.querySelector('.welcomePanel.dc:not(.recentHidden)'));
   }
 
   let queued = false;
@@ -334,6 +339,7 @@
   function cleanup() {
     obs.disconnect();
     restoreAncestors(true);
+    D.body.classList.remove('dc-full');
     D.removeEventListener('click', closeOpen, true);
     D.removeEventListener('touchstart', closeOpen, { capture: true });
     style.remove();
