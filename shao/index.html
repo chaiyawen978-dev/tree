@@ -557,6 +557,7 @@ button{font-family:inherit;cursor:pointer}
 .lnav button{border:1px solid #d4cfc6;background:rgba(255,255,255,.6);border-radius:18px;padding:8px 16px;font-size:13px;letter-spacing:.15em;color:#6a6660}
 .lp .att.sticky{display:block;margin:22px -6px -10px auto}
 .lp.inst .att{animation:none!important;opacity:1}
+#hint{animation:hfade 1.2s ease 5s forwards}@keyframes hfade{to{opacity:0;visibility:hidden}}
 </style>
 </head><body>
 <div id="wrap"><div id="scene"><div id="vign"></div></div></div>
@@ -634,7 +635,7 @@ bd:{t:'生日',d:'你的生日',bd:1,p:'又长大一岁了。\n\n今天你有行
 const ORDER=['eve','ny','val','spring','lantern','520','qixi','mid','xmas','bd'];
 function unlocked(k){return true}
 const lw=$('#lw'),lwIn=$('#lwIn');
-const PAPER={eve:['laid','photo'],ny:['kraft','ticket'],val:['lined','sticky'],spring:['red','packet'],lantern:['grid','sticky'],520:['torn','sticky'],qixi:['night','none'],mid:['kraft','stamp'],xmas:['score','photo'],bd:['post','sticky']};
+const PAPER={eve:['laid','none'],ny:['kraft','ticket'],val:['lined','sticky'],spring:['red','packet'],lantern:['grid','sticky'],520:['torn','sticky'],qixi:['night','none'],mid:['kraft','stamp'],xmas:['score','none'],bd:['post','sticky']};
 const TICK={ny:'跨年晚会 · 2027.01.01 · 00:00 · 内场 A区'};
 let curK=null;
 function envHTML(k,big){const l=L[k],th=TH[k];const dt=(l.date||'2026-12-24').replace(/-/g,'.');
@@ -821,7 +822,7 @@ const rend=()=>{$('#bk').innerHTML=P.map((t,i)=>'<div class="pgp'+(i<p?' turn':'
 $('#nx').onclick=()=>{if(p<P.length-1){p++;rend();if(p===P.length-1)say('book','“……看到了？”<br>他把脸转开了。“看到了就合上。”')}};$('#pv').onclick=()=>{if(p>0){p--;rend()}}})}
 
 /* ===== him ===== */
-function openHim(){page('邵景行','188cm · 景行之外',hero('him')+'<div id="hm"></div>',()=>himStep('root'))}
+function openHim(){page('邵景行','188cm · 景行之外','<div id="hm"></div>',()=>himStep('root'))}
 function himStep(stage){if(stage==='nm'){askName(()=>himStep('n1'));return}
 const R={
 root:['他靠在沙发上看你。<br>“看我干什么。”',[['想亲你','k1'],['我明天要和队友出去玩','j1'],['抱一下','h1'],['叫我一声','n1'],['你今天为什么不直播','l1']]],
