@@ -306,6 +306,39 @@ button{font-family:inherit;cursor:pointer}
 .giftw .rib{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
 .giftw.op .rib{opacity:0;pointer-events:none}
 .bigcd{font-family:Georgia,serif}
+/* ===== paper item pages (watercolor) ===== */
+#pg.paper{background:radial-gradient(ellipse at 50% 30%,#f6f5f2,#ebe9e5 75%);color:#3b3a38;font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif}
+#pg.paper .cls{position:absolute;z-index:6;right:22px;top:calc(18px + env(safe-area-inset-top));border:0;background:none;color:#8d8a85;font-size:17px;letter-spacing:.3em;font-family:inherit;padding:6px}
+#pg.paper .bd{padding:calc(70px + env(safe-area-inset-top)) 0 40px}
+#pg.paper .ill{width:min(78vw,380px);margin:3vh auto 0;position:relative}
+#pg.paper .ill img{display:block;width:100%;mix-blend-mode:multiply}
+#pg.paper .ttl2{text-align:center;margin-top:3vh}
+#pg.paper .ttl2 h2{font-size:30px;font-weight:400;letter-spacing:.35em;color:#3b3a38;text-indent:.35em}
+#pg.paper .ttl2 i{display:block;margin-top:10px;font-family:Georgia,"Times New Roman",serif;font-size:19px;color:#a3a09b;letter-spacing:.18em}
+#pg.paper .ttl2 hr{width:46px;border:0;border-top:1px solid #cfccc6;margin:22px auto 6px}
+#pg.paper .sayb{text-align:center;color:#3f3e3b;font-size:18px;line-height:2.1;padding:14px 34px 0;min-height:4.4em}
+#pg.paper .who{text-align:center;color:#a3a09b;font-size:15px;letter-spacing:.3em;padding:18px 0 0;display:flex;align-items:center;justify-content:center;gap:16px}
+#pg.paper .who span{display:inline-block;width:36px;border-top:1px solid #bdb9b3}
+#pg.paper .dts{display:flex;gap:10px;justify-content:center;margin-top:18px}
+#pg.paper .dts i{width:6px;height:6px;border-radius:50%;background:#d6d3ce}#pg.paper .dts i.on{background:#6f6c67}
+#pg.paper .tch{text-align:center;color:#c2bfb9;font-size:14px;letter-spacing:.5em;margin:26px 0 20px;text-indent:.5em}
+#pg.paper .acts{padding:22px 26px 0}
+#pg.paper .acts button{background:transparent;border:1px solid #cfcbc4;color:#6a6762;border-radius:24px;font-family:inherit;letter-spacing:.25em;font-size:14px}
+#pg.paper .acts button:active{background:#e2dfda}
+#pg.paper .cd div{border-color:#d9d5cf;background:rgba(255,255,255,.4)}#pg.paper .cd b{color:#3b3a38}#pg.paper .cd span{color:#a3a09b}
+#pg.paper .game{background:#f7f6f3;border:1px solid #dcd8d2;color:#46443f;font-family:inherit}
+#pg.paper .game .opts button{background:#fff;border-color:#d6d2cb;color:#46443f;font-family:inherit}
+#pg.paper .wrist .ch{border-color:#9aa1a8}
+#pg.paper .stage .ttl{color:#7fb0dd;text-shadow:0 0 12px #fff}
+#pg.paper .bs{aspect-ratio:1/1;width:min(78vw,380px);margin:3vh auto 0;background:none;border:0;box-shadow:none}
+#pg.paper .bs .v{mix-blend-mode:multiply;object-fit:contain}
+#pg.paper .bs .pl{background:rgba(60,70,90,.45)}
+#pg.paper .live{width:calc(100% - 40px);margin:20px;border-radius:14px}
+#pg.paper .book{margin-top:20px}
+#pg.paper input{color:#3b3a38}
+
+#pg.paper .cup,#pg.paper .steam,#pg.paper .wrist{position:absolute!important;width:0!important;height:0!important;overflow:hidden;opacity:0;margin:0!important}
+#pg.paper .book .pg,#pg.paper .book .page{box-shadow:0 6px 18px rgba(0,0,0,.08)}
 </style>
 </head><body>
 <div id="wrap"><div id="scene"><div id="vign"></div></div></div>
@@ -333,13 +366,13 @@ function bg(x,y,z,a){const bw=z*100,bh=bw*(H/W)*a;const bx=(x*bw/100-50)/(bw-100
 let CLEAN=[];const later=(f,t)=>{const id=setTimeout(f,t);CLEAN.push(()=>clearTimeout(id));return id};const every=(f,t)=>{const id=setInterval(f,t);CLEAN.push(()=>clearInterval(id));return id};
 function cleanup(){CLEAN.forEach(f=>f());CLEAN=[]}
 const pg=$('#pg');
-function page(t,en,html,init){cleanup();pg.ontouchstart=pg.ontouchend=null;pg.innerHTML='<div class="hd"><button class="glass" id="pgB">‹</button><div class="tt"><b>'+t+'</b><i>'+en+'</i></div></div><div class="bd" id="pgBd">'+html+'</div>';pg.classList.add('on');$('#pgB').onclick=closePage;init&&init($('#pgBd'))}
-function closePage(){cleanup();pg.ontouchstart=pg.ontouchend=null;pg.classList.remove('on');pg.innerHTML=''}
-function hero(n,cls){return '<div class="hero '+(cls||'')+'"><img src="img/'+n+'.jpg" alt=""></div>'}
+function page(t,en,html,init){cleanup();pg.ontouchstart=pg.ontouchend=null;const T='<div class="ttl2"><h2>'+t.split('').join(' ')+'</h2><i>'+en.split('').join(' ').replace(/   /g,'  ')+'</i><hr></div>';html=html.indexOf('<!--T-->')>=0?html.replace('<!--T-->',T):T+html;pg.className='on paper';pg.innerHTML='<button class="cls" id="pgB">关 闭</button><div class="bd" id="pgBd">'+html+'<div class="tch">轻 触 它</div></div>';$('#pgB').onclick=closePage;init&&init($('#pgBd'))}
+function closePage(){cleanup();pg.ontouchstart=pg.ontouchend=null;pg.className='';pg.innerHTML=''}
+function hero(n,cls){return '<div class="ill '+(cls||'')+'"><img src="img/w_'+n+'.jpg" alt=""></div><!--T-->'}
 // a cycling line block
-function lines(arr,key){const i=(st['i_'+key]||0)%arr.length;return '<div class="sayb" data-k="'+key+'">'+arr[i]+'</div><div class="who">— 邵景行</div>'}
+function lines(arr,key){const i=(st['i_'+key]||0)%arr.length,n=Math.min(arr.length,6);let d='';for(let j=0;j<n;j++)d+='<i'+(j===i%n?' class="on"':'')+'></i>';return '<div class="sayb" data-k="'+key+'">'+arr[i]+'</div><div class="who"><span></span>邵 景 行</div><div class="dts" data-k="'+key+'">'+d+'</div>'}
 function bindLines(root,arr,key){const s=$('.sayb[data-k="'+key+'"]',root);if(!s)return;s.parentElement.addEventListener('click',e=>{if(e.target.closest('button,input,.nocycle'))return;nextLine(arr,key)})}
-function nextLine(arr,key,fixed){const s=$('.sayb[data-k="'+key+'"]');if(!s)return;let t;if(fixed!=null)t=fixed;else{st['i_'+key]=((st['i_'+key]||0)+1)%arr.length;save();t=arr[st['i_'+key]]}s.style.opacity=0;setTimeout(()=>{s.innerHTML=t;s.style.opacity=1},200)}
+function nextLine(arr,key,fixed){const s=$('.sayb[data-k="'+key+'"]');if(!s)return;let t;if(fixed!=null)t=fixed;else{st['i_'+key]=((st['i_'+key]||0)+1)%arr.length;save();t=arr[st['i_'+key]]}s.style.opacity=0;if(fixed==null){const ds=$$('.dts[data-k="'+key+'"] i');ds.forEach((x,j)=>x.classList.toggle('on',j===st['i_'+key]%ds.length))}setTimeout(()=>{s.innerHTML=t;s.style.opacity=1},200)}
 function say(key,t){nextLine(null,key,t)}
 function askName(cb){const nm=$('#nm'),inp=$('#nmIn');inp.value=NAME();nm.classList.add('on');setTimeout(()=>inp.focus(),50);
 $('#nmOk').onclick=()=>{const v=inp.value.trim();if(v){st.name=v;save()}nm.classList.remove('on');cb&&cb()};
@@ -429,7 +462,7 @@ cal:{19:'她的打歌舞台。我在家看直播，镜头给了她两次，第�
 songs:[['Melting','FLOE'],['冰点','FLOE'],['First Snow','FLOE'],['回头','FLOE · 她的 solo']]};
 function phoneTime(){const d=nowCN();return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')}
 function phoneDate(){const d=nowCN();return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 星期'+'日一二三四五六'[d.getUTCDay()]}
-function phonePage(dark,init){cleanup();pg.innerHTML='<div class="fp'+(dark?' dk':'')+'" id="scr"></div><button class="hbar'+(dark?' lt':'')+'" id="hb" aria-label="主屏幕"></button><div class="toast" id="tst"></div>';pg.classList.add('on');init();
+function phonePage(dark,init){cleanup();pg.className='';pg.innerHTML='<div class="fp'+(dark?' dk':'')+'" id="scr"></div><button class="hbar'+(dark?' lt':'')+'" id="hb" aria-label="主屏幕"></button><div class="toast" id="tst"></div>';pg.classList.add('on');init();
 let y0=null;const hb=$('#hb');hb.onclick=homeBar;pg.ontouchstart=e=>{const t=e.touches[0];y0=t.clientY>innerHeight-60?t.clientY:null};pg.ontouchend=e=>{if(y0!=null&&y0-e.changedTouches[0].clientY>40)homeBar();y0=null}}
 function toast(t){const s=$('#tst');if(!s)return;s.textContent=t;s.classList.add('on');later(()=>s&&s.classList.remove('on'),2200)}
 function homeBar(){const v=$$('#scr .av');if(v.length){v[v.length-1].remove();return}closePage()}
@@ -462,12 +495,12 @@ $('button',ip).onclick=send;$('input',ip).onkeydown=e=>{if(e.key==='Enter')send(
 setTimeout(()=>box.scrollTop=1e6,30)}
 
 /* ===== black phone ===== */
-const BL=['……这个不行。','工作用的。真的。','密码不告诉你。……不是你生日。','里面没什么好看的。','……你非要看？','行。提示一下：今天几号。'];
+const BL=['……这个不行。','工作用的。真的。','密码不告诉你。……很简单的。','里面没什么好看的。','……你非要看？','……提示：四个零。'];
 function openBlack(){phonePage(true,()=>{if(st.bu)bkHome();else bkLock()})}
-function bkLock(){const s=$('#scr');let code='';s.innerHTML=SBAR()+'<div class="bkl"><div class="bkc">'+svg('lock')+'</div><div class="bkt">输入密码</div><div class="dots4">'+'<i></i>'.repeat(4)+'</div><div class="bks" id="ks">他的声音从旁边传来：“……那个你别动。”</div><div class="kp">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button>'+n+'</button>').join('')+'<button class="tx" data-x="c">取消</button><button>0</button><button class="tx" data-x="d">删除</button></div></div>';
+function bkLock(){const s=$('#scr');let code='';s.innerHTML=SBAR()+'<div class="bkl"><div class="bkc">'+svg('lock')+'</div><div class="bkt">输入密码</div><div class="dots4">'+'<i></i>'.repeat(4)+'</div><div class="bks" id="ks">密码是 0000 · 他的声音从旁边传来：“……那个你别动。”</div><div class="kp">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button>'+n+'</button>').join('')+'<button class="tx" data-x="c">取消</button><button>0</button><button class="tx" data-x="d">删除</button></div></div>';
 const dots=$$('.dots4 i',s);const upd=()=>dots.forEach((d,i)=>d.classList.toggle('f',i<code.length));
 $$('.kp button',s).forEach(b=>b.onclick=()=>{const x=b.dataset.x;if(x==='d'){code=code.slice(0,-1);upd();return}if(x==='c'){closePage();return}if(code.length>=4)return;code+=b.textContent;upd();
-if(code.length===4){setTimeout(()=>{if(code==='1224'){st.bu=1;save();bkHome();toast('“……你真猜到了。那就看吧。”')}else{const k=$('.bkl',s);k.classList.add('shake');st.bt=(st.bt||0)+1;save();$('#ks').textContent='“'+BL[Math.min(st.bt-1,BL.length-1)]+'”';setTimeout(()=>{k.classList.remove('shake');code='';upd()},450)}},200)}})}
+if(code.length===4){setTimeout(()=>{if(code==='0000'){st.bu=1;save();bkHome();toast('“……你真猜到了。那就看吧。”')}else{const k=$('.bkl',s);k.classList.add('shake');st.bt=(st.bt||0)+1;save();$('#ks').textContent='“'+BL[Math.min(st.bt-1,BL.length-1)]+'”';setTimeout(()=>{k.classList.remove('shake');code='';upd()},450)}},200)}})}
 function bkHome(){const s=$('#scr');s.innerHTML=SBAR()+'<div class="bkh"><div class="hclk">'+phoneTime()+'</div><div class="hdt">这部手机几乎是空的</div></div><div class="apps">'+[['账号','user','ac'],['相册','photo','al'],['备忘录','note','nt']].map(a=>'<button class="app dk" data-a="'+a[2]+'"><i class="ico" style="background:linear-gradient(160deg,#2a3542,#141b23)">'+svg(a[1])+'</i><span>'+a[0]+'</span></button>').join('')+'</div>';
 $$('.app',s).forEach(b=>b.onclick=()=>{const a=b.dataset.a;
 if(a==='ac'){if(!st.bk0t){st.bk0t=Date.now();save()}const left=Math.max(0,7-Math.floor((Date.now()-st.bk0t)/864e5));const v=appView('账号','<div class="acc"><div class="acci">'+svg('trash')+'</div><b>账号注销申请已提交</b><span>冷静期剩余 '+left+' 天</span><button id="rv">撤销注销</button><p id="rvn"></p></div>',true);$('#rv',v).onclick=()=>{$('#rvn',v).textContent='他把手机拿过去，按了返回：“不撤。以后用不上了。”'}}
@@ -482,7 +515,7 @@ $('#put').onclick=()=>{h.style.transition='filter 1.2s';h.style.filter='brightne
 /* ===== lego stage ===== */
 const LEGO=['拼了三个晚上。舞台照着《Melting》那一版搭的，灯是我自己改的冰蓝色。','中间那个小人是你。……C位，当然是你。','其他几个我没拼。零件不够。——真的不够。','下次打歌换舞台，我再拼一个新的。'];
 const CHEERS=['啊啊啊啊C位！！','Melting 我的神','冰蓝色好美','回头杀来了','这是谁的舞台','FLOE 出道快乐','妈妈我恋爱了','（某位不知名网友）：好看。'];
-function openLego(){page('乐高小舞台','Melting, in bricks','<div class="stage" id="sg">'+hero('lego')+'<div class="tint" id="tn"></div><div class="beam" style="left:15%"></div><div class="beam b2" style="left:55%"></div><div class="ttl">MELTING</div></div>'+lines(LEGO,'lego')+'<div class="acts"><button id="lc">换灯光</button><button id="sh">开演</button><button id="mf">戳一下小人</button></div>',b=>{bindLines(b,LEGO,'lego');const cols=['transparent','#4aa3ff','#b07cff','#ff6fa8','#ffd36b'];let ci=0;
+function openLego(){page('乐高小舞台','Melting, in bricks','<div class="stage" id="sg">'+hero('lego').replace('<!--T-->','')+'<div class="tint" id="tn"></div><div class="beam" style="left:15%"></div><div class="beam b2" style="left:55%"></div><div class="ttl">MELTING</div></div><!--T-->'+lines(LEGO,'lego')+'<div class="acts"><button id="lc">换灯光</button><button id="sh">开演</button><button id="mf">戳一下小人</button></div>',b=>{bindLines(b,LEGO,'lego');const cols=['transparent','#4aa3ff','#b07cff','#ff6fa8','#ffd36b'];let ci=0;
 $('#lc').onclick=()=>{ci=(ci+1)%cols.length;const t=$('#tn');t.style.background=cols[ci];t.style.opacity=ci?'.55':'0';say('lego',ci===1?'冰蓝色。默认就是这个。':ci===4?'暖光也好看。……但还是冰蓝色最好看。':'换吧，都给你调。')};
 $('#sh').onclick=()=>{const sg=$('#sg');sg.classList.remove('show');void sg.offsetWidth;sg.classList.add('show');let n=0;const add=()=>{const d=document.createElement('div');d.className='cheer';d.textContent=CHEERS[n++%CHEERS.length];d.style.top=(8+Math.random()*70)+'%';d.style.animationDuration=(4+Math.random()*2)+'s';sg.appendChild(d);later(()=>d.remove(),6500)};const id=every(add,450);later(()=>{clearInterval(id);sg.classList.remove('show')},6000);say('lego','灯亮了。<br>“这一段我在家里看了很多遍。……你转身的时候。”')};
 $('#mf').onclick=()=>{say('lego',['“别戳她。……她是我的。”','“小人戳不坏。你也是。”','“你自己戳自己，好玩吗。”'][Math.floor(Math.random()*3)])}})}
@@ -502,7 +535,7 @@ else{st.chainOn=1;save();$('#wr').classList.add('done');$('#cl').textContent='�
 
 /* ===== big screen ===== */
 const SCR=['那天在蓝鲸等人，大屏在放你们的出道预告。最后你回头的那一下，我站着看完了三遍。','回家把你所有的物料都搜了一遍。……这件事你知道就行，别说出去。','以前我觉得自己什么都不缺。原来是还没遇到。','现在不用看屏幕了。你就在这儿。'];
-function openScreen(){page('蓝鲸的大屏','the first frame','<div class="bs" id="bs"><img class="v" src="img/screen.jpg" alt=""><div class="cap" id="cp"></div><button class="pl" id="pl">▶</button></div>'+lines(SCR,'scr')+'<div class="acts"><button id="rp">重播</button></div>',b=>{bindLines(b,SCR,'scr');
+function openScreen(){page('蓝鲸的大屏','the first frame','<div class="bs" id="bs"><img class="v" src="img/w_screen.jpg" alt=""><div class="cap" id="cp"></div><button class="pl" id="pl"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></button></div><!--T-->'+lines(SCR,'scr')+'<div class="acts"><button id="rp">重播</button></div>',b=>{bindLines(b,SCR,'scr');
 const play=()=>{const bs=$('#bs'),cp=$('#cp');$('#pl').style.display='none';bs.classList.remove('play');void bs.offsetWidth;bs.classList.add('play');const caps=['FLOE','DEBUT TRAILER','M E L T I N G','—— 回头 ——'];caps.forEach((c,i)=>{later(()=>{cp.style.opacity=0;later(()=>{cp.textContent=c;cp.style.opacity=1},300)},i*1500)});later(()=>{cp.style.opacity=0;say('scr','路过的人都走了，他还站在原地。<br>“……就是这一帧。”')},6200)};
 $('#pl').onclick=play;$('#rp').onclick=play})}
 
@@ -522,12 +555,12 @@ function bookPages(){return ['他在扉页写了日期：2026.12.24\n\n下面一
 '第 112 页：\n\n<u>“后来下雪了。我们都没有带伞，就那样走了很久。”</u>\n\n旁边：想和你这样走一次。不用很久。',
 '最后一页夹着书签。\n\n书签背面是他的字，写得很端正：\n\n“'+esc(NAME())+'：\n我不太会说。\n那就每年送你一本书，\n替我说。\n—— 阿行”']}
 const BOOKL=['落日码头那家独立书店，我休息日常去。','这本是给你挑的。书签上写了字，你自己翻。','写的什么我不念。念出来就不值钱了。','看到哪页了？别折角，书签就是给你用的。'];
-function openBook(){page('旧书和书签','Sunset Pier bookshop','<div class="book" id="bk"></div>'+lines(BOOKL,'book')+'<div class="acts"><button id="pv">上一页</button><button id="nx">翻页</button></div>',b=>{bindLines(b,BOOKL,'book');let p=0;const P=bookPages();
+function openBook(){page('旧书和书签','Sunset Pier bookshop',hero('book')+'<div class="book" id="bk"></div>'+lines(BOOKL,'book')+'<div class="acts"><button id="pv">上一页</button><button id="nx">翻页</button></div>',b=>{bindLines(b,BOOKL,'book');let p=0;const P=bookPages();
 const rend=()=>{$('#bk').innerHTML=P.map((t,i)=>'<div class="pgp'+(i<p?' turn':'')+'" style="z-index:'+(P.length-i)+'">'+t+'<div class="pn">'+(i+1)+' / '+P.length+'</div></div>').join('')+(p===P.length-1?'<div class="bm" style="z-index:10">景行之外</div>':'')};rend();
 $('#nx').onclick=()=>{if(p<P.length-1){p++;rend();if(p===P.length-1)say('book','“……看到了？”<br>他把脸转开了。“看到了就合上。”')}};$('#pv').onclick=()=>{if(p>0){p--;rend()}}})}
 
 /* ===== him ===== */
-function openHim(){page('邵景行','188cm · 景行之外',hero('room')+'<div id="hm"></div>',()=>himStep('root'))}
+function openHim(){page('邵景行','188cm · 景行之外',hero('him')+'<div id="hm"></div>',()=>himStep('root'))}
 function himStep(stage){if(stage==='nm'){askName(()=>himStep('n1'));return}
 const R={
 root:['他靠在沙发上看你。<br>“看我干什么。”',[['想亲你','k1'],['我明天要和队友出去玩','j1'],['抱一下','h1'],['叫我一声','n1'],['你今天为什么不直播','l1']]],
@@ -549,20 +582,20 @@ const r=R[stage];$('#hm').innerHTML='<div class="sayb fade">'+r[0]+'</div><div c
 
 /* ===== window countdown ===== */
 const XMAS=Date.parse('2026-12-25T00:00:00+08:00');
-function openBridge(){page('窗外的清溪河','until christmas',hero('wp')+'<div class="cd"><div><b id="cD">0</b><span>天</span></div><div><b id="cH">00</b><span>时</span></div><div><b id="cM">00</b><span>分</span></div><div><b id="cS">00</b><span>秒</span></div></div><div class="tip" id="cT">距 2026 年 12 月 25 日零点</div>'+lines(['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br')+'<div style="height:30px"></div>',b=>{bindLines(b,['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br');const tick=()=>{const d=XMAS-Date.now(),p=n=>String(n).padStart(2,'0');if(!$('#cD'))return;if(d<=0){$('#cT').textContent='圣诞快乐。零点的时候，我在你旁边。';return}const s=Math.floor(d/1000);$('#cD').textContent=Math.floor(s/86400);$('#cH').textContent=p(Math.floor(s%86400/3600));$('#cM').textContent=p(Math.floor(s%3600/60));$('#cS').textContent=p(s%60)};tick();every(tick,1000)})}
+function openBridge(){page('窗外的清溪河','until christmas',hero('bridge')+'<div class="cd"><div><b id="cD">0</b><span>天</span></div><div><b id="cH">00</b><span>时</span></div><div><b id="cM">00</b><span>分</span></div><div><b id="cS">00</b><span>秒</span></div></div><div class="tip" id="cT">距 2026 年 12 月 25 日零点</div>'+lines(['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br')+'<div style="height:30px"></div>',b=>{bindLines(b,['江对面是老城区，我爸妈家就在那边。','大桥的灯今晚亮到两点。雪一直没停。','今晚哪儿都不用去，也不用营业。就在这儿。','零点的时候，我在你旁边。'],'br');const tick=()=>{const d=XMAS-Date.now(),p=n=>String(n).padStart(2,'0');if(!$('#cD'))return;if(d<=0){$('#cT').textContent='圣诞快乐。零点的时候，我在你旁边。';return}const s=Math.floor(d/1000);$('#cD').textContent=Math.floor(s/86400);$('#cH').textContent=p(Math.floor(s%86400/3600));$('#cM').textContent=p(Math.floor(s%3600/60));$('#cS').textContent=p(s%60)};tick();every(tick,1000)})}
 
 /* ===== live room ===== */
 const DM=['行哥呢？？','说好的周三五日八点呢','今天平安夜啊','停播一天？？','行哥是不是谈恋爱了','楼上别造谣','请假理由：陪人。陪谁！！','我一个人过圣诞你也不播','好好好 我们自己过','行哥圣诞快乐','这是我第一次见他停播','（房管已禁言该用户）','明天补播吗','早点休息～'];
 const LVL=['弹幕在刷什么，我没看。……好吧，看了一眼。','“谈恋爱了”那条，房管禁言了。不是因为说错了。','停播一天掉不了多少粉。掉了也没关系。','嗯。陪你。'];
-function openLive(){page('直播间','offline tonight','<div class="live" id="lv"><div class="top"><div class="a"></div><div><b>景行之外</b><br><small style="opacity:.7">关注 1.3M</small></div><div class="f">在线 0</div></div><div class="off"><b>未开播</b>今晚停播一天<br><span style="font-size:12px;opacity:.7">请假理由：陪人</span></div></div><div class="pinb">主播公告：今晚停播一天，明天照常。大家圣诞快乐，早点休息。</div><div class="send"><input id="dmi" placeholder="发一条弹幕…" maxlength="30"><button id="dms">发送</button></div>'+lines(LVL,'live')+'<div style="height:30px"></div>',b=>{bindLines(b,LVL,'live');const lv=$('#lv');let n=0;const add=(t,mine)=>{const d=document.createElement('div');d.className='dm2'+(mine?' mine':'');d.textContent=t;d.style.top=(16+Math.random()*72)+'%';d.style.animationDuration=(5+Math.random()*3)+'s';lv.appendChild(d);later(()=>d.remove(),8500)};add(DM[0]);every(()=>add(DM[++n%DM.length]),750);
+function openLive(){page('直播间','offline tonight',hero('live')+'<div class="live" id="lv"><div class="top"><div class="a"></div><div><b>景行之外</b><br><small style="opacity:.7">关注 1.3M</small></div><div class="f">在线 0</div></div><div class="off"><b>未开播</b>今晚停播一天<br><span style="font-size:12px;opacity:.7">请假理由：陪人</span></div></div><div class="pinb">主播公告：今晚停播一天，明天照常。大家圣诞快乐，早点休息。</div><div class="send"><input id="dmi" placeholder="发一条弹幕…" maxlength="30"><button id="dms">发送</button></div>'+lines(LVL,'live')+'<div style="height:30px"></div>',b=>{bindLines(b,LVL,'live');const lv=$('#lv');let n=0;const add=(t,mine)=>{const d=document.createElement('div');d.className='dm2'+(mine?' mine':'');d.textContent=t;d.style.top=(16+Math.random()*72)+'%';d.style.animationDuration=(5+Math.random()*3)+'s';lv.appendChild(d);later(()=>d.remove(),8500)};add(DM[0]);every(()=>add(DM[++n%DM.length]),750);
 const send=()=>{const v=$('#dmi').value.trim();if(!v)return;$('#dmi').value='';add(v,1);later(()=>say('live','他凑过来看了一眼你发的弹幕。<br>“「'+esc(v)+'」……你也来凑热闹。”<br>然后把你手机扣下了。'),900)};$('#dms').onclick=send;$('#dmi').onkeydown=e=>{if(e.key==='Enter')send()}})}
 
 /* ===== lego shelf ===== */
-const SHELF=[[33,40,'左边那栋是第一个拼的。拼错了两块，一直没拆。','第一个'],[68,36,'这栋拼了两个星期，直播间的人都看着我拼。','直播拼的'],[45,62,'书。大部分是落日码头那家买的。','书'],[82,64,'这一层还空着一半，给你留着。……以后你的周边也想摆这儿。我说的是官方周边。','空的那层']];
+const SHELF=[[50,42,'左边那栋是第一个拼的。拼错了两块，一直没拆。','第一个'],[38,24,'这栋拼了两个星期，直播间的人都看着我拼。','直播拼的'],[70,72,'书。大部分是落日码头那家买的。','书'],[52,64,'这一层还空着一半，给你留着。……以后你的周边也想摆这儿。我说的是官方周边。','空的那层']];
 function openShelf(){page('乐高架子','slow builds','<div style="position:relative">'+hero('shelf')+SHELF.map((s,i)=>{const x=s[0],y=s[1];return '<button class="hs" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+s[3]+'"></button>'}).join('')+'</div>'+lines(['休息日没事就拼这些。拼得慢，不着急。'],'shelf')+'<div class="tip">点架子上发光的地方</div>',b=>{$$('.hs',b).forEach(h=>h.onclick=()=>say('shelf',SHELF[h.dataset.i][2]))})}
 
 /* ===== gift ===== */
-function openGift(){const xm=Date.now()>=XMAS;page('礼物','not yet','<div class="giftw hero'+(st.gOpen?' op':'')+'" id="gf"><img src="img/gift.jpg" alt=""><img class="iem" src="img/iem.jpg" alt=""></div>'+lines([st.gOpen?'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”':(xm?'圣诞了。……拆吧。':'圣诞之前不许拆。')],'gift')+'<div class="acts"><button id="gs">'+(st.gOpen?'包回去':'摇一摇')+'</button><button id="go">拆开</button></div>',b=>{let sh=0;
+function openGift(){const xm=Date.now()>=XMAS;page('礼物','not yet','<div class="giftw ill'+(st.gOpen?' op':'')+'" id="gf"><img src="img/w_gift.jpg" alt=""><img class="iem" src="img/w_iem.jpg" alt=""></div><!--T-->'+lines([st.gOpen?'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”':(xm?'圣诞了。……拆吧。':'圣诞之前不许拆。')],'gift')+'<div class="acts"><button id="gs">'+(st.gOpen?'包回去':'摇一摇')+'</button><button id="go">拆开</button></div>',b=>{let sh=0;
 $('#gs').onclick=()=>{const g=$('#gf');if(st.gOpen){g.classList.remove('op');st.gOpen=0;save();$('#gs').textContent='摇一摇';say('gift','“包回去了。……下次还拆吗？”');return}g.classList.add('shake');later(()=>g.classList.remove('shake'),450);sh++;say('gift',['摇也没用，听不出来。','……给个提示。上次在后台，你说耳返老是掉。','你再摇我就收起来了。'][Math.min(sh-1,2)])};
 $('#go').onclick=()=>{if(!xm&&!st.gOpen&&sh<3){say('gift','他按住盒子：“还没到圣诞。”<br>（多摇几下试试？）');return}$('#gf').classList.add('op');st.gOpen=1;save();$('#gs').textContent='包回去';say('gift',(xm?'':'“……拦不住你。”<br>')+'冰蓝色的定制耳返。<br>“照着你耳朵的模子做的。以后在台上，耳朵里听到的第一声，是我挑的。”')}})}
 
