@@ -11,7 +11,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070605;color:#f4ead
 .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 18px) 22px 0;text-align:center;pointer-events:none}
 .top h1{font-size:13px;font-weight:600;letter-spacing:.5em;color:#e8d3a0;opacity:.85}
 .top p{margin-top:6px;font-size:11px;letter-spacing:.3em;color:#b89c62;opacity:.8}
-.hint{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);text-align:center;font-size:12px;letter-spacing:.4em;color:#efe5cf;opacity:0;transition:opacity 1s;pointer-events:none}
+.hint{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 108px);text-align:center;font-size:12px;letter-spacing:.4em;color:#efe5cf;opacity:0;transition:opacity 1s;pointer-events:none}
 .hint.on{opacity:.75}
 .bar{position:fixed;left:0;right:0;justify-content:center;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;gap:12px}
 .bar button{white-space:nowrap;flex:none;min-width:112px;height:44px;padding:0 24px;border-radius:21px;border:1px solid rgba(216,180,106,.35);background:rgba(20,16,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f4ead6;font-size:14px;letter-spacing:.2em;font-family:inherit}
@@ -74,6 +74,23 @@ body:not(.intro) .skip{opacity:0;pointer-events:none}
 .empty{text-align:center;color:#9c8660;font-size:12.5px;padding:26px 0;letter-spacing:.1em}
 .form{padding:10px 14px 14px;border-top:1px solid rgba(216,180,106,.12);display:flex;flex-direction:column;gap:8px}
 .form input,.form textarea{width:100%;border:none;outline:none;border-radius:12px;background:rgba(216,180,106,.09);color:#f4ead6;font-family:inherit;font-size:14px;padding:10px 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:auto!important;padding:6px 12px!important;border-radius:16px!important;background:rgba(216,180,106,.1)!important;border:1px solid rgba(216,180,106,.28)!important;color:#efe5cf!important;font-weight:400!important;letter-spacing:0!important;font-size:12px!important;line-height:1.35;text-align:left;white-space:nowrap}
+.chips button i{display:block;font-family:Georgia,serif;font-size:11px;color:#c9a25a}
+.msg .b .fr{display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#f1dca6;margin-bottom:2px}
+.msg .b .zh{display:block;font-size:13px;color:#cfc3a6}
+.msg .b .tr{display:block;font-size:10.5px;color:#8b7d62}
+.msg .r i{font-family:Georgia,serif;display:block;color:#f1dca6}
+.msg .r .rz{display:block;font-size:12.5px;color:#c9b48a;margin-top:1px}
+.music{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 66px);z-index:6;display:flex;align-items:center;gap:6px;max-width:62vw;height:32px;padding:0 6px 0 4px;border-radius:16px;background:rgba(20,16,10,.6);border:1px solid rgba(216,180,106,.3);color:#efe5cf;font-size:11px;backdrop-filter:blur(6px)}
+.music button{width:24px;height:24px;border-radius:50%;border:none;background:none;color:#e8d3a0;font-size:13px;line-height:24px;padding:0;flex:none}
+.music .pp{background:linear-gradient(135deg,#f1dca6,#c9a25a);color:#1c160c;font-size:10px}
+.music span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Georgia,serif;font-style:italic;letter-spacing:.02em}
+.music.on .pp{animation:spinmu 6s linear infinite}
+body.intro .music{opacity:.0;pointer-events:none}
+.music{transition:opacity 1.2s}
+@keyframes spinmu{to{transform:rotate(360deg)}}
 .form textarea{height:70px;resize:none;line-height:1.6}
 .form ::placeholder{color:#9c8660}
 .form button{height:40px;border:none;border-radius:20px;background:linear-gradient(135deg,#f1dca6,#c9a25a);color:#1c160c;font-weight:700;font-size:14px;letter-spacing:.2em;font-family:inherit}
@@ -82,6 +99,8 @@ body:not(.intro) .skip{opacity:0;pointer-events:none}
 <body class="intro">
 <canvas id="c"></canvas>
 <div class="top"><h1>JOYEUX NOËL</h1><p>RAYMOND AUGUSTINE · 2026.12.25</p></div>
+<div class="music" id="mu"><button class="pp" id="muPP">▶</button><span id="muT">Minuit, Chrétiens · 圣善夜</span><button id="muN">›</button></div>
+<audio id="au" preload="none"></audio>
 <button class="skip" id="skip">Passer · 跳过 ›</button>
 <div class="hint" id="hint">L’ÉTOILE, C’EST TOI<br><span style="letter-spacing:.3em">轻点树顶 · 放上星星</span></div>
 <div class="bar"><button id="bCard" class="pri">La carte · 贺卡</button><button id="bMsg">Mots · 留言</button></div>
@@ -127,6 +146,7 @@ body:not(.intro) .skip{opacity:0;pointer-events:none}
     <div class="list" id="list"></div>
     <div class="form">
       <input id="who" maxlength="16" placeholder="Ton nom · 你的名字（可不写）">
+      <div class="chips" id="chips"></div>
       <textarea id="txt" maxlength="300" placeholder="Un mot pour Raymond… 想对他说的话"></textarea>
       <button id="send">Accrocher · 挂到树上</button>
     </div>
@@ -243,15 +263,69 @@ document.getElementById('bCard').onclick=openCard;
 card.querySelector('.cover').onclick=()=>card.classList.toggle('open');
 // ---------- 留言（存在这台设备上） ----------
 const mMsg=document.getElementById('mMsg'),list=document.getElementById('list'),KEY='ray-msgs';
-const REP=[['Hm.','嗯。'],['Je suis là.','我在。'],['Viens. Il fait chaud ici.','坐过来，这里暖。'],['Plus haut, près de la lumière.','挂高一点，靠近灯。'],['…Laisse-le comme ça.','……不用改，就这样。'],['L’année prochaine aussi. Inutile de demander.','明年还放。不用再问我。'],['Pas de dossiers ce soir.','今晚我不看文件。'],['Ne regarde pas le prix. Le prix, c’est mon affaire.','别看价格。看价格是我的事。'],['Tes mains sont froides.','你的手太凉。'],['Entendu.','听到了。'],['Comme tu veux.','随你。'],['Garde-les.','不还也行。留着。']];
+const REP=[['Hm.','嗯。'],['Je suis là.','我在。'],['Viens. Il fait chaud ici.','坐过来，这里暖。'],['Plus haut, près de la lumière.','挂高一点，靠近灯。'],['…Laisse-le comme ça.','……不用改，就这样。'],['Pas de dossiers ce soir.','今晚我不看文件。'],['Entendu.','听到了。'],['Comme tu veux.','随你。'],['Je t’écoute. Continue.','我在听。继续说。'],['Assieds-toi. Je reste.','坐下。我不走。']];
+// 预设的话：法语 / 中文 / 他专门的回复
+const PRE=[
+ {fr:'Joyeux Noël, Raymond !',zh:'圣诞快乐，Raymond！',rep:['Joyeux Noël. Viens près de l’arbre, il fait plus chaud.','圣诞快乐。过来，树旁边暖一点。']},
+ {fr:'Tu me manques.',zh:'我想你了。',rep:['Je suis là. Tourne-toi.','我在。回头。']},
+ {fr:'J’adore mon cadeau.',zh:'礼物我很喜欢。',rep:['Tant mieux. Ne regarde pas le prix.','那就好。别看价格。']},
+ {fr:'On refait un sapin l’année prochaine ?',zh:'明年还一起挂树吗？',rep:['L’année prochaine aussi. Inutile de demander.','明年还放。不用再问我。']},
+ {fr:'Il neige dehors.',zh:'外面下雪了。',rep:['Toute la nuit. Tu ne vas nulle part ce soir.','会下一整夜。你今晚哪儿都不用去。']},
+ {fr:'J’ai froid aux mains.',zh:'我手好冷。',rep:['Donne-les-moi. …Tes mains sont toujours froides.','给我。……你的手总是这么凉。']},
+ {fr:'Je t’aime.',zh:'我爱你。',rep:['…Je sais. Moi aussi. Ne le répète à personne.','……我知道。我也是。别跟别人说。']},
+ {fr:'Bonne nuit.',zh:'晚安。',rep:['Bonne nuit. Je reste encore un peu.','晚安。我再坐一会儿。']}];
+// 关键词回复：用户自己写的话
+const KW=[
+ [/圣诞|noël|noel|christmas|节日快乐/i,[['Joyeux Noël. C’est le premier depuis douze ans.','圣诞快乐。这是十二年来的第一个。'],['Joyeux Noël. Reste près de moi ce soir.','圣诞快乐。今晚待在我旁边。']]],
+ [/想你|想他|manque/i,[['Je suis là. Tourne-toi.','我在。回头。'],['Alors viens. La voiture t’attend en bas.','那就过来。车在楼下等你。']]],
+ [/爱你|喜欢你|aime/i,[['…Je sais. Moi aussi.','……我知道。我也是。'],['Dis-le encore. Plus doucement.','再说一遍。小声点。']]],
+ [/晚安|睡|nuit|dormir/i,[['Bonne nuit. Je ne bouge pas.','晚安。我不走。'],['Dors. Je ramasserai le livre s’il tombe.','睡吧。书掉了我会捡。']]],
+ [/礼物|cadeau|gift/i,[['Ne regarde pas le prix. C’est mon affaire.','别看价格。看价格是我的事。'],['Si tu ne trouves pas, achète la boutique.','挑不出来，就把店买下来再慢慢挑。']]],
+ [/雪|冷|neige|froid/i,[['Tes mains sont froides. Mets les gants.','你的手太凉。戴上手套。'],['Il neigera toute la nuit. Reste.','雪会下一整夜。留下。']]],
+ [/明年|以后|永远|année|toujours/i,[['L’année prochaine aussi. Inutile de demander.','明年还放。不用再问我。']]],
+ [/树|星星|灯|sapin|arbre|étoile/i,[['Il penche un peu. …Laisse-le comme ça.','挂歪了。……不用改，就这样。'],['Plus haut, près de la lumière.','挂高一点，靠近灯。']]],
+ [/谢谢|merci/i,[['Pas de merci entre nous.','我们之间不用谢。']]],
+ [/难过|累|哭|伤心|triste|fatigu/i,[['Viens ici. Tu n’as rien à expliquer.','过来。你什么都不用解释。'],['Assieds-toi. Je m’occupe du reste.','坐下。剩下的我来处理。']]]];
+const pick=a=>a[(Math.random()*a.length)|0];
+function replyFor(v){const pr=PRE.find(x=>x.zh===v||x.fr===v);if(pr)return pr.rep;for(const [re,rs] of KW)if(re.test(v))return pick(rs);return pick(REP)}
+// 翻译：先用内置的，再联网翻译（可能失败）
+const hasZh=v=>/[\u4e00-\u9fff]/.test(v);
+async function tr(v,from,to){
+  const pr=PRE.find(x=>(from==='zh'?x.zh:x.fr)===v);if(pr)return to==='fr'?pr.fr:pr.zh;
+  const tl=to==='fr'?'fr':'zh-CN',sl=from==='fr'?'fr':'zh-CN',to2=(u)=>Promise.race([fetch(u),new Promise((_,j)=>setTimeout(()=>j(0),5000))]);
+  try{const r=await to2('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&dt=t&q='+encodeURIComponent(v));const j=await r.json();const t=j[0].map(x=>x[0]).join('');if(t)return t}catch(e){}
+  try{const r=await to2('https://api.mymemory.translated.net/get?langpair='+(from==='fr'?'fr':'zh-CN')+'|'+(to==='fr'?'fr':'zh-CN')+'&q='+encodeURIComponent(v));const j=await r.json();const t=j.responseData&&j.responseData.translatedText;if(t&&!/MYMEMORY/i.test(t))return t}catch(e){}
+  return null}
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function body(m){const fr=m.fr,zh=m.zh;let h='';
+  h+=fr?`<span class="fr">${esc(fr)}</span>`:'';h+=zh?`<span class="zh">${esc(zh)}</span>`:'';
+  if(!fr||!zh){h=`<span class="${hasZh(m.txt)?'zh':'fr'}">${esc(m.txt)}</span>`;if(!fr&&hasZh(m.txt))h=`<span class="fr" style="opacity:.55">…</span>`+h;h+=m.pend?'<span class="tr">翻译中…</span>':(m.fail?'<span class="tr">这条暂时没翻译成功</span>':'')}
+  return h}
 function render(){const a=load();document.getElementById('cnt').textContent=a.length?a.length+' 条':'';
-  list.innerHTML=a.length?a.slice().reverse().map((m,i)=>`<div class="msg"><div class="h"><span>${esc(m.who||'你')}</span><span>${m.t}<button class="d" data-i="${a.length-1-i}">删除</button></span></div><div class="b">${esc(m.txt)}</div><div class="r"><b>Raymond</b>${Array.isArray(m.rep)?`<i style="font-family:Georgia,serif">${esc(m.rep[0])}</i> ${esc(m.rep[1])}`:esc(m.rep)}</div></div>`).join(''):'<div class="empty"><i style="font-family:Georgia,serif">Pas encore de mots. Accroches-en un à l’arbre.</i><br>还没有留言。写一句挂到树上吧。</div>';}
-list.onclick=e=>{const d=e.target.closest('.d');if(!d)return;if(d.dataset.sure){const a=load();a.splice(+d.dataset.i,1);localStorage.setItem(KEY,JSON.stringify(a));render()}else{d.dataset.sure=1;d.textContent='确认删除'}};
-document.getElementById('send').onclick=()=>{const tx=document.getElementById('txt'),who=document.getElementById('who'),v=tx.value.trim();if(!v)return;const n=new Date(),p=x=>String(x).padStart(2,'0');
-  const a=load();a.push({who:who.value.trim(),txt:v,t:`${n.getMonth()+1}.${n.getDate()} ${p(n.getHours())}:${p(n.getMinutes())}`,rep:REP[(Math.random()*REP.length)|0]});localStorage.setItem(KEY,JSON.stringify(a));tx.value='';render();list.scrollTop=0};
+  list.innerHTML=a.length?a.slice().reverse().map((m,i)=>`<div class="msg"><div class="h"><span>${esc(m.who||getNick()||'你')}</span><span>${m.t}<button class="d" data-i="${a.length-1-i}">删除</button></span></div><div class="b">${body(m)}</div><div class="r"><b>Raymond</b>${Array.isArray(m.rep)?`<i>${esc(m.rep[0])}</i><span class="rz">${esc(m.rep[1])}</span>`:esc(m.rep)}</div></div>`).join(''):'<div class="empty"><i style="font-family:Georgia,serif">Pas encore de mots. Accroches-en un à l’arbre.</i><br>还没有留言。写一句挂到树上吧。</div>';}
+list.onclick=e=>{const d=e.target.closest('.d');if(!d)return;if(d.dataset.sure){const a=load();a.splice(+d.dataset.i,1);save(a);render()}else{d.dataset.sure=1;d.textContent='确认删除'}};
+const chips=document.getElementById('chips');chips.innerHTML=PRE.map((x,i)=>`<button data-p="${i}"><i>${esc(x.fr)}</i>${esc(x.zh)}</button>`).join('');
+chips.onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;document.getElementById('txt').value=PRE[+b.dataset.p].zh;post()};
+function post(){const tx=document.getElementById('txt'),who=document.getElementById('who'),v=tx.value.trim();if(!v)return;const n=new Date(),p=x=>String(x).padStart(2,'0');
+  const id=Date.now()+''+Math.random(),isZh=hasZh(v),pr=PRE.find(x=>x.zh===v||x.fr===v);
+  const m={id,who:who.value.trim(),txt:v,zh:pr?pr.zh:(isZh?v:null),fr:pr?pr.fr:(isZh?null:v),t:`${n.getMonth()+1}.${n.getDate()} ${p(n.getHours())}:${p(n.getMinutes())}`,rep:replyFor(v),pend:!pr};
+  const a=load();a.push(m);save(a);tx.value='';render();list.scrollTop=0;
+  if(!pr)tr(v,isZh?'zh':'fr',isZh?'fr':'zh').then(t=>{const b=load(),x=b.find(y=>y.id===id);if(!x)return;x.pend=false;if(t){if(isZh)x.fr=t;else x.zh=t}else x.fail=true;save(b);render()})}
+document.getElementById('send').onclick=post;
 document.getElementById('who').value=localStorage.getItem('ray-who')||'';document.getElementById('who').oninput=e=>localStorage.setItem('ray-who',e.target.value);
+// ---------- 音乐：用 raymond 页里的三首 ----------
+const TR=[['Minuit, Chrétiens · 圣善夜','../raymond/music/1.mp3?v=2'],['Clair de Lune · 月光','../raymond/music/2.mp3?v=2'],['Gymnopédie No.1 · 裸体歌舞','../raymond/music/3.mp3?v=2']];
+const au=document.getElementById('au'),mu=document.getElementById('mu'),muT=document.getElementById('muT'),muPP=document.getElementById('muPP');let ti=0,wantMu=true;
+function setT(i){ti=(i+TR.length)%TR.length;au.src=TR[ti][1];muT.textContent=TR[ti][0]}
+function play(){au.play().then(()=>{mu.classList.add('on');muPP.textContent='❚❚'}).catch(()=>{})}
+function stop(){au.pause();mu.classList.remove('on');muPP.textContent='▶'}
+setT(0);au.volume=.6;au.onended=()=>{setT(ti+1);play()};
+muPP.onclick=e=>{e.stopPropagation();wantMu=false;au.paused?play():stop()};
+document.getElementById('muN').onclick=e=>{e.stopPropagation();wantMu=false;setT(ti+1);play()};
+// 第一次点屏幕时开始放（手机不让自动播）
+const first=()=>{if(wantMu&&au.paused)play();wantMu=false;document.removeEventListener('pointerdown',first,true)};document.addEventListener('pointerdown',first,true);
 document.getElementById('bMsg').onclick=()=>{render();mMsg.classList.add('on')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.closest('.mask').classList.remove('on')});
 document.querySelectorAll('.mask').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
