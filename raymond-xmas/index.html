@@ -87,7 +87,7 @@ body:not(.intro) .skip{opacity:0;pointer-events:none}
 .music button{width:24px;height:24px;border-radius:50%;border:none;background:none;color:#e8d3a0;font-size:13px;line-height:24px;padding:0;flex:none}
 .music .pp{background:linear-gradient(135deg,#f1dca6,#c9a25a);color:#1c160c;font-size:10px}
 .music span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Georgia,serif;font-style:italic;letter-spacing:.02em}
-.music.on .pp{animation:spinmu 6s linear infinite}
+.music.on{box-shadow:0 0 12px rgba(216,180,106,.35)}
 body.intro .music{opacity:.0;pointer-events:none}
 .music{transition:opacity 1.2s}
 @keyframes spinmu{to{transform:rotate(360deg)}}
@@ -330,13 +330,15 @@ document.getElementById('who').value=localStorage.getItem('ray-who')||'';documen
 const TR=[['Jingle Bells · 铃儿响叮当','music/1.mp3'],['We Wish You a Merry Christmas · 祝你圣诞快乐','music/2.mp3'],['Carol of the Bells · 钟声颂','music/4.mp3'],['Silent Night · 平安夜','music/3.mp3']];
 const au=document.getElementById('au'),mu=document.getElementById('mu'),muT=document.getElementById('muT'),muPP=document.getElementById('muPP');let ti=0,wantMu=true;
 function setT(i){ti=(i+TR.length)%TR.length;au.src=TR[ti][1];muT.textContent=TR[ti][0]}
-function play(){au.play().then(()=>{mu.classList.add('on');muPP.textContent='❚❚'}).catch(()=>{})}
-function stop(){au.pause();mu.classList.remove('on');muPP.textContent='▶'}
+let playing=false;
+function play(){playing=true;mu.classList.add('on');muPP.textContent='❚❚';const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{playing=false;mu.classList.remove('on');muPP.textContent='▶'})}
+function stop(){playing=false;au.pause();mu.classList.remove('on');muPP.textContent='▶'}
 setT(0);au.volume=.6;au.onended=()=>{setT(ti+1);play()};
-muPP.onclick=e=>{e.stopPropagation();wantMu=false;au.paused?play():stop()};
+muPP.onclick=e=>{e.stopPropagation();wantMu=false;playing?stop():play()};
+au.onpause=()=>{if(playing&&!au.ended){}};au.onplaying=()=>{playing=true;mu.classList.add('on');muPP.textContent='❚❚'};
 document.getElementById('muN').onclick=e=>{e.stopPropagation();wantMu=false;setT(ti+1);play()};
 // 第一次点屏幕时开始放（手机不让自动播）
-const first=()=>{if(wantMu&&au.paused)play();wantMu=false;document.removeEventListener('pointerdown',first,true)};document.addEventListener('pointerdown',first,true);
+const first=e=>{if(e.target.closest&&e.target.closest('#mu'))return;if(wantMu&&!playing)play();wantMu=false;document.removeEventListener('pointerdown',first,true)};document.addEventListener('pointerdown',first,true);
 document.getElementById('bMsg').onclick=()=>{render();mMsg.classList.add('on')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=e=>{e.stopPropagation();b.closest('.mask').classList.remove('on')});
 document.querySelectorAll('.mask').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
