@@ -25,7 +25,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070605;color:#f4ead
 .card .inner::before{content:'';position:absolute;inset:10px;border:1px solid rgba(184,156,98,.55);border-radius:4px 10px 10px 4px;pointer-events:none}
 .card .to{font-size:14px;color:#7d6f55;letter-spacing:.12em}
 .card .to span{color:#8a6a2a;border-bottom:1px dashed #c9a25a;padding:0 3px;outline:none}
-.card .txt p{margin:0 0 8px}
+.card .txt{-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent);padding-bottom:14px}
+.card .txt p.fr{margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13.5px;line-height:1.6;color:#2a2520}
+.card .txt p.zh{margin:2px 0 11px;font-size:12px;line-height:1.65;color:#7d6f55}
+.card .ps .fr{font-family:Georgia,serif;font-style:italic}
 .card .txt{white-space:normal!important;margin-top:10px;font-size:13.5px;line-height:1.75;min-height:0;white-space:pre-wrap;flex:1;overflow:auto;letter-spacing:.03em}
 .card .ps{margin-top:8px;font-size:12.5px;color:#8b7d62;line-height:1.7}
 .card .sg{margin-top:12px;text-align:right;font-size:15px;letter-spacing:.3em;color:#8a6a2a}
@@ -79,17 +82,17 @@ body:not(.intro) .skip{opacity:0;pointer-events:none}
 <body class="intro">
 <canvas id="c"></canvas>
 <div class="top"><h1>JOYEUX NOËL</h1><p>RAYMOND AUGUSTINE · 2026.12.25</p></div>
-<button class="skip" id="skip">跳过 ›</button>
-<div class="hint" id="hint">轻 点 树 顶 · 放 上 星 星</div>
-<div class="bar"><button id="bCard" class="pri">拆贺卡</button><button id="bMsg">留言</button></div>
+<button class="skip" id="skip">Passer · 跳过 ›</button>
+<div class="hint" id="hint">L’ÉTOILE, C’EST TOI<br><span style="letter-spacing:.3em">轻点树顶 · 放上星星</span></div>
+<div class="bar"><button id="bCard" class="pri">La carte · 贺卡</button><button id="bMsg">Mots · 留言</button></div>
 
 <div class="mask" id="mCard">
   <div class="card" id="card">
     <button class="x" data-close>×</button>
     <div class="inner">
-      <div class="to">致 <span id="nick" class="nk">你</span><em class="nkt">轻点改称呼</em></div>
-      <div class="txt"><p>我不写信。所以这张只写几句，你不许笑。</p><p>庄园十二年没有过树。你说缺一棵，我说好。我很少答应没评估过的事，这是第一件。</p><p>灯是暖色的。你说冷光像我的办公室。<br>挂歪了。……不用改，就这样。</p><p>今晚不看文件，不接电话，Aegis 的人退到林子外面了。雪还会下一整夜，路封了也没关系，你今晚哪儿都不用去。</p><p>我习惯把所有东西分析清楚，再管理它。你是唯一一个例外。我不想管理你，我想留下你。</p><p>零点的时候，我在你旁边。Joyeux Noël.</p></div>
-      <div class="ps">P.S. 手套留着。外面零下三度，你的手太凉。</div>
+      <div class="to">À <span id="nick" class="nk">你</span><em class="nkt">轻点改称呼</em></div>
+      <div class="txt"><p class="fr">Je n’écris pas de lettres. Alors celle-ci sera courte, et tu n’as pas le droit de rire.</p><p class="zh">我不写信。所以这张只写几句，你不许笑。</p><p class="fr">Douze ans sans sapin au domaine. Tu as dit qu’il en manquait un. J’ai dit oui. J’accepte rarement ce que je n’ai pas évalué. C’était la première fois.</p><p class="zh">庄园十二年没有过树。你说缺一棵，我说好。我很少答应没评估过的事，这是第一件。</p><p class="fr">Les lumières sont chaudes. Tu disais que les froides ressemblaient à mon bureau. Il penche un peu… Laisse-le comme ça.</p><p class="zh">灯是暖色的。你说冷光像我的办公室。挂歪了。……不用改，就这样。</p><p class="fr">Ce soir, ni dossiers ni appels. Aegis attend à l’orée du bois. Il neigera toute la nuit ; si les routes ferment, tant pis. Tu n’as nulle part où aller.</p><p class="zh">今晚不看文件，不接电话，Aegis 的人退到林子外面了。雪还会下一整夜，路封了也没关系，你今晚哪儿都不用去。</p><p class="fr">J’analyse tout, puis je le gère. Tu es la seule exception. Je ne veux pas te gérer. Je veux te garder.</p><p class="zh">我习惯把所有东西分析清楚，再管理它。你是唯一一个例外。我不想管理你，我想留下你。</p><p class="fr">À minuit, je serai à côté de toi. Joyeux Noël.</p><p class="zh">零点的时候，我在你旁边。圣诞快乐。</p></div>
+      <div class="ps"><span class="fr">P.S. Garde les gants. Il fait moins trois dehors, et tes mains sont froides.</span><br>手套留着。外面零下三度，你的手太凉。</div>
       <div class="sg">Raymond Augustine</div>
     </div>
     <div class="cover">
@@ -105,9 +108,9 @@ body:not(.intro) .skip{opacity:0;pointer-events:none}
         </g><g fill="#fff"><circle cx="52" cy="58" r="2.6"/><circle cx="68" cy="80" r="2.6"/><circle cx="44" cy="94" r="2.6"/><circle cx="80" cy="96" r="2.6"/><circle cx="60" cy="70" r="2"/></g>
         <path d="M24 112c20 4 52 4 72 0" stroke="#b89c62" stroke-width="1" fill="none" stroke-dasharray="1.5 3.5"/>
         <rect x="57" y="106" width="6" height="10" rx="1" fill="#7d6f55"/></svg>
-        <h3>Joyeux Noël</h3>
-        <p>TO · <span class="nk">你</span></p>
-        <i>轻 点 打 开</i>
+        <h3>Joyeux Noël</h3><p style="margin-top:4px;letter-spacing:.4em">圣 诞 快 乐</p>
+        <p>À · <span class="nk">你</span></p>
+        <i>OUVRIR · 轻点打开</i>
       </div>
       <div class="cb"></div>
     </div>
@@ -115,17 +118,17 @@ body:not(.intro) .skip{opacity:0;pointer-events:none}
 </div>
 
 <div class="mask" id="mName" style="z-index:20">
-  <div class="ask"><b>他该怎么称呼你？</b><input id="nIn" maxlength="10" placeholder="你"><div class="ab"><button id="nNo">算了</button><button id="nOk" class="pri">好</button></div></div>
+  <div class="ask"><b style="display:block;font-family:Georgia,serif;font-style:italic;font-weight:400;letter-spacing:.02em">Comment dois-je t’appeler ?</b><b style="display:block;margin-top:6px;font-size:13px;color:#c9a25a">他该怎么称呼你？</b><input id="nIn" maxlength="10" placeholder="你"><div class="ab"><button id="nNo">Non · 算了</button><button id="nOk" class="pri">Oui · 好</button></div></div>
 </div>
 <div class="mask" id="mMsg">
   <div class="panel">
     <button class="x" data-close style="right:12px;top:12px">×</button>
-    <h2><span>留 言</span><em id="cnt"></em></h2>
+    <h2><span><i style="font-family:Georgia,serif;letter-spacing:.05em">Mots</i> · 留 言</span><em id="cnt"></em></h2>
     <div class="list" id="list"></div>
     <div class="form">
-      <input id="who" maxlength="16" placeholder="你的名字（可以不写）">
-      <textarea id="txt" maxlength="300" placeholder="想对 Raymond 说的话…"></textarea>
-      <button id="send">挂 到 树 上</button>
+      <input id="who" maxlength="16" placeholder="Ton nom · 你的名字（可不写）">
+      <textarea id="txt" maxlength="300" placeholder="Un mot pour Raymond… 想对他说的话"></textarea>
+      <button id="send">Accrocher · 挂到树上</button>
     </div>
   </div>
 </div>
@@ -240,11 +243,11 @@ document.getElementById('bCard').onclick=openCard;
 card.querySelector('.cover').onclick=()=>card.classList.toggle('open');
 // ---------- 留言（存在这台设备上） ----------
 const mMsg=document.getElementById('mMsg'),list=document.getElementById('list'),KEY='ray-msgs';
-const REP=['嗯。','我在。','坐过来，这里暖。','挂高一点，靠近灯。','……不用改，就这样。','明年还放。不用再问我。','今晚我不看文件。','别看价格。看价格是我的事。','你的手太凉。','听到了。','随你。','不还也行。留着。'];
+const REP=[['Hm.','嗯。'],['Je suis là.','我在。'],['Viens. Il fait chaud ici.','坐过来，这里暖。'],['Plus haut, près de la lumière.','挂高一点，靠近灯。'],['…Laisse-le comme ça.','……不用改，就这样。'],['L’année prochaine aussi. Inutile de demander.','明年还放。不用再问我。'],['Pas de dossiers ce soir.','今晚我不看文件。'],['Ne regarde pas le prix. Le prix, c’est mon affaire.','别看价格。看价格是我的事。'],['Tes mains sont froides.','你的手太凉。'],['Entendu.','听到了。'],['Comme tu veux.','随你。'],['Garde-les.','不还也行。留着。']];
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){const a=load();document.getElementById('cnt').textContent=a.length?a.length+' 条':'';
-  list.innerHTML=a.length?a.slice().reverse().map((m,i)=>`<div class="msg"><div class="h"><span>${esc(m.who||'你')}</span><span>${m.t}<button class="d" data-i="${a.length-1-i}">删除</button></span></div><div class="b">${esc(m.txt)}</div><div class="r"><b>邵景行</b>${esc(m.rep)}</div></div>`).join(''):'<div class="empty">还没有留言。写一句挂到树上吧。</div>';}
+  list.innerHTML=a.length?a.slice().reverse().map((m,i)=>`<div class="msg"><div class="h"><span>${esc(m.who||'你')}</span><span>${m.t}<button class="d" data-i="${a.length-1-i}">删除</button></span></div><div class="b">${esc(m.txt)}</div><div class="r"><b>Raymond</b>${Array.isArray(m.rep)?`<i style="font-family:Georgia,serif">${esc(m.rep[0])}</i> ${esc(m.rep[1])}`:esc(m.rep)}</div></div>`).join(''):'<div class="empty"><i style="font-family:Georgia,serif">Pas encore de mots. Accroches-en un à l’arbre.</i><br>还没有留言。写一句挂到树上吧。</div>';}
 list.onclick=e=>{const d=e.target.closest('.d');if(!d)return;if(d.dataset.sure){const a=load();a.splice(+d.dataset.i,1);localStorage.setItem(KEY,JSON.stringify(a));render()}else{d.dataset.sure=1;d.textContent='确认删除'}};
 document.getElementById('send').onclick=()=>{const tx=document.getElementById('txt'),who=document.getElementById('who'),v=tx.value.trim();if(!v)return;const n=new Date(),p=x=>String(x).padStart(2,'0');
   const a=load();a.push({who:who.value.trim(),txt:v,t:`${n.getMonth()+1}.${n.getDate()} ${p(n.getHours())}:${p(n.getMinutes())}`,rep:REP[(Math.random()*REP.length)|0]});localStorage.setItem(KEY,JSON.stringify(a));tx.value='';render();list.scrollTop=0};
