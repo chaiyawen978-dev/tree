@@ -459,3 +459,7 @@ html:fullscreen .page,:fullscreen .page{padding-top:14px}
 .hd>div:first-child{min-width:0;flex:none}
 .hd .row{flex-wrap:nowrap;flex-shrink:1;min-width:0;justify-content:flex-end}
 .pl-chip{margin-left:auto}
+/* v47: 相册 char/user/双人/美食物品 永远一排，放不下就左右滑 */
+.page[data-page=album] .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+.page[data-page=album] .seg::-webkit-scrollbar{display:none}
+.page[data-page=album] .seg button{flex:none;padding:0 12px;font-size:13px}
