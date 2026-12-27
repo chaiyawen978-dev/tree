@@ -503,3 +503,41 @@ html:not([data-theme=dark]) .gb,html:not([data-theme=dark]) #genbar .gb,html:not
 html:not([data-theme=dark]) .sw input:checked+i{background:#c7c7cc}
 html:not([data-theme=dark]) input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:0 0 0 1px #d1d1d6,0 1px 4px rgba(0,0,0,.12)}
 html:not([data-theme=dark]) .ck.on{background:#fff;border-color:#c7c7cc;color:var(--ink)}
+/* ===== v23 整页重做：简约平铺。没有阴影、没有悬浮胶囊；底栏是普通白色底栏，图标 + 字 ===== */
+.page{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(64px + 76px + var(--safe-b))!important}
+.hd{margin:0 0 18px!important}
+.hd h1{font-size:22px!important;font-weight:600!important;letter-spacing:0!important}
+.hd .hd-sub{font-size:12px!important;color:var(--sub)!important}
+/* 所有圆框：同一种样子，细灰边，不加阴影 */
+.seg{gap:8px!important;margin:0 0 16px!important}
+.seg button,.chip{height:30px!important;padding:0 14px!important;border-radius:15px!important;font-size:13px!important;font-weight:400!important;color:var(--sub)!important;background:var(--card)!important;box-shadow:inset 0 0 0 1px var(--bd)!important}
+.seg button.on,.chip.on,.seg.eng button.on,.seg.mini button.on,.seg .xtra.on{color:var(--ink)!important;font-weight:600!important;background:var(--card)!important;box-shadow:inset 0 0 0 1px var(--ink)!important}
+.seg.eng{gap:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+.seg.eng button{height:28px!important;padding:0 12px!important;border-radius:0!important;box-shadow:none!important;background:none!important;font-size:12px!important;letter-spacing:.5px}
+.seg.eng button.on{box-shadow:none!important;text-decoration:underline;text-underline-offset:6px}
+html:not([data-theme=dark]) .seg button.on,html:not([data-theme=dark]) .chip.on{box-shadow:inset 0 0 0 1px #1c1c1e!important}
+html:not([data-theme=dark]) .seg.eng button.on{box-shadow:none!important}
+.inp,.ta,.sel,.refbox,.opt,.tres,.rt-stage{border-radius:12px!important}
+.card.pcard{border-radius:14px!important}
+.pact button,.rb{box-shadow:inset 0 0 0 1px var(--bd)!important;background:var(--card)!important;color:var(--ink)!important;border-radius:15px!important}
+.pact button.dng{box-shadow:none!important;color:var(--red)!important}
+.rb.dark,.pact button.pri{box-shadow:inset 0 0 0 1px var(--ink)!important;font-weight:600}
+/* 生成：一整条，左边小字选项，右边生成 */
+#genbar{bottom:calc(64px + var(--safe-b) + 10px)!important;padding:0 18px!important;gap:8px!important}
+#genbar .gn,#genbar .gn.gs{height:46px!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px var(--bd)!important;background:var(--card)!important;color:var(--ink)!important;font-weight:500!important;font-size:13px!important}
+#genbar .gb,.gb{height:46px!important;border-radius:12px!important;background:var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink)!important;font-size:15px!important;font-weight:600!important;letter-spacing:1px!important}
+#genbar .gb.busy{box-shadow:inset 0 0 0 1px var(--bd)!important;color:var(--sub)!important}
+.gb.ghost{box-shadow:inset 0 0 0 1px var(--bd)!important}
+#selbar{bottom:calc(64px + var(--safe-b) + 10px)!important}
+/* 底栏：普通平铺 */
+#nav{left:0!important;right:0!important;bottom:0!important;height:calc(64px + var(--safe-b))!important;padding:0 0 var(--safe-b)!important;border-radius:0!important;background:var(--bg)!important;box-shadow:inset 0 1px 0 var(--bd)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;gap:0!important}
+#nav button,#nav button.on{flex:1!important;flex-direction:column!important;gap:3px!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sub)!important;font-size:10.5px!important;font-weight:500!important}
+#nav button span,#nav button.on span{display:inline!important}
+#nav button.on{color:var(--ink)!important;font-weight:600!important}
+#nav svg{width:22px!important;height:22px!important;stroke-width:1.5!important}
+#app:after{height:calc(140px + var(--safe-b))!important;background:linear-gradient(transparent,var(--bg) 45%)!important}
+#toast{box-shadow:inset 0 0 0 1px var(--bd)!important;border-radius:12px!important}
+#viewer .vw-f{border-radius:0!important;margin:0!important;box-shadow:inset 0 1px 0 var(--bd)!important;background:var(--bg)!important;padding-bottom:calc(6px + var(--safe-b))!important}
+html:not([data-theme=dark]) .sw input:checked+i{background:#1c1c1e}
+html #nav button.on,html:not([data-theme=dark]) #nav button.on{box-shadow:none!important;background:none!important}
+html .seg.eng button.on,html:not([data-theme=dark]) .seg.eng button.on{background:none!important;box-shadow:none!important}
