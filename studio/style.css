@@ -683,3 +683,8 @@ html[data-skin=magazine] .chip.chpick svg{width:9px;height:6px;margin-left:3px}
 html[data-skin=magazine] .chip.asearch,html[data-skin=magazine] .chip.pl-chip{width:auto!important;min-width:0!important}
 html[data-skin=magazine] .chip.asearch,html[data-skin=magazine] .page[data-page=album] .chips>button:last-child{margin-left:auto}
 html[data-skin=magazine] .chips .chip.asearch~.chip{margin-left:0}
+
+/* v65 杂志底栏：去掉所有横杠（上面那条线、选中的粗杠），只用加粗黑字表示选中 */
+html[data-skin=magazine] #nav{border-top:0!important;box-shadow:none!important}
+html[data-skin=magazine] #nav button.on{box-shadow:none!important}
+html[data-skin=magazine] #viewer .vw-f{border-top:0!important}
