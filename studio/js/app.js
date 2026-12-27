@@ -38,7 +38,7 @@ const S = {
     opt: null, apis: [], hist: { gpt: [], nai: [] },       // 常用功能：提醒/重试、接口预设、最近提示词
 };
 // 常用功能的默认值：出图响铃、生成时不息屏、失败自动重试
-const OPT_DEFAULTS = { snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5 };
+const OPT_DEFAULTS = { theme: 'auto', snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5 };
 S.opt = { ...OPT_DEFAULTS };
 const saveOpt = () => DB.kvSet('opt', S.opt).catch(e => toast('保存失败：' + e.message));
 const saveApis = () => DB.kvSet('apis', S.apis).catch(e => toast('保存失败：' + e.message));
@@ -68,9 +68,20 @@ async function boot() {
         S.hist = merge({ gpt: [], nai: [] }, await DB.kvGet('hist'));
         setCustomSound(await DB.kvGet('sndCustom', null));
     } catch (e) { toast('本地数据库打不开：' + e.message, 5000); }
+    applyTheme();
     bindNav();
     renderAll();
 }
+// 外观：跟随系统 / 日间 / 夜间
+const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+    const t = (S.opt && S.opt.theme) || 'auto';
+    const dark = t === 'dark' || (t === 'auto' && darkMQ && darkMQ.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('pt-theme', t); } catch (e) { }
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#ffffff';
+}
+if (darkMQ) { const f = () => applyTheme(); darkMQ.addEventListener ? darkMQ.addEventListener('change', f) : darkMQ.addListener(f); }
 const stripBlob = r => { const { blob, ...rest } = r; return rest; }; // 列表里只留缩略图，原图需要时再取
 
 /* ---------------- 通用 UI ---------------- */
@@ -97,7 +108,7 @@ function closeSheet() {
 function confirmBox(text, okText = '确定', danger = true) {
     return new Promise(res => {
         let done = false;
-        openSheet('请确认', `<div style="font-size:14.5px;margin:4px 2px 16px">${esc(text)}</div><div class="grid2"><button class="rb" data-n style="height:44px;background:#f4f4f6;border-radius:12px">取消</button><button class="rb dark" data-y style="height:44px;${danger ? 'background:#c0473c' : ''}">${esc(okText)}</button></div>`, sh => {
+        openSheet('请确认', `<div style="font-size:14.5px;margin:4px 2px 16px">${esc(text)}</div><div class="grid2"><button class="rb" data-n style="height:44px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--bd);border-radius:12px">取消</button><button class="rb dark" data-y style="height:44px;${danger ? 'background:#c0473c' : ''}">${esc(okText)}</button></div>`, sh => {
             sh.querySelector('[data-n]').onclick = () => { done = true; closeSheet(); res(false); };
             sh.querySelector('[data-y]').onclick = () => { done = true; closeSheet(); res(true); };
             const x = sh.querySelector('[data-x]'); x.onclick = () => { if (!done) res(false); closeSheet(); };
@@ -788,7 +799,8 @@ function bindSet() {
         if (t.dataset.bkkey !== undefined) { S.bkKey = t.checked; DB.kvSet('bkKey', t.checked); return; }
         if (t.dataset.o) {
             const k = t.dataset.o; if (k === 'vol') { saveOpt(); playSound(S.opt.sndKey, S.opt.vol); return; }
-            S.opt[k] = t.type === 'checkbox' ? t.checked : +t.value; saveOpt(); toast('已保存');
+            S.opt[k] = t.type === 'checkbox' ? t.checked : (k === 'theme' ? t.value : +t.value); saveOpt(); toast('已保存');
+            if (k === 'theme') applyTheme();
             if (t.type === 'checkbox') renderSet();
             return;
         }
@@ -859,7 +871,7 @@ async function pullModels(eng, btn) {
     delete btn.dataset.busy; btn.textContent = old;
     list = [...list.filter(m => IMG_RE.test(m)), ...list.filter(m => !IMG_RE.test(m))];
     const cur = S.cfg[eng].model;
-    const draw = q => list.filter(m => !q || m.toLowerCase().includes(q.toLowerCase())).map(m => `<div class="opt" data-mpick="${esc(m)}"><div class="ot"><b>${esc(m)}</b>${IMG_RE.test(m) ? '<small>生图</small>' : ''}</div><span class="lnk" style="color:#1d1d1f">${m === cur ? '当前' : ''}</span></div>`).join('') || '<div class="empty">没有匹配的模型</div>';
+    const draw = q => list.filter(m => !q || m.toLowerCase().includes(q.toLowerCase())).map(m => `<div class="opt" data-mpick="${esc(m)}"><div class="ot"><b>${esc(m)}</b>${IMG_RE.test(m) ? '<small>生图</small>' : ''}</div><span class="lnk" style="color:var(--ink)">${m === cur ? '当前' : ''}</span></div>`).join('') || '<div class="empty">没有匹配的模型</div>';
     openSheet(`${ENG[eng]} 模型 · ${list.length} 个`, `${note ? `<div class="hint" style="margin:0 0 10px">${note}</div>` : ''}<input class="inp" id="m-q" placeholder="搜索模型"><div id="m-list" style="margin-top:6px">${draw('')}</div>`, sh => {
         sh.querySelector('#m-q').oninput = e => { sh.querySelector('#m-list').innerHTML = draw(e.target.value.trim()); };
         sh.querySelector('#m-list').onclick = e => {
@@ -1044,7 +1056,9 @@ function pickHist() {
 function moreBlock() {
     const o = S.opt, chip = (k, t) => `<button class="${o.sndKey === k ? 'on' : ''}" data-sndk="${k}">${t}</button>`;
     return `<div class="card" data-sec="more">
-        <div class="sub">出图提示音</div>
+        <div class="sub">外观</div>
+        <select class="sel" data-o="theme" style="margin-top:8px">${[['auto', '跟随手机'], ['light', '日间'], ['dark', '夜间']].map(([k, t]) => `<option value="${k}" ${(o.theme || 'auto') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <div class="sub" style="margin-top:26px">出图提示音</div>
         <div class="line"><span>出图时响铃</span><label class="sw"><input type="checkbox" data-o="snd" ${o.snd ? 'checked' : ''}><i></i></label></div>
         ${o.snd ? `<div class="lbl">铃声（点一下试听）</div>
         <div class="seg snds">${Object.entries(SOUNDS).map(([k, v]) => chip(k, v[0])).join('')}${chip('custom', hasCustomSound() ? '我的铃声' : '＋ 上传')}</div>
