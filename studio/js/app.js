@@ -6,7 +6,7 @@ import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListMode
 import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
 import { makeZip, readZip, saveBlob } from './zip.js?v=1';
 import { SOUNDS, playSound, setCustomSound, hasCustomSound, keepAudioAlive, keepAwake, wakeSupported, sleep } from './more.js?v=1';
-import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=8';
+import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ENG = { gpt: 'gpt', nai: 'nai' };
@@ -168,6 +168,7 @@ function personCard(role, p, mode) {
       <div class="person">
         <div class="refbox ${p.refId ? 'has' : ''}" data-refbox="${role}">
           ${p.refId ? `<img data-refimg="${p.refId}" alt=""><button class="refx" data-act="unref" data-role="${role}">✕</button>` : `<div class="plus">＋</div>参考图<input type="file" accept="image/*" data-upload="${role}">`}
+          <div class="reflib"><button data-act="refpick" data-role="${role}">图库</button>${p.refId ? `<button data-act="refsave" data-role="${role}">存入</button>` : ''}</div>
         </div>
         <div class="pr">
           <input class="inp" placeholder="名字（可不填）" value="${esc(p.name)}" data-f="name" data-role="${role}">
@@ -241,7 +242,7 @@ function renderGen() {
         <textarea class="ta sm" placeholder="${eng === 'gpt' ? '不想出现的东西（会写成「避免…」发给 GPT）' : 'lowres, bad anatomy, …'}" data-f="neg">${esc(d.neg)}</textarea>
         <div class="pact"><button data-act="savePreset">存为预设</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
-      <div id="genbar">${S.busy ? '' : `<button class="gn" data-act="cnt">×${d.count || 1}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}`}</button></div>`;
+      <div id="genbar">${S.busy ? '' : `<button class="gn" data-act="cnt">×${d.count || 1}</button><button class="gn gs" data-act="size">${esc(sizeShort())}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}`}</button></div>`;
     applySec(pg, S.gsec);
     pg.querySelectorAll('[data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg); });
 }
@@ -279,6 +280,83 @@ function openExtra() {
     });
 }
 
+// 生图页直接选尺寸
+function sizeOpts() {
+    if (S.engine === 'nai') return NAI_SIZES.map(([w, h, t]) => [`${w}x${h}`, t]);
+    return GPT_SIZES.map(o => Array.isArray(o) ? o : [o, o]);
+}
+function sizeCur() { return S.engine === 'nai' ? `${S.cfg.nai.width}x${S.cfg.nai.height}` : String(S.cfg.gpt.size); }
+function sizeShort() {
+    const cur = sizeCur(), hit = sizeOpts().find(([v]) => v === cur);
+    const t = hit ? hit[1] : cur;
+    const m = t.match(/\d+:\d+/); if (m) return m[0];
+    if (cur === 'auto') return '自动';
+    const [w, h] = cur.split('x').map(Number); if (!w || !h) return t;
+    const g = (a, b) => b ? g(b, a % b) : a, k = g(w, h); return `${w / k}:${h / k}`;
+}
+function pickSize() {
+    const cur = sizeCur();
+    openSheet('尺寸', sizeOpts().map(([v, t]) => `<div class="opt" data-sz="${esc(v)}"><div class="ot"><b>${esc(t)}</b></div>${v === cur ? '<span class="tag dark">✓</span>' : ''}</div>`).join(''), sh => {
+        sh.querySelector('.sh-b').onclick = e => {
+            const o = e.target.closest('[data-sz]'); if (!o) return;
+            const v = o.dataset.sz;
+            if (S.engine === 'nai') { const [w, h] = v.split('x').map(Number); S.cfg.nai.width = w; S.cfg.nai.height = h; }
+            else S.cfg.gpt.size = v;
+            saveCfg(); closeSheet(); renderGen(); toast('尺寸已换');
+        };
+    });
+}
+
+// 参考图库：存起来、改名字，任何能传参考图的地方都能直接点选
+async function libRefs() { return (await DB.all('refs')).filter(r => r.saved).sort((a, b) => (b.time || 0) - (a.time || 0)); }
+function askRefName(title, def = '') {
+    return new Promise(res => {
+        let done = false;
+        openSheet(title, `<input class="inp" data-nm value="${esc(def)}" placeholder="比如：江寂川、我、蒋见青"><div class="grid2" style="margin-top:14px"><button class="rb" data-n style="height:44px">取消</button><button class="rb dark" data-y style="height:44px">保存</button></div>`, sh => {
+            const inp = sh.querySelector('[data-nm]'); setTimeout(() => inp.focus(), 300);
+            const end = v => { if (done) return; done = true; closeSheet(); res(v); };
+            sh.querySelector('[data-n]').onclick = () => end(null);
+            sh.querySelector('[data-y]').onclick = () => end(inp.value.trim());
+            sh.querySelector('[data-x]').onclick = () => end(null);
+            $('#sheet-mask').onclick = () => end(null);
+        });
+    });
+}
+async function saveRefToLib(id) {
+    if (!id) return;
+    const r = await DB.get('refs', id); if (!r) return toast('这张参考图找不到了');
+    const name = await askRefName('存入参考图库', r.name || ''); if (name === null) return;
+    r.saved = true; r.name = name || '未命名'; await DB.put('refs', r); toast('已存入参考图库');
+}
+async function openRefLib(role) {
+    const draw = async () => {
+        const list = await libRefs();
+        return (list.length ? `<div class="rlib">${list.map(r => `<div class="rli" data-use="${r.id}"><img data-refimg="${r.id}" alt=""><b>${esc(r.name || '未命名')}</b><span><button data-ren="${r.id}">改名</button><button data-rdel="${r.id}">移除</button></span></div>`).join('')}</div>`
+            : '<div class="empty" style="padding:30px 10px">图库还是空的。传好参考图后点下面的「存入」，或者直接在这里添加。</div>')
+            + `<label class="gb ghost" style="margin-top:14px">添加图片到图库<input type="file" accept="image/*" data-libup hidden></label>`;
+    };
+    const paint = async sh => { sh.querySelector('#rl-body').innerHTML = await draw(); sh.querySelectorAll('#rl-body [data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg) || ''; }); };
+    openSheet('参考图库', '<div id="rl-body"></div>', sh => {
+        paint(sh);
+        const b = sh.querySelector('.sh-b');
+        b.onclick = async e => {
+            const rn = e.target.closest('[data-ren]'), rd = e.target.closest('[data-rdel]'), u = e.target.closest('[data-use]');
+            if (rn) { e.stopPropagation(); const r = await DB.get('refs', rn.dataset.ren); const n = await askRefName('改名字', r.name || ''); if (n !== null) { r.name = n || '未命名'; await DB.put('refs', r); } openRefLib(role); return; }
+            if (rd) { e.stopPropagation(); const r = await DB.get('refs', rd.dataset.rdel); r.saved = false; await DB.put('refs', r); paint(sh); toast('已从图库移除'); return; }
+            if (u) { const pp = M()[role]; pp.refId = u.dataset.use; const rr = await DB.get('refs', u.dataset.use); if (rr && rr.name && rr.name !== '未命名' && !(pp.name || '').trim()) pp.name = rr.name; saveDraft(); closeSheet(); renderGen(); toast('已换上参考图'); }
+        };
+        b.onchange = async e => {
+            const t = e.target; if (t.dataset.libup === undefined) return;
+            const f = t.files && t.files[0]; t.value = ''; if (!f) return;
+            if (!f.type.startsWith('image/')) return toast('请选择图片文件');
+            const blob = await shrinkImage(f), id = uid();
+            const name = await askRefName('给这张参考图起个名字', ''); 
+            await DB.put('refs', { id, blob, time: Date.now(), saved: true, name: name || '未命名' });
+            openRefLib(role);
+        };
+    });
+}
+
 function bindGen() {
     const pg = $('.page[data-page=gen]');
     pg.addEventListener('click', async e => {
@@ -298,6 +376,9 @@ function bindGen() {
         const act = a.dataset.act, role = a.dataset.role;
         if (act === 'gen') generate();
         else if (act === 'cnt') { D().count = ((D().count || 1) % 4) + 1; saveDraft(); renderGen(); }
+        else if (act === 'size') pickSize();
+        else if (act === 'refpick') openRefLib(role);
+        else if (act === 'refsave') saveRefToLib(M()[role].refId);
         else if (act === 'dropRes') {
             const id = a.dataset.id;
             await DB.del('images', id); S.images = S.images.filter(x => x.id !== id);
@@ -898,7 +979,7 @@ async function doBackup() {
         for (const r of await DB.all('refs')) {
             const f = `refs/${r.id}.${extOf(r.blob)}`;
             files.push({ name: f, data: r.blob });
-            refs.push({ id: r.id, time: r.time, file: f });
+            refs.push({ id: r.id, time: r.time, file: f, name: r.name, saved: !!r.saved });
         }
         const cfg = JSON.parse(JSON.stringify(S.cfg));
         if (S.bkKey === false) { cfg.gpt.key = ''; cfg.nai.key = ''; }
@@ -923,7 +1004,7 @@ async function doRestore(file) {
     toast('正在导入…', 10000);
     try {
         const typeOf = name => /\.jpe?g$/i.test(name) ? 'image/jpeg' : /\.webp$/i.test(name) ? 'image/webp' : 'image/png';
-        for (const r of data.refs || []) { const d = map.get(r.file); if (d) await DB.put('refs', { id: r.id, time: r.time, blob: new Blob([d], { type: typeOf(r.file) }) }); }
+        for (const r of data.refs || []) { const d = map.get(r.file); if (d) await DB.put('refs', { id: r.id, time: r.time, name: r.name, saved: !!r.saved, blob: new Blob([d], { type: typeOf(r.file) }) }); }
         for (const r of data.images || []) {
             const d = map.get(r.file); if (!d) continue;
             const { file, thumbFile, ...meta } = r;
