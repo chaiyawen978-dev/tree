@@ -637,3 +637,198 @@ html #viewer .vw-h button,html #viewer .xbtn{background:rgba(255,255,255,.14)!im
 html #viewer .vw-b,html #viewer .vw-b *{color:rgba(255,255,255,.82)!important}
 html #viewer .vw-b .k,html #viewer .vw-b dt,html #viewer .vw-b span:first-child{color:rgba(255,255,255,.45)!important}
 html #viewer .vw-img img,html #viewer img{border-radius:12px!important}
+
+/* =====================================================================
+   v37 跟酒馆美化同一套（Ping An Tattoo / 定时短信 / Hold Hands / Glass Room）
+   纯白底、黑灰字、细线分区、没有阴影、没有渐变和玻璃、不用大胶囊
+   主背景 #FFFFFF  主要文字 #1C1C1E  次要 #8E8E93  弱化 #AEAEB2  分割线 #E5E5EA  输入 #F5F5F7
+   ===================================================================== */
+html{--bg:#FFFFFF;--sf:#FFFFFF;--sf2:#F5F5F7;--fl:#F5F5F7;--hl:#E5E5EA;--hl2:#D1D1D6;--i1:#1C1C1E;--i2:#8E8E93;--i3:#AEAEB2;--ink2:#3A3A3C;--onink:#FFFFFF;--sel:#FFFFFF;--rd:#D70015;--track:#E5E5EA;--sw:#1C1C1E;
+  --card:#FFFFFF;--fill:#F5F5F7;--line:#E5E5EA;--bd:#E5E5EA;--ink:#1C1C1E;--sub:#8E8E93;--mute:#AEAEB2;--faint:#D1D1D6;--red:#D70015;--navbg:#FFFFFF;--navbg2:#FFFFFF;--nav-h:52px}
+html[data-theme=dark]{--bg:#000000;--sf:#000000;--sf2:#1C1C1E;--fl:#1C1C1E;--hl:#2C2C2E;--hl2:#3A3A3C;--i1:#F2F2F7;--i2:#8E8E93;--i3:#636366;--ink2:#D1D1D6;--onink:#000000;--sel:#3A3A3C;--rd:#FF453A;--track:#3A3A3C;--sw:#F2F2F7;
+  --card:#000000;--fill:#1C1C1E;--line:#2C2C2E;--bd:#2C2C2E;--ink:#F2F2F7;--sub:#8E8E93;--mute:#636366;--faint:#3A3A3C;--red:#FF453A;--navbg:#000000;--navbg2:#000000}
+html body,html body #app{background:var(--bg)!important;color:var(--i1)!important;font-size:15px}
+html body *{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* 页面：左右 20，底部给生成条和底栏留位 */
+html body .page{padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(var(--nav-h) + var(--safe-b) + 28px)!important}
+html body .page[data-page=gen]{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 64px + 24px)!important}
+
+/* 字体层级：标题 26/700 · 分组 12/500 灰 · 正文 15 · 说明 12 */
+html body .hd{margin:0 0 20px!important;align-items:flex-end!important}
+html body .hd h1{font-size:26px!important;font-weight:700!important;letter-spacing:-.3px!important;line-height:1.2!important;color:var(--i1)!important}
+html body .hd .hd-sub,html body .hd-api{font-size:12px!important;color:var(--i2)!important;margin-top:4px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
+html body .lbl{font-size:12px!important;font-weight:400!important;color:var(--i2)!important;margin:16px 0 6px!important}
+html body .lbl:first-child{margin-top:0!important}
+html body .hint{font-size:12px!important;color:var(--i3)!important;line-height:1.6!important}
+html body .hint.warn{color:#A2651B!important}
+html body .lnk{font-size:12.5px!important;color:var(--i2)!important;font-weight:400!important}
+
+/* GPT / NAI：苹果分段控件，小一号 */
+html body .seg.eng{display:inline-flex!important;padding:2px!important;gap:0!important;border-radius:8px!important;background:var(--fl)!important;border:0!important;margin:0!important}
+html body .seg.eng button{height:26px!important;padding:0 12px!important;border-radius:6px!important;background:none!important;color:var(--i2)!important;font-size:12px!important;font-weight:500!important;letter-spacing:.3px!important}
+html body .seg.eng button.on{background:var(--sel)!important;color:var(--i1)!important;font-weight:600!important;outline:.5px solid var(--hl)!important}
+html body .seg.eng button.on:after{display:none!important}
+
+/* 分区切换（人物/场景/提示词、设置分页、相册分类）：文字 + 细下划线，不做胶囊 */
+html body .seg.sec,html body .seg[data-seg=aMode],html body .seg[data-seg=pEngine]{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:22px!important;padding:0!important;margin:0 0 18px!important;border-radius:0!important;background:none!important;border-bottom:.5px solid var(--hl)!important;width:100%}
+html body .seg.sec button,html body .seg[data-seg=aMode] button,html body .seg[data-seg=pEngine] button{position:relative;flex:none;height:38px!important;padding:0!important;border-radius:0!important;background:none!important;color:var(--i2)!important;font-size:14.5px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
+html body .seg.sec button.on,html body .seg[data-seg=aMode] button.on,html body .seg[data-seg=pEngine] button.on{color:var(--i1)!important;font-weight:600!important;background:none!important}
+html body .seg.sec button.on:after,html body .seg[data-seg=aMode] button.on:after,html body .seg[data-seg=pEngine] button.on:after{content:""!important;display:block!important;position:absolute;left:0;right:0;bottom:-.5px;height:1.5px;background:var(--i1)!important;border-radius:0}
+html body .seg[data-seg=pEngine] button{text-transform:uppercase!important;font-size:13.5px!important;letter-spacing:.4px!important}
+
+/* 其它小分段（锁脸对象、接口预设、提示音…）和弹层选项：规整小标签，选中黑字黑细边 */
+html body .seg:not(.eng):not(.sec):not([data-seg=aMode]):not([data-seg=pEngine]){display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:0!important;margin:0 0 6px!important;background:none!important;border:0!important;border-radius:0!important}
+html body .seg:not(.eng):not(.sec):not([data-seg=aMode]):not([data-seg=pEngine]) button{height:30px!important;padding:0 12px!important;border-radius:6px!important;background:var(--fl)!important;color:var(--ink2)!important;font-size:13px!important;font-weight:400!important;outline:0!important}
+html body .seg:not(.eng):not(.sec):not([data-seg=aMode]):not([data-seg=pEngine]) button.on{background:var(--sf)!important;color:var(--i1)!important;font-weight:600!important;outline:1px solid var(--i1)!important;outline-offset:-1px}
+html body .seg button:after{display:none}
+
+/* 分类标签：只有字，选中加浅灰底 + 黑字 */
+html body .chips{display:flex!important;gap:4px!important;margin:-6px -20px 16px!important;padding:2px 20px!important;overflow-x:auto}
+html body .chip{height:28px!important;padding:0 10px!important;border-radius:6px!important;background:none!important;outline:0!important;color:var(--i2)!important;font-size:13px!important;font-weight:400!important}
+html body .chip.on{background:var(--fl)!important;color:var(--i1)!important;font-weight:600!important}
+html body .chip[data-act=cats]{color:var(--i3)!important}
+
+/* 区块：不用卡片，平铺 + 细线分开 */
+html body .card,html body .card[data-sec],html body .card.pcard{background:none!important;border:0!important;border-radius:0!important;padding:0 0 20px!important;margin:0 0 20px!important;border-bottom:.5px solid var(--hl)!important}
+html body .card:last-of-type{border-bottom:0!important}
+html body .card-t{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 10px!important}
+html body .card-t b{font-size:12px!important;font-weight:500!important;color:var(--i2)!important;letter-spacing:.2px!important}
+html body .tag{background:none!important;padding:0!important;border-radius:0!important;font-size:12px!important;color:var(--i3)!important;font-weight:400!important}
+html body .tag.dark{background:none!important;color:var(--i1)!important;font-weight:600!important;font-size:13px!important;letter-spacing:.4px!important}
+
+/* 输入：极浅灰底、8 圆角、无边；聚焦一圈细灰线 */
+html body .inp,html body .sel{height:42px!important;border-radius:8px!important;background:var(--fl)!important;border:0!important;outline:0!important;padding:0 12px!important;font-size:15px!important;color:var(--i1)!important}
+html body .ta{min-height:96px!important;border-radius:8px!important;background:var(--fl)!important;border:0!important;outline:0!important;padding:11px 12px!important;font-size:15px!important;line-height:1.6!important;color:var(--i1)!important;resize:none!important}
+html body .ta.sm,html body .card[data-sec] .ta.sm{min-height:76px!important}
+html body .card[data-sec] .inp,html body .card[data-sec] .ta,html body .person .inp{background:var(--fl)!important}
+html body .inp:focus,html body .ta:focus,html body .sel:focus{outline:1px solid var(--hl2)!important;outline-offset:-1px}
+html body .inp::placeholder,html body .ta::placeholder{color:var(--i3)!important}
+html body .sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px!important;padding-right:32px!important}
+
+/* 人物：参考图 + 名字/锁脸，平铺不加框 */
+html body .person{display:flex!important;gap:14px!important;align-items:flex-start!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 4px!important}
+html body .refbox,html body .person .refbox{flex:none!important;width:76px!important;height:100px!important;border-radius:8px!important;background:var(--fl)!important;border:1px dashed var(--hl2)!important;font-size:11.5px!important;color:var(--i2)!important;overflow:visible!important;margin-bottom:24px!important}
+html body .refbox.has{border:0!important}
+html body .refbox img{border-radius:8px!important}
+html body .refbox .plus{font-size:20px!important;font-weight:300!important;color:var(--i2)!important}
+html body .refbox .reflib{bottom:-24px!important;gap:10px!important}
+html body .refbox .reflib button{font-size:11.5px!important;color:var(--i2)!important;background:none!important}
+html body .refx{background:rgba(0,0,0,.5)!important;color:#fff!important;border-radius:50%!important}
+html body .person .pr,html body .person > div:not(.refbox){flex:1;min-width:0;gap:4px!important}
+html body .line{font-size:14.5px!important;min-height:40px!important;color:var(--i1)!important}
+html body .rng{font-size:12.5px!important;color:var(--i2)!important}
+html body .rng em{color:var(--i1)!important}
+
+/* 开关：黑色，iOS 尺寸 */
+html body .sw{width:44px!important;height:26px!important}
+html body .sw i{border-radius:13px!important;background:var(--track)!important}
+html body .sw i:after{top:2px!important;left:2px!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#fff!important;outline:.5px solid rgba(0,0,0,.06)}
+html body .sw input:checked+i{background:var(--sw)!important}
+html body .sw input:checked+i:after{transform:translateX(18px)!important;background:var(--onink)!important}
+html body input[type=range]{height:2px!important;background:var(--track)!important}
+html body input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--track)}
+html body input[type=range]::-webkit-slider-thumb{width:18px!important;height:18px!important;margin-top:-8px;background:#fff!important;border:1px solid var(--hl2)!important}
+
+/* 按钮：次要 = 浅灰小方块；主要 = 黑底白字；危险 = 红字。尺寸统一、不做大胶囊 */
+html body .rb,html body .pact button{height:32px!important;padding:0 12px!important;border-radius:8px!important;background:var(--fl)!important;color:var(--i1)!important;font-size:13px!important;font-weight:500!important;border:0!important;outline:0!important}
+html body .rb.dark,html body .pact button.pri{background:var(--i1)!important;color:var(--onink)!important;font-weight:600!important}
+html body .pact button.dng,html body .rb.dng{background:none!important;color:var(--rd)!important;padding:0 4px!important}
+html body .gb{height:44px!important;border-radius:10px!important;background:var(--i1)!important;color:var(--onink)!important;font-size:15px!important;font-weight:600!important;letter-spacing:.3px!important;border:0!important;outline:0!important}
+html body .gb.ghost,html body .tst .gb{background:var(--fl)!important;color:var(--i1)!important;font-weight:500!important}
+html body .gb.busy{background:var(--fl)!important;color:var(--i1)!important}
+html body .bk{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:0 0 10px!important}
+html body .bk .gb{display:flex;align-items:center;justify-content:center}
+
+/* 生成条：贴着底栏上方，白底一条细线；左边小设置，右边黑色生成 */
+html body #genbar{position:fixed!important;left:0!important;right:0!important;bottom:calc(var(--nav-h) + var(--safe-b))!important;padding:10px 20px!important;gap:8px!important;display:flex!important;background:var(--bg)!important;border-top:.5px solid var(--hl)!important;pointer-events:auto!important}
+html body #genbar .gn,html body #genbar .gn.gs{height:44px!important;max-width:44%!important;padding:0 12px!important;border-radius:10px!important;background:var(--fl)!important;color:var(--i1)!important;font-size:13px!important;font-weight:500!important;border:0!important;outline:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #genbar .gb{flex:1!important;width:auto!important}
+html body #selbar{left:0!important;right:0!important;bottom:calc(var(--nav-h) + var(--safe-b))!important;padding:10px 20px!important;background:var(--bg)!important;border-top:.5px solid var(--hl)!important}
+html body #selbar .gb{width:100%}
+
+/* 底栏：铺满、白底、顶部一条细线，细线图标，选中只变黑 */
+html body #nav{left:0!important;right:0!important;bottom:0!important;height:calc(var(--nav-h) + var(--safe-b))!important;padding:0 0 var(--safe-b)!important;border-radius:0!important;background:var(--bg)!important;border:0!important;border-top:.5px solid var(--hl)!important;outline:0!important}
+html body #nav button,html body #nav button.on{flex:1 1 0!important;height:var(--nav-h)!important;gap:3px!important;padding:0!important;background:none!important;border-radius:0!important;color:var(--i3)!important;font-size:10px!important;font-weight:400!important}
+html body #nav button:before,html body #nav button:after{display:none!important}
+html body #nav button.on{color:var(--i1)!important;font-weight:600!important}
+html body #nav button span{font-size:10px!important;line-height:1!important;letter-spacing:.2px}
+html body #nav svg{width:22px!important;height:22px!important;stroke-width:1.2!important;fill:none!important}
+
+/* 结果 */
+html body .result{padding:0 0 20px!important}
+html body .result img,html body .ri img{border-radius:6px!important;background:var(--fl)!important}
+html body .result .ok{font-size:12px!important;color:var(--i2)!important}
+html body .pending{border-radius:6px!important;background:var(--fl)!important;animation:none!important;color:var(--i2)!important}
+
+/* 生图预设：列表，一行一个，正面 / 负面分两行 */
+html body .card.pcard{padding:16px 0!important;margin:0!important}
+html body .pcard .pt{gap:8px!important}
+html body .pcard .pt b{font-size:15px!important;font-weight:600!important;color:var(--i1)!important}
+html body .pcard .pt .tag,html body .pcard .pt span{font-size:12px!important;color:var(--i3)!important;background:none!important}
+html body .pcard .star{color:var(--hl2)!important;opacity:1!important;font-size:15px!important}
+html body .pcard .star.on{color:var(--i1)!important}
+html body .ptxt{font-size:13px!important;line-height:1.55!important;color:var(--ink2)!important;margin-top:8px!important}
+html body .ptxt.neg{color:var(--i2)!important;margin-top:4px!important}
+html body .ptxt i{display:inline-block;width:auto;font-size:11px!important;font-weight:500!important;line-height:16px;padding:0!important;margin-right:8px!important;border-radius:0!important;background:none!important;color:var(--i3)!important}
+html body .pact{margin-top:12px!important;padding-top:0!important;border-top:0!important;gap:6px!important;display:flex!important;align-items:center!important}
+html body .card>.pact:first-child{margin-top:0!important}
+
+/* 相册：图片为主，统一 2px 间距，去掉角标 */
+html body .agrid{gap:2px!important;grid-template-columns:repeat(3,1fr)!important;margin:0 -20px!important}
+html body .ait{border-radius:0!important;background:var(--fl)!important;outline:0!important}
+html body .ait img{border-radius:0!important}
+html body .ait .bd{display:none!important}
+html body .ait .fv{top:auto!important;bottom:4px!important;right:5px!important;font-size:11px!important;color:#fff!important}
+html body .ait.picked{outline:2px solid var(--i1)!important;outline-offset:-2px}
+html body .ait .ck{border:1.5px solid #fff!important;background:rgba(0,0,0,.18)!important}
+html body .ait .ck.on{background:var(--i1)!important;border-color:#fff!important}
+html body .empty{color:var(--i3)!important;font-size:13px!important;padding:64px 0!important}
+
+/* 设置：分组标题 + 细线，不做大白卡 */
+html body .sub{display:block;font-size:12px!important;font-weight:500!important;color:var(--i2)!important;letter-spacing:.2px!important;margin:28px 0 4px!important;padding:0 0 8px!important;border-top:0!important;border-bottom:.5px solid var(--hl)!important}
+html body .card[data-sec] > .sub:first-child,html body .seg.sec + .sub{margin-top:4px!important}
+html body .tst{margin-top:16px!important}
+html body .tres{font-size:12px!important;color:var(--i3)!important;margin-top:8px!important}
+html body .grid2{gap:0 12px!important}
+
+/* 弹层：白底小圆角，选项用细线分开 */
+html body #sheet-mask{background:rgba(0,0,0,.25)!important}
+html body #sheet{background:var(--bg)!important;border-radius:14px 14px 0 0!important}
+html body #sheet:before{background:var(--hl2)!important}
+html body #sheet .sh-h b{font-size:16px!important;font-weight:600!important;color:var(--i1)!important}
+html body #sheet .xbtn,html body .xbtn{background:none!important;color:var(--i2)!important;font-size:15px!important}
+html body .opt{background:none!important;border-radius:0!important;border:0!important;border-bottom:.5px solid var(--hl)!important;padding:13px 0!important;outline:0!important}
+html body .opt .ot b{font-size:15px!important;font-weight:400!important;color:var(--i1)!important}
+html body .opt .ot small{font-size:12px!important;color:var(--i2)!important}
+
+/* 大图：白底，底部一条细线工具栏 */
+html body #viewer,html body #retouch{background:var(--bg)!important}
+html body #viewer .vw-h{background:var(--bg)!important}
+html body #viewer .vw-h,html body #viewer .vw-h *,html body #viewer .vw-b,html body #viewer .vw-b *{color:var(--i1)!important}
+html body #viewer .vw-b .k,html body #viewer .vw-b dt,html body #viewer .mr span{color:var(--i2)!important}
+html body #viewer .vw-h button,html body #viewer .xbtn{background:none!important;color:var(--i1)!important}
+html body #viewer .vw-img,html body #viewer .vw-img img,html body #viewer img{border-radius:6px!important}
+html body #viewer .vw-f{position:static!important;margin:0!important;border-radius:0!important;background:var(--bg)!important;border-top:.5px solid var(--hl)!important;padding:4px 8px calc(4px + var(--safe-b))!important}
+html body #viewer .vw-f button{color:var(--i2)!important;font-size:11px!important}
+html body #viewer .vw-f button i{color:var(--i1)!important}
+html body #viewer .vw-f button.dng,html body #viewer .vw-f button.dng i{color:var(--rd)!important}
+html body .mr{border-bottom:.5px solid var(--hl)!important}
+
+/* 提示条 */
+html body #toast{background:var(--bg)!important;color:var(--i1)!important;border:.5px solid var(--hl)!important;border-radius:8px!important;font-size:13px!important}
+
+/* 小按钮、图库 */
+html body .thm{color:var(--i2)!important;background:none!important}
+html body .thm svg{stroke-width:1.3!important}
+html body .rli img{border-radius:6px!important}
+html body .rli b{font-size:13px!important;font-weight:500!important}
+html body .rli span button{font-size:12px!important;color:var(--i2)!important;background:none!important}
+html body .err{color:var(--rd)!important}
+/* v37 收尾：所有阴影一律去掉（前面几层留下的细框阴影也清掉） */
+html body #app *:not(#_z):not(#_z),html body #app *:not(#_z):not(#_z):before,html body #app *:not(#_z):not(#_z):after{box-shadow:none!important;text-shadow:none!important}
+html body .seg.sec button.on,html body .seg[data-seg=aMode] button.on,html body .seg[data-seg=pEngine] button.on{outline:0!important}
+html body .seg[data-seg=pEngine]{display:flex!important;padding:0!important;gap:22px!important;border-radius:0!important;background:none!important;margin:0 0 14px!important}
+html body .seg[data-seg=pEngine] button{height:38px!important;padding:0!important;border-radius:0!important}
+html body .seg.sec button.on:after,html body .seg[data-seg=aMode] button.on:after,html body .seg[data-seg=pEngine] button.on:after{left:0!important;right:0!important;width:auto!important;margin:0!important}
+html body .tres{padding:0!important}
