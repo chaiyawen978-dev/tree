@@ -306,10 +306,10 @@ input[type=range]::-webkit-slider-thumb{width:18px;height:18px;border:0;backgrou
 #app:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(150px + var(--safe-b));background:linear-gradient(rgba(255,255,255,0),#fff 55%);pointer-events:none;z-index:19}
 /* 2026-12-27 v6：生图/设置分区切换，一屏放下 */
 .hd .seg.eng{margin:0 0 4px}
-.seg.sec{gap:20px;margin:4px 0 18px;flex-wrap:nowrap;overflow-x:auto}
-.seg.sec button{height:30px;padding:0;border-radius:0;background:none;color:#a4a4a8;font-size:15px;font-weight:600}
-.seg.sec button.on{background:none;color:var(--ink);font-weight:800}
-.seg.sec button.on:after{display:block;content:"";position:absolute;left:50%;width:5px;height:5px;margin-left:-2.5px;bottom:-3px;border-radius:50%;background:var(--ink)}
+.seg.sec{gap:6px;margin:4px 0 18px;flex-wrap:nowrap;overflow-x:auto}
+/* 分区切换和其他页面一样用胶囊圆框，去掉下面的小圆点 */
+.seg.sec button{flex:none}
+.seg.sec button.on:after{display:none}
 .card[data-sec] .card-t{display:none}
 .card[data-sec] .card-t:has(.lnk),.card[data-sec] .card-t:has([data-test]){display:flex}
 .card[data-sec] .card-t:has(.lnk) b{visibility:hidden}
