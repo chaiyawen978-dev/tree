@@ -442,3 +442,18 @@ html[data-theme=dark] .agrid.picking .ait .ck{background:rgba(0,0,0,.6)}
 html[data-theme=dark] .sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")}
 html[data-theme=dark] select option{background:#141416;color:#f2f2f4}
 html[data-theme=dark] .seg .xtra{border-color:#48484c}
+/* 2026-12-27 简约：没选中的标签不加框，只留字；选中的才是黑色圆框；标题小一点；GPT/NAI 不再折行 */
+.hd{align-items:center}
+.hd>div:first-child{min-width:0;flex:1}
+.hd h1{font-size:26px;letter-spacing:-.5px}
+.hd .hd-sub{text-transform:none;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .seg.eng{flex:none;flex-wrap:nowrap;margin:0}
+.seg.eng button{height:28px;padding:0 13px;font-size:11.5px}
+.seg:not(.mini):not(.eng) button:not(.xtra),.chip{box-shadow:none;background:none;padding:0 12px;height:30px;font-size:13.5px;color:var(--sub)}
+.seg:not(.mini):not(.eng) button.on,.chip.on{background:var(--ink);color:var(--onink)}
+.seg{gap:4px}
+.seg.sec{gap:4px}
+.seg.sec button{font-size:13px}
+.seg .xtra{border:0;padding:0 10px;color:var(--sub)}
+.seg .xtra.on{border:0}
+.chips{gap:4px}
