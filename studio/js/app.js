@@ -338,7 +338,7 @@ function pickSize() {
 }
 
 // 参考图库：存起来、改名字，任何能传参考图的地方都能直接点选
-async function libRefs() { return (await DB.all('refs')).filter(r => r.saved).sort((a, b) => (b.time || 0) - (a.time || 0)); }
+async function libRefs(role) { return (await DB.all('refs')).filter(r => r.saved && (!r.role || !role || r.role === role)).sort((a, b) => (b.time || 0) - (a.time || 0)); }
 function askRefName(title, def = '') {
     return new Promise(res => {
         let done = false;
@@ -352,21 +352,21 @@ function askRefName(title, def = '') {
         });
     });
 }
-async function saveRefToLib(id) {
+async function saveRefToLib(id, role) {
     if (!id) return;
     const r = await DB.get('refs', id); if (!r) return toast('这张参考图找不到了');
-    const name = await askRefName('存入参考图库', r.name || ''); if (name === null) return;
-    r.saved = true; r.name = name || '未命名'; await DB.put('refs', r); toast('已存入参考图库');
+    const name = await askRefName(`存入 ${role} 图库`, r.name || ''); if (name === null) return;
+    r.saved = true; if (role) r.role = role; r.name = name || '未命名'; await DB.put('refs', r); toast(`已存入 ${role || ''} 图库`);
 }
 async function openRefLib(role) {
     const draw = async () => {
-        const list = await libRefs();
+        const list = await libRefs(role);
         return (list.length ? `<div class="rlib">${list.map(r => `<div class="rli" data-use="${r.id}"><img data-refimg="${r.id}" alt=""><b>${esc(r.name || '未命名')}</b><span><button data-ren="${r.id}">改名</button><button data-rdel="${r.id}">移除</button></span></div>`).join('')}</div>`
-            : '<div class="empty" style="padding:30px 10px">图库还是空的。传好参考图后点下面的「存入」，或者直接在这里添加。</div>')
+            : `<div class="empty" style="padding:30px 10px">这里还没有 ${role} 的参考图。传好参考图后点下面的「存入」，或者直接在这里添加。</div>`)
             + `<label class="gb ghost" style="margin-top:14px">添加图片到图库<input type="file" accept="image/*" data-libup hidden></label>`;
     };
     const paint = async sh => { sh.querySelector('#rl-body').innerHTML = await draw(); sh.querySelectorAll('#rl-body [data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg) || ''; }); };
-    openSheet('参考图库', '<div id="rl-body"></div>', sh => {
+    openSheet(`${role} 图库`, '<div id="rl-body"></div>', sh => {
         paint(sh);
         const b = sh.querySelector('.sh-b');
         b.onclick = async e => {
@@ -381,7 +381,7 @@ async function openRefLib(role) {
             if (!f.type.startsWith('image/')) return toast('请选择图片文件');
             const blob = await shrinkImage(f), id = uid();
             const name = await askRefName('给这张参考图起个名字', ''); 
-            await DB.put('refs', { id, blob, time: Date.now(), saved: true, name: name || '未命名' });
+            await DB.put('refs', { id, blob, time: Date.now(), saved: true, role, name: name || '未命名' });
             openRefLib(role);
         };
     });
@@ -410,7 +410,7 @@ function bindGen() {
         else if (act === 'opts') openOpts();
         else if (act === 'theme') { S.opt.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveOpt(); applyTheme(); renderGen(); }
         else if (act === 'refpick') openRefLib(role);
-        else if (act === 'refsave') saveRefToLib(M()[role].refId);
+        else if (act === 'refsave') saveRefToLib(M()[role].refId, role);
         else if (act === 'dropRes') {
             const id = a.dataset.id;
             await DB.del('images', id); S.images = S.images.filter(x => x.id !== id);
@@ -1011,7 +1011,7 @@ async function doBackup() {
         for (const r of await DB.all('refs')) {
             const f = `refs/${r.id}.${extOf(r.blob)}`;
             files.push({ name: f, data: r.blob });
-            refs.push({ id: r.id, time: r.time, file: f, name: r.name, saved: !!r.saved });
+            refs.push({ id: r.id, time: r.time, file: f, name: r.name, saved: !!r.saved, role: r.role });
         }
         const cfg = JSON.parse(JSON.stringify(S.cfg));
         if (S.bkKey === false) { cfg.gpt.key = ''; cfg.nai.key = ''; }
@@ -1036,7 +1036,7 @@ async function doRestore(file) {
     toast('正在导入…', 10000);
     try {
         const typeOf = name => /\.jpe?g$/i.test(name) ? 'image/jpeg' : /\.webp$/i.test(name) ? 'image/webp' : 'image/png';
-        for (const r of data.refs || []) { const d = map.get(r.file); if (d) await DB.put('refs', { id: r.id, time: r.time, name: r.name, saved: !!r.saved, blob: new Blob([d], { type: typeOf(r.file) }) }); }
+        for (const r of data.refs || []) { const d = map.get(r.file); if (d) await DB.put('refs', { id: r.id, time: r.time, name: r.name, saved: !!r.saved, role: r.role, blob: new Blob([d], { type: typeOf(r.file) }) }); }
         for (const r of data.images || []) {
             const d = map.get(r.file); if (!d) continue;
             const { file, thumbFile, ...meta } = r;
