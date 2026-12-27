@@ -2,10 +2,10 @@
 // GPT 和 NAI 各自独立：配置(cfg.gpt / cfg.nai)、草稿(draft.gpt / draft.nai)、预设(engine 字段)、生成记录(engine 字段)
 import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
-import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=4';
-import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=1';
+import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=5';
+import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=2';
 import { makeZip, readZip, saveBlob } from './zip.js?v=1';
-import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels } from './nai.js?v=4';
+import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels } from './nai.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ENG = { gpt: 'gpt', nai: 'nai' };
@@ -627,20 +627,23 @@ async function renderSet() {
       <div class="hd"><div><h1>设置</h1><div class="hd-sub">GPT 和 NAI 分开设置，互不影响</div></div></div>
       ${secTabs('ssec', [['gpt', 'GPT'], ['nai', 'NAI'], ['store', '存储']], S.ssec || 'gpt')}
       <div class="card" data-sec="gpt">
-        <div class="card-t"><b><span class="tag dark">gpt</span><span class="tag">生图</span></b><button class="lnk" data-test="gpt">测试连接</button></div>
+        <div class="sub">连接</div>
         ${fld('gpt', 'base', '接口地址（官方或中转，到 /v1 为止）')}
         <div class="lbl">API Key <button class="lnk" data-eye="gpt">显示</button></div><input class="inp" data-c="gpt.key" type="password" value="${esc(g.key)}" autocomplete="off">
         <div class="lbl">模型 <button class="lnk" data-pull="gpt">拉取模型</button></div><input class="inp" data-c="gpt.model" type="text" value="${esc(g.model)}" list="gpt-models"><datalist id="gpt-models"><option>gpt-image-1</option><option>gpt-image-1-mini</option><option>dall-e-3</option></datalist>
         ${selF('gpt', 'mode', '调用方式', [['images', '图片接口 /images（官方）'], ['chat', '对话接口 /chat/completions（部分中转）']])}
+        <div class="tst"><button class="gb" data-test="gpt">测试连接</button><div class="tres" data-tres="gpt">${S.tres?.gpt || '填好地址和 Key 点一下，不扣点数'}</div></div>
+        <div class="sub">生图参数</div>
         <div class="grid2"><div>${selF('gpt', 'size', '尺寸', GPT_SIZES)}</div><div>${selF('gpt', 'quality', '质量', GPT_QUALITY)}</div></div>
         <div class="grid2"><div>${selF('gpt', 'background', '背景', [['auto', '自动'], ['opaque', '不透明'], ['transparent', '透明']])}</div><div>${fld('gpt', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}</div></div>
-        <div class="hint" data-tres="gpt"></div>
       </div>
       <div class="card" data-sec="nai">
-        <div class="card-t"><b><span class="tag dark">nai</span><span class="tag">生图</span></b><button class="lnk" data-test="nai">测试连接</button></div>
+        <div class="sub">连接</div>
         ${fld('nai', 'base', '接口地址')}
         <div class="lbl">Token <button class="lnk" data-eye="nai">显示</button></div><input class="inp" data-c="nai.key" type="password" value="${esc(n.key)}" autocomplete="off">
         <div class="lbl">模型 <button class="lnk" data-pull="nai">拉取模型</button></div><input class="inp" data-c="nai.model" type="text" value="${esc(n.model)}" list="nai-models"><datalist id="nai-models">${NAI_MODELS.map(m => `<option>${m}</option>`).join('')}</datalist>
+        <div class="tst"><button class="gb" data-test="nai">测试连接</button><div class="tres" data-tres="nai">${S.tres?.nai || '填好地址和 Key 点一下，不扣点数'}</div></div>
+        <div class="sub">生图参数</div>
         <div class="lbl">尺寸</div><select class="sel" data-nsize>${NAI_SIZES.map(([w, h, t]) => `<option value="${w}x${h}" ${+n.width === w && +n.height === h ? 'selected' : ''}>${t}</option>`).join('')}${NAI_SIZES.some(([w, h]) => +n.width === w && +n.height === h) ? '' : `<option selected>${n.width}x${n.height}</option>`}</select>
         <div class="grid2"><div>${fld('nai', 'steps', '步数', 'number', 'min="1" max="50"')}</div><div>${fld('nai', 'scale', '提示词相关性 CFG', 'number', 'step="0.1" min="0" max="10"')}</div></div>
         <div class="grid2"><div>${selF('nai', 'sampler', '采样器', NAI_SAMPLERS)}</div><div>${selF('nai', 'noise', '噪声计划', NAI_NOISE)}</div></div>
@@ -649,7 +652,6 @@ async function renderSet() {
         <div class="line" style="margin-top:10px"><span>自动加质量词</span><label class="sw"><input type="checkbox" data-c="nai.qualityToggle" ${n.qualityToggle ? 'checked' : ''}><i></i></label></div>
         ${fld('nai', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}
         <div class="hint">锁脸（Precise Reference）需要 4.5 模型，每张参考图官方额外扣 5 点。</div>
-        <div class="hint" data-tres="nai"></div>
       </div>
       <div class="card" data-sec="store">
         <div class="card-t"><b>存储</b><button class="lnk" data-act="persist">申请永久保存</button></div>
@@ -672,6 +674,14 @@ function bindSet() {
         const sb = e.target.closest('[data-seg=ssec] button'); if (!sb) return;
         S.ssec = sb.dataset.v; sb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sb)); applySec(pg, S.ssec); pg.scrollTop = 0;
     });
+    let cfgT;
+    pg.addEventListener('input', e => {
+        const t = e.target, c = t.dataset.c; if (!c || t.type === 'checkbox' || t.tagName === 'SELECT') return;
+        const [eng, k] = c.split('.'); let v = t.value;
+        if (t.type === 'number' && v !== '') v = +v;
+        if (k === 'base' || k === 'key' || k === 'model') v = String(v).trim();
+        S.cfg[eng][k] = v; clearTimeout(cfgT); cfgT = setTimeout(saveCfg, 400);
+    });
     pg.addEventListener('change', e => {
         const t = e.target;
         if (t.dataset.bkkey !== undefined) { S.bkKey = t.checked; DB.kvSet('bkKey', t.checked); return; }
@@ -692,10 +702,26 @@ function bindSet() {
         const tb = e.target.closest('[data-test]');
         if (tb) {
             const eng = tb.dataset.test, out = pg.querySelector(`[data-tres="${eng}"]`);
-            if (tb.dataset.busy) return; tb.dataset.busy = 1; out.textContent = '测试中…'; out.className = 'hint';
-            try { out.textContent = '✓ ' + await ENGINES[eng].test(S.cfg[eng]); }
-            catch (er) { out.textContent = '✗ ' + er.message + (er.detail ? '：' + er.detail : ''); out.className = 'hint warn'; }
-            delete tb.dataset.busy; return;
+            if (tb.dataset.busy) return;
+            // 先把还没失焦的输入框也存进去（以前要先点别处才保存，测试会拿旧值）
+            pg.querySelectorAll(`[data-c^="${eng}."]`).forEach(i => {
+                const k = i.dataset.c.split('.')[1]; let v = i.type === 'checkbox' ? i.checked : i.value;
+                if (i.type === 'number' && v !== '') v = +v;
+                if (k === 'base' || k === 'key' || k === 'model') v = String(v).trim();
+                S.cfg[eng][k] = v;
+            });
+            saveCfg();
+            tb.dataset.busy = 1; tb.classList.add('busy'); tb.innerHTML = '<span class="spin"></span>测试中…';
+            out.className = 'tres'; out.textContent = '正在连接 ' + (S.cfg[eng].base || '');
+            const t0 = Date.now();
+            let msg, ok = true;
+            try { msg = await ENGINES[eng].test(S.cfg[eng]); }
+            catch (er) { ok = false; msg = er.message + (er.detail ? '\n' + er.detail : ''); }
+            msg = `${ok ? '✓ ' : '✗ '}${msg}\n用时 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`;
+            S.tres = S.tres || {}; S.tres[eng] = msg;
+            out.className = 'tres ' + (ok ? 'ok' : 'bad'); out.textContent = msg;
+            delete tb.dataset.busy; tb.classList.remove('busy'); tb.textContent = '再测一次';
+            return;
         }
         if (e.target.closest('[data-act=backup]')) { doBackup(); return; }
         if (e.target.closest('[data-act=persist]')) { const ok = await askPersist(); toast(ok ? '已开启永久保存' : '浏览器没有同意（安装到桌面后通常会同意）', 3000); renderSet(); }

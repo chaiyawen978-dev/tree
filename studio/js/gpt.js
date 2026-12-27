@@ -139,8 +139,27 @@ export async function gptListModels(cfg) {
 
 export async function gptTest(cfg) {
     if (!cfg.key) throw new GenError('还没填 API Key', '', false);
-    const r = await request(trimBase(cfg.base) + '/models', { headers: { Authorization: 'Bearer ' + cfg.key } }, 20);
-    const j = await r.json().catch(() => ({}));
-    const ids = (j.data || []).map(x => x.id);
-    return ids.length ? `连接正常，账号下有 ${ids.length} 个模型${ids.includes(cfg.model) ? '，包含 ' + cfg.model : '，没看到 ' + cfg.model + '（中转可能不列出，可直接试生成）'}` : '连接正常';
+    const base = trimBase(cfg.base);
+    if (!/^https?:\/\//.test(base)) throw new GenError('接口地址要以 http:// 或 https:// 开头', base, false);
+    const H = { Authorization: 'Bearer ' + cfg.key };
+    // 1. 先试 /models（官方和大部分中转都有）
+    let firstErr;
+    try {
+        const r = await request(base + '/models', { headers: H }, 20);
+        const j = await r.json().catch(() => ({}));
+        const ids = (j.data || j.models || []).map(x => typeof x === 'string' ? x : (x.id || x.name)).filter(Boolean);
+        return ids.length ? `连接正常，Key 有效，有 ${ids.length} 个模型${ids.includes(cfg.model) ? '，包含 ' + cfg.model : '，列表里没看到 ' + cfg.model + '（中转可能不列，直接生成试试）'}` : '连接正常，Key 有效';
+    } catch (e) { firstErr = e; if (/（401）/.test(e.message)) throw new GenError('API Key 不对或已失效（401）', e.detail, false); }
+    // 2. 有的中转不开放 /models：发一个空的生图请求，参数不全会回 400，不会出图也不扣费
+    const path = cfg.mode === 'chat' ? '/chat/completions' : '/images/generations';
+    try {
+        await request(base + path, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: cfg.model }) }, 20);
+        return `连接正常（${path} 能用）`;
+    } catch (e) {
+        if (/（400）|（422）/.test(e.message)) return `连接正常，Key 有效（${path} 能用，/models 没开放）`;
+        if (/（401）/.test(e.message)) throw new GenError('API Key 不对或已失效（401）', e.detail, false);
+        if (/（404）/.test(e.message)) throw new GenError('地址不对：找不到接口（404）', '地址一般到 /v1 为止，比如 https://xxx.com/v1。\n' + (e.detail || ''), false);
+        if (/网络请求失败/.test(e.message)) throw new GenError('连不上这个地址', '可能是：地址写错、网络不通，或这个中转不允许网页直接访问（跨域）。跨域的话只能换中转或让中转开启 CORS。', true);
+        throw e;
+    }
 }

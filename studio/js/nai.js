@@ -163,12 +163,16 @@ export async function naiListModels(cfg) {
 export async function naiTest(cfg) {
     if (!cfg.key) throw new GenError('还没填 Token', '', false);
     const base = String(cfg.base || '').trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//.test(base)) throw new GenError('接口地址要以 http:// 或 https:// 开头', base, false);
     // 发一个空请求：Token 错会回 401，Token 对会回 400（参数不完整）。不会扣点数。
     try {
         await request(base + '/ai/generate-image', { method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' }, body: '{}' }, 20);
         return '连接正常';
     } catch (e) {
         if (/（400）|（422）/.test(e.message)) return '连接正常，Token 有效';
+        if (/（401）/.test(e.message)) throw new GenError('Token 不对或已失效（401）', '去 NovelAI 网页 → 设置 → Account → Get Persistent API Token 复制', false);
+        if (/（404）/.test(e.message)) throw new GenError('地址不对（404）', '官方填 https://image.novelai.net；中转填中转给的地址，不要带 /ai/generate-image', false);
+        if (/网络请求失败/.test(e.message)) throw new GenError('连不上这个地址', '可能是地址写错、网络不通，或这个中转不允许网页直接访问（跨域）', true);
         throw e;
     }
 }

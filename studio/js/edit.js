@@ -1,6 +1,6 @@
 // 改图：GPT 编辑 / NAI 图生图、局部重绘、放大
 import { request, GenError, loadImage, blobToB64, blobToDataURL, b64ToBlob, sniffType } from './util.js';
-import { readImageResponse, readChatResponse } from './gpt.js?v=4';
+import { readImageResponse, readChatResponse } from './gpt.js?v=5';
 import { readZip } from './zip.js';
 
 const trim = b => String(b || '').trim().replace(/\/+$/, '');
