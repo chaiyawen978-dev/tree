@@ -477,3 +477,8 @@ html:fullscreen .page,:fullscreen .page{padding-top:14px}
 .page[data-page=album] .chips .chpick{max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .hd .seg.eng{flex-wrap:nowrap;flex:none}.hd .seg.eng button{flex:none}.hd>div:first-child{min-width:0;flex:1 1 auto;overflow:hidden}.hd .hd-api{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hd .hd-r{flex:none}.hd .thm{flex:none}
+
+/* v55: 搜索小按钮 */
+.page[data-page=album] .chips .asearch{min-width:30px;padding:0 9px!important;justify-content:center;flex:none}
+.page[data-page=album] .chips .chip:not(.chpick):not(.asearch)+.asearch{margin-left:auto}
+.page[data-page=album] .chips .chip:not(.chpick)+.pl-chip{margin-left:0}
