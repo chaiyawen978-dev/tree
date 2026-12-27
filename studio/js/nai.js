@@ -1,6 +1,7 @@
 // NAI 生图模块（独立：自己的 API、模型、参数、提示词处理）
 // 提示词按 tag 处理，双人走 V4 多角色（char_captions），锁脸走 Precise Reference
 import { request, GenError, blobToB64, loadImage, sniffType, joinTags } from './util.js';
+import { readImageResponse, readChatResponse, gptTest } from './gpt.js?v=6';
 
 export const NAI_DEFAULTS = {
     base: 'https://image.novelai.net',
@@ -14,6 +15,7 @@ export const NAI_DEFAULTS = {
     ucPreset: 0,
     qualityToggle: true,
     refType: 'character',   // character / character&style
+    fmt: 'auto',            // auto / native（NAI 原生 /ai/generate-image）/ openai（中转 /v1/images/generations）/ chat（中转 /v1/chat/completions）
     timeout: 240,
 };
 export const NAI_MODELS = ['nai-diffusion-4-5-full', 'nai-diffusion-4-5-curated', 'nai-diffusion-4-full', 'nai-diffusion-4-curated-preview', 'nai-diffusion-3', 'nai-diffusion-furry-3'];
@@ -75,8 +77,37 @@ async function unzipFirst(buf) {
     throw new GenError('不支持的压缩格式', String(method), false);
 }
 
+// 接口格式：auto 时地址以 /v1 结尾就当 OpenAI 兼容中转
+export const naiFmt = cfg => cfg.fmt && cfg.fmt !== 'auto' ? cfg.fmt : (/\/v1\/?$/.test(String(cfg.base || '').trim()) ? 'openai' : 'native');
+
+// 中转（OpenAI 兼容格式）：/v1/images/generations 或 /v1/chat/completions
+async function naiCompat(job, cfg, signal) {
+    const base = String(cfg.base || '').trim().replace(/\/+$/, '');
+    const P = buildNaiPrompt(job);
+    const prompt = joinTags(P.base, ...P.chars.map(c => c.caption)) || P.flat;
+    const H = { Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' };
+    const seed = String(cfg.seed).trim() === '' ? Math.floor(Math.random() * 4294967295) : (+cfg.seed >>> 0);
+    const size = `${cfg.width}x${cfg.height}`;
+    let blob;
+    if (naiFmt(cfg) === 'chat') {
+        const r = await request(base + '/chat/completions', { method: 'POST', headers: H, body: JSON.stringify({ model: cfg.model, stream: false, messages: [{ role: 'user', content: prompt + (P.neg ? `\nNegative prompt: ${P.neg}` : '') + `\nSize: ${size}` }] }) }, cfg.timeout, signal);
+        blob = await readChatResponse(await r.json(), signal, cfg.timeout);
+    } else {
+        const body = { model: cfg.model, prompt, negative_prompt: P.neg, n: 1, size, width: +cfg.width, height: +cfg.height, steps: +cfg.steps, scale: +cfg.scale, sampler: cfg.sampler, seed, response_format: 'b64_json' };
+        const r = await request(base + '/images/generations', { method: 'POST', headers: H, body: JSON.stringify(body) }, cfg.timeout, signal);
+        const ct = r.headers.get('content-type') || '';
+        if (/^image\//.test(ct)) blob = await r.blob();
+        else blob = await readImageResponse(await r.json(), signal, cfg.timeout);
+    }
+    const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    const type = sniffType(head);
+    if (!type.startsWith('image/')) throw new GenError('返回的不是图片', '', true);
+    return { blob: blob.type === type ? blob : new Blob([blob], { type }), finalPos: prompt, finalNeg: P.neg, model: cfg.model, params: { fmt: naiFmt(cfg), size, seed, steps: +cfg.steps, scale: +cfg.scale, note: (job.naiLock || []).length ? '中转格式不支持锁脸参考图，已忽略' : '' } };
+}
+
 export async function naiGenerate(job, cfg, signal) {
     if (!cfg.key) throw new GenError('还没填 NAI 的 Token', '去「设置 → NAI 生图」填好再来', false);
+    if (naiFmt(cfg) !== 'native') return naiCompat(job, cfg, signal);
     const base = String(cfg.base || '').trim().replace(/\/+$/, '');
     const model = cfg.model;
     const P = buildNaiPrompt(job);
@@ -164,14 +195,18 @@ export async function naiTest(cfg) {
     if (!cfg.key) throw new GenError('还没填 Token', '', false);
     const base = String(cfg.base || '').trim().replace(/\/+$/, '');
     if (!/^https?:\/\//.test(base)) throw new GenError('接口地址要以 http:// 或 https:// 开头', base, false);
-    // 发一个空请求：Token 错会回 401，Token 对会回 400（参数不完整）。不会扣点数。
+    const f = naiFmt(cfg);
+    if (f !== 'native') {   // 中转：和 GPT 一样测 /models 和生图接口
+        const r = await gptTest({ ...cfg, mode: f === 'chat' ? 'chat' : 'images' });
+        return r + `（按 ${f === 'chat' ? '对话' : 'OpenAI 兼容'}格式）`;
+    }
     try {
         await request(base + '/ai/generate-image', { method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' }, body: '{}' }, 20);
         return '连接正常';
     } catch (e) {
-        if (/（400）|（422）/.test(e.message)) return '连接正常，Token 有效';
+        if (/（400）|（422）/.test(e.message)) return '连接正常，Token 有效（NAI 原生格式）';
         if (/（401）/.test(e.message)) throw new GenError('Token 不对或已失效（401）', '去 NovelAI 网页 → 设置 → Account → Get Persistent API Token 复制', false);
-        if (/（404）/.test(e.message)) throw new GenError('地址不对（404）', '官方填 https://image.novelai.net；中转填中转给的地址，不要带 /ai/generate-image', false);
+        if (/（404）/.test(e.message)) throw new GenError('这个地址没有 NAI 原生接口（404）', '如果是中转，把「接口格式」改成 OpenAI 兼容再测；官方填 https://image.novelai.net', false);
         if (/网络请求失败/.test(e.message)) throw new GenError('连不上这个地址', '可能是地址写错、网络不通，或这个中转不允许网页直接访问（跨域）', true);
         throw e;
     }
