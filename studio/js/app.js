@@ -79,7 +79,7 @@ function applyTheme() {
     const dark = t === 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     try { localStorage.setItem('pt-theme', t); } catch (e) { }
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#f4f5f7';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#ffffff';
 }
 // 全屏：装到桌面的会直接全屏；在浏览器里第一次点屏幕时也进全屏（藏掉顶上的时间栏）
 function goFull() {
