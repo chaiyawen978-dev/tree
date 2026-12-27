@@ -245,6 +245,7 @@ function renderGen() {
       <div class="card" data-sec="scene">
         <div class="card-t"><b>${mode === 'duo' ? '互动场景' : '场景'}</b></div>
         <textarea class="ta sm" placeholder="${scenePh}" data-f="scene">${esc(m.scene)}</textarea>
+        <div class="pact"><button data-act="sceneHist">找回以前写的</button></div>
       </div>
       <div class="card" data-sec="prompt">
         <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><span class="row" style="gap:14px"><button class="lnk" data-act="hist">最近用过</button><button class="lnk" data-act="pickPreset">从预设添加</button></span></div>
@@ -252,7 +253,7 @@ function renderGen() {
         <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
         <div class="lbl">负面提示词</div>
         <textarea class="ta sm" placeholder="${eng === 'gpt' ? '不想出现的东西（会写成「避免…」发给 GPT）' : 'lowres, bad anatomy, …'}" data-f="neg">${esc(d.neg)}</textarea>
-        <div class="pact"><button data-act="savePreset">存为预设</button><button data-act="clearPrompt">清空提示词</button></div>
+        <div class="pact"><button data-act="savePreset">存为预设</button><button data-act="promptHist">找回以前写的</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
       <div id="genbar">${S.busy ? '' : `<button class="gn gs" data-act="opts">${esc(optsLabel(d))}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}`}</button></div>`;
     applySec(pg, S.gsec);
@@ -440,13 +441,18 @@ function bindGen() {
         }
         else if (act === 'pickPreset') pickPreset();
         else if (act === 'hist') pickHist();
+        else if (act === 'sceneHist') pickTextHist(['scene']);
+        else if (act === 'promptHist') pickTextHist(['pos', 'neg']);
         else if (act === 'extra') openExtra();
         else if (act === 'apiSwitch') switchApi(S.engine);
         else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: d.neg, cat: '其他', name: '' }); }
-        else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？`, '清空')) { D().pos = ''; D().neg = ''; saveDraft(); renderGen(); } }
+        else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？（可以在「找回以前写的」里找回）`, '清空')) { thPush('pos', D().pos); thPush('neg', D().neg); D().pos = ''; D().neg = ''; saveDraft(); renderGen(); } }
     });
+    pg.addEventListener('focusin', e => { const t = e.target; if (['scene', 'pos', 'neg'].includes(t.dataset.f) && !t.dataset.role) { t._orig = t.value; t._last = t.value; } });
+    pg.addEventListener('focusout', e => { const t = e.target; if (t._orig !== undefined && t._orig.trim() && t.value.trim() !== t._orig.trim()) thPush(t.dataset.f, t._orig, S.engine, D().mode); delete t._orig; delete t._last; });
     pg.addEventListener('input', e => {
         const t = e.target, f = t.dataset.f; if (!f) return;
+        if (t._last !== undefined) { if (t._last.length - t.value.length >= 20) thPush(f, t._last, S.engine, D().mode); t._last = t.value; }
         const role = t.dataset.role;
         let v = t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value;
         if (role) M()[role][f] = v;
@@ -482,7 +488,7 @@ async function generate(override) {
     const cfg = { ...S.cfg[eng] };
     if (!cfg.key) { S.last = { engine: eng, error: new GenError(`还没填 ${ENG[eng]} 的 ${eng === 'gpt' ? 'API Key' : 'Token'}`, '去「设置」页填好再来', false) }; if (S.tab === 'gen') renderGen(); return; }
 
-    if (!override) pushHist(eng, d.pos, d.neg);
+    if (!override) { pushHist(eng, d.pos, d.neg); thPush('scene', m.scene, eng, mode); thPush('pos', d.pos, eng, mode); }
     S.busy = true; S.gsec = 'res'; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now();
     S.last = null; S.retryMsg = '';
     if (S.opt.wake) keepAwake(true);
@@ -735,16 +741,20 @@ async function setCharTag(ids, name) {
 function renderAlbum() {
     const pg = $('.page[data-page=album]');
     const names = charNames(); if (S.aChar && !names.includes(S.aChar)) S.aChar = '';
-    const base = S.aChar ? S.images.filter(i => charOf(i) === S.aChar) : S.images;
+    const q = (S.aQ || '').trim().toLowerCase();
+    const hay = i => [i.pos, i.neg, i.input?.m?.scene, i.input?.m?.interaction, i.input?.m?.subject, i.input?.m?.char?.name, i.input?.m?.char?.desc, i.input?.m?.user?.name, i.input?.m?.user?.desc, i.input?.pos, charOf(i)].filter(Boolean).join(' ').toLowerCase();
+    let base = S.aChar ? S.images.filter(i => charOf(i) === S.aChar) : S.images;
+    if (q) base = base.filter(i => hay(i).includes(q));
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0); const today = S.images.filter(i => i.time >= d0.getTime()).length;
     const count = k => base.filter(i => i.mode === k).length;
     let list = base.filter(i => i.mode === S.aMode);
     if (S.aSrc === 'gpt' || S.aSrc === 'nai') list = list.filter(i => i.engine === S.aSrc);
     if (S.aSrc === 'fav') list = list.filter(i => i.fav);
     list.sort((a, b) => b.time - a.time);
     pg.innerHTML = `
-      <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 生成后自动保存</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
+      <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 今天 ${today} 张</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
       <div class="seg" data-seg="aMode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
-      <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}${names.length ? `<button class="chip chpick ${S.aChar ? 'on' : ''}" data-chpick>${esc(S.aChar || '角色')}<svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}</div>
+      <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}${names.length ? `<button class="chip chpick ${S.aChar ? 'on' : ''}" data-chpick>${esc(S.aChar || '角色')}<svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}<button class="chip asearch ${q ? 'on' : ''}" data-asearch aria-label="搜索">${q ? esc(S.aQ.slice(0, 6)) + ' ✕' : '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>'}</button></div>
       ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map(i => `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt=""><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
       ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost tagb" data-aact="tag">归到</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
     S.aList = list;
@@ -754,6 +764,16 @@ function bindAlbum() {
     pg.addEventListener('click', e => {
         const sb = e.target.closest('[data-seg] button'); if (sb) { S.aMode = sb.dataset.v; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
         const c = e.target.closest('[data-src]'); if (c) { S.aSrc = c.dataset.src; renderAlbum(); return; }
+        if (e.target.closest('[data-asearch]')) {
+            if (S.aQ) { S.aQ = ''; renderAlbum(); return; }
+            openSheet('搜提示词找图', `<input class="inp" data-aq placeholder="比如：拍贴机、生日、西装" value=""><div class="grid2" style="margin-top:12px"><button class="rb" data-x2 style="height:44px">取消</button><button class="rb dark" data-aqok style="height:44px">搜索</button></div>`, sh => {
+                const inp = sh.querySelector('[data-aq]'); setTimeout(() => inp.focus(), 300);
+                const go = () => { S.aQ = inp.value.trim(); closeSheet(); renderAlbum(); if (S.aQ && !(S.aList || []).length) toast('没搜到，换个词试试'); };
+                inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
+                sh.querySelector('.sh-b').addEventListener('click', ev => { if (ev.target.closest('[data-aqok]')) go(); if (ev.target.closest('[data-x2]')) closeSheet(); });
+            });
+            return;
+        }
         if (e.target.closest('[data-chpick]')) {
             const names = charNames();
             openSheet('只看哪个 char', [['', '全部角色'], ...names.map(n => [n, n])].map(([v, t]) => `<div class="opt" data-ch="${esc(v)}"><div class="ot"><b>${esc(t)}</b></div>${(S.aChar || '') === v ? '<span class="tag dark">✓</span>' : ''}</div>`).join(''), sh => {
@@ -1202,6 +1222,32 @@ function pushHist(eng, pos, neg, t, silent) {
     h.unshift({ pos, neg, t: t || Date.now() });
     h.sort((a, b) => b.t - a.t); h.length = Math.min(h.length, 30);
     if (!silent) saveHist();
+}
+// 写过的场景 / 提示词自动留底：改掉、删掉、生成时都会记一份，写没了能找回
+const TH_KEY = 'pt-txt-hist';
+const thAll = () => { try { return JSON.parse(localStorage.getItem(TH_KEY) || '[]'); } catch (e) { return []; } };
+function thPush(f, text, eng, mode) {
+    text = String(text || '').trim(); if (!text) return;
+    let h = thAll().filter(x => !(x.f === f && x.text === text));
+    h.unshift({ f, text, eng: eng || S.engine, mode: mode || '', t: Date.now() });
+    h = h.slice(0, 120);
+    try { localStorage.setItem(TH_KEY, JSON.stringify(h)); } catch (e) { }
+}
+function pickTextHist(fs) {
+    const name = { scene: '场景', pos: '正面', neg: '负面' };
+    const list = () => thAll().filter(x => fs.includes(x.f));
+    const draw = () => { const h = list(); return h.length ? h.map((x, i) => `<div class="opt hist" data-thi="${i}"><div class="ot"><b class="ht">${esc(x.text.slice(0, 160))}</b><small>${name[x.f]} · ${ENG[x.eng] || ''} · ${fmtTime(x.t)}</small></div></div>`).join('') : '<div class="empty">还没有记录<br>改动、删除、生成时会自动存一份</div>'; };
+    openSheet('找回以前写的', `<div id="th-list">${draw()}</div>`, sh => {
+        sh.querySelector('.sh-b').onclick = async e => {
+            const o = e.target.closest('[data-thi]'); if (!o) return;
+            const it = list()[+o.dataset.thi]; if (!it) return;
+            const d = D(), cur = it.f === 'scene' ? (M().scene || '') : d[it.f];
+            if (cur.trim() && cur.trim() !== it.text && !(await confirmBox(`用这条替换现在的${name[it.f]}？现在的也会存进记录。`, '替换', false))) return;
+            thPush(it.f, cur, S.engine, d.mode);
+            if (it.f === 'scene') M().scene = it.text; else d[it.f] = it.text;
+            saveDraft(); closeSheet(); renderGen(); toast('已找回');
+        };
+    });
 }
 function pickHist() {
     const eng = S.engine;
