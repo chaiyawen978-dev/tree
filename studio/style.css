@@ -566,3 +566,14 @@ html:not([data-theme=dark]) .pact button.dng{border:0}
 html:not([data-theme=dark]) #sheet,html:not([data-theme=dark]) #viewer,html:not([data-theme=dark]) #retouch,html:not([data-theme=dark]) #plm{background:#fff!important}
 html:not([data-theme=dark]) .page[data-page=album] .ait{box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.05)}
 html:not([data-theme=dark]) .ait img,html:not([data-theme=dark]) .rs .ri img{background:#fff}
+/* v59 底栏照参考图：白胶囊，图标+字，选中=凸起白胶囊；去掉圆圈和红点 */
+#nav{height:64px!important;padding:5px!important;border-radius:32px!important;gap:4px!important}
+#nav button{border-radius:27px!important;gap:2px!important;border:1px solid transparent!important}
+#nav button.on:after{display:none!important}
+#nav svg,#nav button.on svg{width:22px!important;height:22px!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html:not([data-theme=dark]) #nav{border:1px solid #e6e6e6!important;box-shadow:0 4px 16px rgba(0,0,0,.05)!important}
+html:not([data-theme=dark]) #nav button{color:#8e8e93!important}
+html:not([data-theme=dark]) #nav svg{color:#8e8e93}
+html:not([data-theme=dark]) #nav button.on{background:#fff!important;color:#111!important;border-color:#e6e6e6!important;box-shadow:0 3px 10px rgba(0,0,0,.08)!important}
+html:not([data-theme=dark]) #nav button.on svg{color:#111}
+html[data-theme=dark] #nav button.on{background:var(--card)!important;border-color:var(--bd)!important}
