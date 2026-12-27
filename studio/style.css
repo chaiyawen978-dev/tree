@@ -371,3 +371,7 @@ input[type=range]::-webkit-slider-thumb{width:18px;height:18px;border:0;backgrou
 .tres{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--fill);font-size:12.5px;line-height:1.6;color:var(--sub);white-space:pre-wrap;word-break:break-all}
 .tres.ok{background:#eef7ef;color:#1f6b2e}
 .tres.bad{background:#fff1f0;color:#a5332a}
+/* v12 生图页：「从预设添加」「从单人模式带入」不再浮到分区标签上，放回本区右上 */
+.page[data-page=gen] .card[data-sec] .card-t:has(.lnk){position:static;display:flex;justify-content:flex-end;height:auto;margin:-8px 0 4px}
+.page[data-page=gen] .card[data-sec] .card-t:has(.lnk) b{display:none}
+.seg.sec{gap:18px;padding-right:20px;margin-right:-20px}
