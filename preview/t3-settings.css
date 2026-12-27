@@ -1,0 +1,48 @@
+/* 3 设置页 Settings：像手机系统设置，分组列表，一行一项 */
+html body,body .page{background:#f2f2f7}
+body .hd{justify-content:center;flex-direction:column;align-items:stretch;margin-bottom:12px}
+body .hd>div:first-child{text-align:center}
+body .hd h1{font-size:17px;font-weight:600;letter-spacing:0}
+body .hd .hd-sub{text-transform:none;letter-spacing:0;text-align:center;margin-top:2px}
+body .hd-api{justify-content:center;width:100%}
+body .hd .row{justify-content:center}
+/* 标签：一条分段控件 */
+body .seg:not(.mini){display:flex;gap:0;padding:2px;border-radius:9px;background:#e3e3e8;flex-wrap:nowrap;margin:0 0 14px}
+body .seg:not(.mini) button{flex:1;height:30px;padding:0 6px;border-radius:7px;background:none;border:0!important;color:#1c1c1e;font-size:13px;font-weight:500;box-shadow:none}
+body .seg:not(.mini) button.on{background:#fff!important;color:#000!important;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+body .seg .xtra.on{background:#fff!important;color:#000!important}
+body .seg.eng{width:100%;margin:10px 0 0}
+body .hd .seg.eng{display:flex}
+/* 分组列表 */
+body .card{background:#fff;border:0;border-radius:12px;padding:0 16px;margin-bottom:22px}
+body .card .lbl{margin:0;padding:12px 0 2px;font-size:12px;color:#8e8e93;border-top:.5px solid #e5e5ea}
+body .card .lbl:first-child,body .card .sub+.lbl{border-top:0}
+body .card .sub{margin:0 -16px;padding:18px 16px 6px;background:#f2f2f7;font-size:12px;font-weight:400;letter-spacing:0;color:#6d6d72;text-transform:uppercase}
+body .card .sub:first-child{margin-top:-1px}
+body .inp,body .ta,body .sel{background:none!important;border-radius:0;padding:4px 0 12px;font-size:15px}
+body .line{border-top:.5px solid #e5e5ea;min-height:44px}
+body .refbox{background:#f2f2f7;border:0}
+body .tst{margin:10px 0}
+body .gb{border-radius:10px;background:#007aff;height:44px;font-weight:600}
+body .gb.ghost{background:#f2f2f7;color:#007aff}
+body .tres{background:#f2f2f7}
+body .lnk{color:#007aff}
+body #genbar{bottom:calc(62px + var(--safe-b))}
+body #genbar .gb{border-radius:12px;height:48px;box-shadow:none;letter-spacing:.5px;background:#007aff}
+body #genbar .gn{border-radius:12px;height:48px;width:48px;box-shadow:none}
+body #nav{left:0;right:0;bottom:0;height:calc(54px + var(--safe-b));border-radius:0;background:rgba(249,249,249,.94);box-shadow:none;border-top:.5px solid #d1d1d6;padding:0 0 var(--safe-b)}
+body #nav button,body #nav button.on{flex:1;background:none;flex-direction:column;gap:1px;color:#8e8e93;font-size:10px;font-weight:500}
+body #nav button span,body #nav button.on span{display:inline}
+body #nav button.on{color:#007aff}
+body #app:after{display:none}
+body .chips{gap:8px}
+body .chip{background:#fff!important;color:#1c1c1e!important;border-radius:15px}
+body .chip.on{background:#007aff!important;color:#fff!important}
+body .hd .row{width:100%}
+body .rb,body .rb.dark{background:none!important;color:#007aff!important;font-weight:500}
+body .pact button{background:none!important;color:#007aff!important;padding:0 2px}
+body .pact button.pri{font-weight:600}
+body .pact button.dng{color:#ff3b30!important}
+body .card .pact{border-top:.5px solid #e5e5ea;padding:12px 0;margin:0}
+body .sw input:checked+i{background:#34c759}
+body .card .hint{padding-bottom:10px}

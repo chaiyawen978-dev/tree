@@ -1,0 +1,34 @@
+/* 2 便签 Memo：米白底，每块一张便签 */
+html body,body .page{background:#f6f4ef}
+body .hd h1{font-size:24px;font-weight:700;letter-spacing:0}
+body .hd .hd-sub{text-transform:none;letter-spacing:.2px;color:#a39f96}
+body .seg.eng{background:#ebe8e1}
+body .seg.eng button.on{background:#fffdf8}
+body .seg button{background:#fffdf8;border:.5px solid #e2ded5;color:#8d897f;font-weight:500}
+body .seg button.on{background:#e9e6df!important;color:#3a3833!important;border-color:#d6d2c8;font-weight:600}
+body .seg .xtra{border:.5px dashed #cfcac0;background:#fffdf8}
+body .seg .xtra.on{background:#e9e6df;color:#3a3833;border:.5px solid #d6d2c8}
+body .seg.sec button{height:30px;padding:0 12px;font-size:12.5px}
+body .card{background:#fffdf8;border:.5px solid #e7e3da;border-radius:6px;padding:18px 16px 16px;box-shadow:0 1px 0 #ece8df,0 6px 14px -10px rgba(90,80,60,.25);position:relative}
+body .card[data-sec]:before{content:attr(data-sec);position:absolute;left:16px;top:-9px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#b2ada2;background:#f6f4ef;padding:0 6px}
+body .inp,body .ta,body .sel{background:#f6f4ef;border-radius:4px}
+body .refbox{background:#f6f4ef;border-radius:4px}
+body #genbar .gb{background:#4a4743;border-radius:8px;height:46px;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);letter-spacing:2px}
+body #genbar .gn{border-radius:8px;height:46px;width:46px;background:#fffdf8;box-shadow:none;border:.5px solid #e2ded5}
+body #genbar{bottom:calc(70px + var(--safe-b))}
+body #nav{left:0;right:0;bottom:0;height:calc(58px + var(--safe-b));border-radius:0;background:#fffdf8;box-shadow:none;border-top:.5px solid #e7e3da}
+body #nav button,body #nav button.on{background:none;color:#b2ada2;flex:1;flex-direction:column;gap:2px;font-size:10.5px;font-weight:500}
+body #nav button span,body #nav button.on span{display:inline}
+body #nav button.on{color:#3a3833}
+body .gb{background:#4a4743;border-radius:8px}
+body .gb.ghost{background:#efece5;color:#3a3833}
+body #app:after{background:linear-gradient(rgba(246,244,239,0),#f6f4ef 55%)}
+body .card:active{animation:jig .25s}
+@keyframes jig{30%{transform:rotate(-.4deg)}70%{transform:rotate(.4deg)}}
+body .chip{background:#fffdf8!important;border:.5px solid #e2ded5;color:#8d897f!important}
+body .chip.on{background:#e9e6df!important;color:#3a3833!important}
+body .rb,body .rb.dark{background:#fffdf8!important;color:#3a3833!important;border:.5px solid #e2ded5}
+body .pact button{background:#f6f4ef!important;color:#5a5650!important}
+body .pact button.pri{background:#4a4743!important;color:#fff!important}
+body .pact button.dng{background:none!important;color:#b0544a!important}
+body .sw input:checked+i{background:#4a4743}

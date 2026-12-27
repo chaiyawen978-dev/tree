@@ -1,0 +1,56 @@
+/* 1 暗房 Darkroom：全页白，只有「生成」是黑的 */
+html body{background:#fff}
+body .page{background:#fff}
+body .hd h1{font-size:22px;font-weight:600;letter-spacing:.5px}
+body .hd .hd-sub{text-transform:none;letter-spacing:.3px;font-size:12px}
+/* 引擎：右上角两个小字 + 细线 */
+body .seg.eng{background:none;padding:0;gap:16px}
+body .seg.eng button{background:none!important;box-shadow:none!important;padding:0;height:26px;border-radius:0;color:#b0b0b4;font-size:12px}
+body .seg.eng button.on{color:#111;font-weight:700}
+body .seg.eng button.on:after{display:block!important;content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#111}
+/* 所有标签：纯文字，选中加粗 */
+body .seg:not(.eng):not(.mini){gap:22px;border-bottom:.5px solid #e6e6e8;margin-bottom:16px}
+body .seg:not(.eng):not(.mini) button{background:none!important;border:0!important;border-radius:0;padding:0;height:36px;color:#a0a0a4;font-weight:500;box-shadow:none}
+body .seg:not(.eng):not(.mini) button.on{color:#111;font-weight:700}
+body .seg:not(.eng):not(.mini) button.on:after{display:block!important;content:"";position:absolute;left:0;right:0;bottom:-1px;width:auto;height:1px;margin:0;border-radius:0;background:#111}
+body .seg .xtra{border:0!important}
+body .seg .xtra.on{color:#111!important;font-weight:700}
+body .seg.sec{border-bottom:0}
+body .seg.sec button.on:after{display:none!important}
+body .seg.sec button{font-size:13px!important}
+/* 卡片和输入框：没有灰底，只留一条底线 */
+body .card{background:none;border:0;padding:0;margin-bottom:18px;border-radius:0}
+body .inp,body .ta,body .sel{background:none!important;border-radius:0;border-bottom:.5px solid #cfcfd3;padding:10px 0}
+body .inp:focus,body .ta:focus,body .sel:focus{border-bottom-color:#111}
+body .refbox{background:none;border:.5px solid #cfcfd3;border-radius:2px}
+body .chip,body .pact button{background:none!important}
+body .tres{background:none!important;border:.5px solid #e6e6e8}
+/* 底栏：细线图标，选中只变深 */
+body #nav{left:0;right:0;bottom:0;height:calc(54px + var(--safe-b));padding:0 0 var(--safe-b);border-radius:0;background:#fff;box-shadow:none;border-top:.5px solid #e6e6e8}
+body #nav button,body #nav button.on{flex:1;background:none;color:#c0c0c4;border-radius:0}
+body #nav button.on{color:#111}
+body #nav button span,body #nav button.on span{display:none}
+body #nav svg{stroke-width:1.3}
+body #genbar{bottom:calc(66px + var(--safe-b))}
+body #genbar .gn{box-shadow:none;border:.5px solid #cfcfd3;border-radius:2px;background:#fff}
+body #genbar .gb{border-radius:2px;box-shadow:none;background:#111;letter-spacing:4px}
+body #genbar .gb.busy{background:#fff;border:.5px solid #cfcfd3}
+body .gb{border-radius:2px}
+body .gb.ghost{background:none;border:.5px solid #cfcfd3}
+body #app:after{display:none}
+/* 出图从白慢慢显影 */
+body .result img,body .ri img{animation:dev 2.4s ease-out}
+@keyframes dev{from{filter:brightness(2.2) contrast(.4) grayscale(1)}to{filter:none}}
+body .result{background:none}
+body .inp,body .ta,body .sel,body .page[data-page=set] .inp,body .page[data-page=set] .sel{border-radius:0!important}
+body .chip{border-radius:0!important;padding:0!important;color:#a0a0a4!important}
+body .chip.on{color:#111!important;font-weight:700}
+body .chips{gap:20px}
+body .rb,body .rb.dark{background:none!important;color:#111!important;border:.5px solid #cfcfd3;border-radius:2px}
+body .pact button{border:.5px solid #cfcfd3!important;border-radius:2px!important;color:#111!important}
+body .pact button.pri{background:#111!important;color:#fff!important}
+body .pact button.dng{border:0!important;color:#c0473c!important}
+body .tres{border-radius:2px!important}
+body .result img,body .ri img{border-radius:0!important}
+body .sw i{border-radius:2px}
+body .sw i:after{border-radius:1px}

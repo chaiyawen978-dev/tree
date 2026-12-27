@@ -1,0 +1,44 @@
+/* 4 影集 Lookbook：像杂志，图是主角，字很少 */
+html body,body .page{background:#fff}
+body .hd h1{font-family:"Didot","Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif;font-weight:400;font-size:34px;letter-spacing:.5px}
+body .hd .hd-sub{font-size:10px;letter-spacing:3px}
+body .seg{gap:20px;border-bottom:0;flex-wrap:wrap}
+body .seg button,body .seg.eng button{background:none!important;border:0!important;border-radius:0;padding:0;height:26px;box-shadow:none!important;color:#b4b4b4;font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase}
+body .seg button.on,body .seg.eng button.on{color:#111!important;font-weight:600}
+body .seg button.on:after{display:block!important;content:"";position:absolute;left:0;right:0;bottom:0;height:1px;width:auto;margin:0;border-radius:0;background:#111}
+body .seg.eng{background:none;padding:0;gap:14px}
+body .seg .xtra{color:#b4b4b4}
+body .card{background:none;border:0;border-radius:0;padding:0;margin-bottom:22px}
+body .sub,body .lbl{text-transform:uppercase;letter-spacing:2px;font-size:10px}
+body .inp,body .ta,body .sel{background:#f7f7f7!important;border-radius:0}
+body .refbox,body .refbox img,body .result img,body .ri img,body .ait,body .vw-img{border-radius:0!important}
+body .agrid{gap:2px}
+body .refbox{background:#f7f7f7;border:0}
+/* 生成按钮 = 圆形快门 */
+body #genbar{justify-content:center;align-items:center;gap:22px;bottom:calc(74px + var(--safe-b))}
+body #genbar .gb{flex:none;width:66px;height:66px;border-radius:50%;background:#fff;border:2px solid #111;box-shadow:0 0 0 4px #fff,0 6px 20px rgba(0,0,0,.15);font-size:0;padding:0}
+body #genbar .gb:before{content:"";width:50px;height:50px;border-radius:50%;background:#111;transition:transform .15s}
+body #genbar .gb:active:before{transform:scale(.86)}
+body #genbar .gb.busy:before{background:none;border:2px solid #ddd;border-top-color:#111;animation:sp 1s linear infinite;width:40px;height:40px}
+body #genbar .gb .spin,body #genbar .gb small{display:none}
+body #genbar .gn{width:40px;height:40px;border-radius:50%;box-shadow:none;border:1px solid #ddd;font-size:12px}
+body #nav{left:0;right:0;bottom:0;height:calc(52px + var(--safe-b));border-radius:0;background:#fff;box-shadow:none;border-top:1px solid #f0f0f0;padding:0 0 var(--safe-b)}
+body #nav button,body #nav button.on{flex:1;background:none;color:#c4c4c4;flex-direction:row}
+body #nav button span,body #nav button.on span{display:inline;font-size:10px;letter-spacing:2px;font-weight:500}
+body #nav svg{display:none}
+body #nav button.on{color:#111}
+body #app:after{display:none}
+body .result{padding:0;background:none}
+body .result img{animation:shut .5s ease-out}
+@keyframes shut{0%{filter:brightness(3)}100%{filter:none}}
+body #genbar .gb{gap:0}
+body .chip{background:none!important;color:#b4b4b4!important;border-radius:0;padding:0;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+body .chip.on{color:#111!important;font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+body .chips{gap:18px}
+body .rb,body .rb.dark{background:none!important;color:#111!important;font-size:10px;letter-spacing:2px;border:1px solid #111;border-radius:0}
+body .pact button{background:none!important;border:1px solid #ddd!important;border-radius:0!important;letter-spacing:1px;font-size:12px}
+body .pact button.pri{background:#111!important;color:#fff!important;border-color:#111!important}
+body .pact button.dng{border:0!important}
+body .gb{border-radius:0}
+body .tres{border-radius:0!important}
+body .result .ok{position:relative;z-index:1}
