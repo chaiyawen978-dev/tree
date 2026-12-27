@@ -1,7 +1,7 @@
 /* 界面风格：设置 → 常用 里切换「拍立得 / 杂志」，只换样子，不改功能和数据 */
 (function () {
-    var KEY = 'pt-skin', SKINS = [['polaroid', '拍立得'], ['magazine', '杂志']];
-    function cur() { try { return localStorage.getItem(KEY) === 'magazine' ? 'magazine' : 'polaroid'; } catch (e) { return 'polaroid'; } }
+    var KEY = 'pt-skin', SKINS = [['polaroid', '拍立得'], ['magazine', '杂志'], ['system', '系统相册']];
+    function cur() { try { var v = localStorage.getItem(KEY); return SKINS.some(function (k) { return k[0] === v; }) ? v : 'polaroid'; } catch (e) { return 'polaroid'; } }
     function apply(s) { document.documentElement.dataset.skin = s; try { localStorage.setItem(KEY, s); } catch (e) { } }
     function row() {
         var s = cur();
