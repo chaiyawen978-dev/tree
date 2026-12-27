@@ -790,7 +790,7 @@ async function openViewer(id) {
           <div class="mr"><span>负面</span><div>${esc(rec.neg || '（无）')}</div></div>
           <div class="mr"><span>参考图</span><div class="refs">${(rec.refs || []).length ? rec.refs.map(r => `<div style="text-align:center;font-size:11px;color:#8a8a8f"><img data-refimg="${r.refId}" alt=""><br>${r.role}${r.used ? ' · 锁脸' : ''}</div>`).join('') : '无'}</div></div>
           <details><summary style="color:#8a8a8f">生成参数</summary><pre>${esc(JSON.stringify(rec.params, null, 2))}</pre></details>
-          <div class="pact" style="margin-top:12px"><button data-vc="pos">复制正面</button><button data-vc="neg">复制负面</button></div>
+          <div class="pact" style="margin-top:12px">${m.scene ? '<button data-vc="scene">复制场景</button>' : ''}<button data-vc="pos">复制正面</button><button data-vc="neg">复制负面</button></div>
         </div>
       </div>
       <div class="vw-f">
@@ -805,7 +805,7 @@ async function openViewer(id) {
     v.onclick = async e => {
         if (e.target.closest('[data-vx]')) { closeViewer(); return; }
         const c = e.target.closest('[data-vc]');
-        if (c) { try { await navigator.clipboard.writeText(rec[c.dataset.vc] || ''); toast('已复制'); } catch (er) { toast('复制失败，长按文字手动复制'); } return; }
+        if (c) { const txt = c.dataset.vc === 'scene' ? (m.scene || '') : (rec[c.dataset.vc] || ''); try { await navigator.clipboard.writeText(txt); toast('已复制'); } catch (er) { toast('复制失败，长按文字手动复制'); } return; }
         const b = e.target.closest('[data-va]'); if (!b) return;
         const a = b.dataset.va;
         if (a === 'dl') {
