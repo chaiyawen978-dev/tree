@@ -362,3 +362,12 @@ input[type=range]::-webkit-slider-thumb{width:18px;height:18px;border:0;backgrou
 .rt-f .gb{flex:1}
 .rt-f .gb.ghost{flex:0 0 120px}
 .rt-wrap canvas{opacity:.5}
+/* v10 设置页重排：连接 / 测试 / 参数 */
+.page[data-page=set] .card[data-sec] .card-t{display:none!important}
+.sub{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--ink);margin:6px 0 2px}
+.sub~.sub{margin-top:26px}
+.tst{margin:16px 0 4px}
+.tst .gb{width:100%;height:48px}
+.tres{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--fill);font-size:12.5px;line-height:1.6;color:var(--sub);white-space:pre-wrap;word-break:break-all}
+.tres.ok{background:#eef7ef;color:#1f6b2e}
+.tres.bad{background:#fff1f0;color:#a5332a}
