@@ -728,7 +728,13 @@ function bindAlbum() {
         const c = e.target.closest('[data-src]'); if (c) { S.aSrc = c.dataset.src; renderAlbum(); return; }
         const aa = e.target.closest('[data-aact]'); if (aa) { albumAct(aa.dataset.aact); return; }
         const o = e.target.closest('[data-open]'); if (!o) return;
-        if (S.aSel) { const id = o.dataset.open; S.aSel.has(id) ? S.aSel.delete(id) : S.aSel.add(id); renderAlbum(); return; }
+        if (S.aSel) {
+            const id = o.dataset.open, on = !S.aSel.has(id); on ? S.aSel.add(id) : S.aSel.delete(id);
+            o.classList.toggle('picked', on); const ck = o.querySelector('.ck'); if (ck) ck.classList.toggle('on', on);
+            const db = pg.querySelector('[data-aact=dl]'); if (db) db.textContent = `下载 ${S.aSel.size} 张`;
+            const ab = pg.querySelector('[data-aact=all]'); if (ab) ab.textContent = (S.aList || []).every(i => S.aSel.has(i.id)) ? '全不选' : '全选';
+            return;
+        }
         openViewer(o.dataset.open);
     });
 }

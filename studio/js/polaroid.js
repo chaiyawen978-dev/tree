@@ -8,7 +8,7 @@
 
     var css = document.createElement('style');
     css.textContent = [
-        '.pl-tg{margin-left:8px}',
+        
         '.pl-on .agrid{grid-template-columns:repeat(2,1fr)!important;gap:26px 18px!important;margin:6px 0 0!important;padding:4px 4px 10px!important}',
         '.pl-on .ait{aspect-ratio:auto!important;border-radius:3px!important;overflow:visible!important;background:#fff!important;padding:8px 8px 0!important;box-shadow:0 6px 18px rgba(0,0,0,.13),0 1px 3px rgba(0,0,0,.08)!important;transform:rotate(var(--pl-r,0deg));transition:transform .2s}',
         '.pl-on .ait:active{transform:rotate(0deg) scale(.98)}',
@@ -28,17 +28,17 @@
         var pg = document.querySelector('.page[data-page=album]');
         if (!pg) return;
         var hd = pg.querySelector('.hd');
-        if (hd && !hd.querySelector('.pl-tg')) {
-            var row = hd.querySelector('.row');
-            if (!row) { row = document.createElement('div'); row.className = 'row'; hd.appendChild(row); }
+        var chips = pg.querySelector('.chips');
+        if (chips && !chips.querySelector('.pl-tg')) {
+            var row = chips;
             var b = document.createElement('button');
-            b.className = 'rb pl-tg' + (on() ? ' dark' : '');
+            b.className = 'chip pl-tg pl-chip' + (on() ? ' on' : '');
             b.type = 'button';
             b.textContent = on() ? '网格' : '拍立得';
             b.addEventListener('click', function (e) {
                 e.stopPropagation();
                 try { localStorage.setItem(MKEY, on() ? '0' : '1'); } catch (er) { }
-                b.className = 'rb pl-tg' + (on() ? ' dark' : '');
+                b.className = 'chip pl-tg pl-chip' + (on() ? ' on' : '');
                 b.textContent = on() ? '网格' : '拍立得';
                 apply();
             });
