@@ -18,6 +18,14 @@
             w.querySelectorAll('[data-skin]').forEach(function (x) { x.classList.toggle('on', x === b); });
         });
     }
+
+    /* 之前是全屏的，点开大图等弹层后被系统退出了全屏，就在下一次点屏幕时再进回去 */
+    var wasFull = false;
+    document.addEventListener('fullscreenchange', function () { if (document.fullscreenElement) wasFull = true; });
+    document.addEventListener('pointerup', function () {
+        if (!wasFull || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+        document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(function () { });
+    }, true);
     apply(cur());
     function start() {
         var root = document.getElementById('pages'); if (!root) return;
