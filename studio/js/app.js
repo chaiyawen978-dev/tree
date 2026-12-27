@@ -2,7 +2,7 @@
 // GPT 和 NAI 各自独立：配置(cfg.gpt / cfg.nai)、草稿(draft.gpt / draft.nai)、预设(engine 字段)、生成记录(engine 字段)
 import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
-import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=7';
+import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=8';
 import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
 import { makeZip, readZip, saveBlob } from './zip.js?v=1';
 import { SOUNDS, playSound, setCustomSound, hasCustomSound, keepAudioAlive, keepAwake, wakeSupported, sleep } from './more.js?v=1';

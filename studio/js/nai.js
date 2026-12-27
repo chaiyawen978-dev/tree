@@ -1,7 +1,7 @@
 // NAI 生图模块（独立：自己的 API、模型、参数、提示词处理）
 // 提示词按 tag 处理，双人走 V4 多角色（char_captions），锁脸走 Precise Reference
 import { request, GenError, blobToB64, loadImage, sniffType, joinTags } from './util.js';
-import { readImageResponse, readChatResponse, gptTest } from './gpt.js?v=7';
+import { readImageResponse, readChatResponse, gptTest } from './gpt.js?v=8';
 
 export const NAI_DEFAULTS = {
     base: 'https://image.novelai.net',

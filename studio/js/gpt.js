@@ -32,7 +32,7 @@ export function buildGptPrompt(job) {
             const idx = refList.length;
             const how = p.strength >= 0.75 ? 'Match it exactly' : p.strength >= 0.4 ? 'Keep it clearly recognisable' : 'Use it as a loose guide';
             if (body) s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s body type, skin tone, hair colour and outfit consistent with reference image ${idx}, but do not show the face.`);
-            else s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s face and facial features (face shape, eyes, nose, mouth, skin tone, hairstyle, hair colour) from reference image ${idx}. ${how}.`);
+            else s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s face and facial features (face shape, eyes, nose, mouth, skin tone, hairstyle, hair colour) from reference image ${idx}. ${how}. Use reference image ${idx} ONLY for the face: do NOT copy its clothing, pose, hand position, camera angle, background or composition. Take those from the description and scene; if they are not described, give ${name} a new outfit and a new natural pose that differ from the reference.`);
         }
         return s.join(' ');
     };
