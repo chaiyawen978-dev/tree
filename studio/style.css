@@ -701,3 +701,45 @@ html[data-skin=magazine] .ta{border:1px solid #e6e6e6!important}
 html[data-theme=dark][data-skin=magazine] .inp,html[data-theme=dark][data-skin=magazine] .sel,html[data-theme=dark][data-skin=magazine] .ta{border-color:var(--bd)!important}
 html[data-skin=magazine] .page[data-page=album] .ait:first-child{grid-column:auto!important}
 html[data-skin=magazine] .page[data-page=album] .ait:first-child img{aspect-ratio:auto}
+
+/* v67 系统相册风：像手机自带相册。纯白、无杠、无框、无阴影；相册三栏小方图贴紧；选中只用黑字加粗 */
+.skin-seg{flex-wrap:nowrap}
+.skin-seg button{font-size:13px}
+html[data-skin=system] .hd h1{font-size:32px!important;font-weight:800!important;letter-spacing:-.5px!important}
+html[data-skin=system] .hd .hd-sub{font-size:12px!important;letter-spacing:0!important}
+html[data-skin=system] .seg:not(.sec),html[data-skin=system] .seg.eng,html[data-skin=system] .page>.seg:not(.sec){border:0!important;box-shadow:none!important;background:var(--bg)!important;border-radius:0!important;gap:18px!important}
+html[data-skin=system] .seg:not(.sec) button{flex:none!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0 1px!important;color:var(--sub)!important;font-weight:600!important}
+html[data-skin=system] .seg:not(.sec) button.on{color:var(--ink)!important;font-weight:800!important}
+html[data-skin=system] .seg button.on:after,html[data-skin=system] .seg.sec button.on:after{display:none!important}
+html[data-skin=system] .seg.sec button.on{font-weight:800!important}
+html[data-skin=system] .chips{gap:16px!important;padding-top:6px!important;padding-bottom:8px!important;align-items:center}
+html[data-skin=system] .chip,html[data-skin=system] .chip.on{border:0!important;background:none!important;box-shadow:none!important;padding:0 1px!important;height:28px!important;min-width:0!important;width:auto!important;font-size:14px!important;color:var(--sub)!important;flex:none}
+html[data-skin=system] .chip.on{color:var(--ink)!important;font-weight:800!important}
+html[data-skin=system] .chip.chpick svg{width:9px;height:6px;margin-left:3px}
+html[data-skin=system] .chip.asearch{margin-left:auto}
+html[data-skin=system] .card,html[data-skin=system] .card.pcard{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;padding:10px 0 20px!important}
+html[data-skin=system] .rb,html[data-skin=system] .rb.dark{border-radius:16px!important;box-shadow:none!important;border:1px solid #e6e6e6!important;background:var(--bg)!important;color:var(--ink)!important}
+html[data-skin=system] .rb.dark{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+html[data-skin=system] .gb:not(.ghost){border-radius:12px!important;background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important;border:0!important}
+html[data-skin=system] #genbar .gb:not(.gn):before{display:none!important}
+html[data-skin=system] #genbar .gn{border-radius:12px!important;box-shadow:none!important}
+/* 相册：三栏小方图，2px 缝，没有字、没有框 */
+html[data-skin=system] .page[data-page=album] .agrid{grid-template-columns:repeat(3,1fr)!important;gap:2px!important;margin-left:-20px!important;margin-right:-20px!important;padding:0!important}
+html[data-skin=system] .page[data-page=album] .ait{transform:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;aspect-ratio:1}
+html[data-skin=system] .page[data-page=album] .ait img{width:100%;height:100%!important;aspect-ratio:1!important;object-fit:cover;border-radius:0!important}
+html[data-skin=system] .page[data-page=album] .ait .bd{display:none!important}
+html[data-skin=system] .page[data-page=album] .ait .fv{right:4px!important;bottom:4px!important}
+/* 底栏：白底，图标+字，没有胶囊、没有杠、没有阴影，选中黑色 */
+html[data-skin=system] #nav{left:0!important;right:0!important;bottom:0!important;height:calc(54px + var(--safe-b))!important;padding:0 0 var(--safe-b)!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:var(--bg)!important;gap:0!important}
+html[data-skin=system] #nav button,html[data-skin=system] #nav button.on{border-radius:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#9a9a9f!important;font-size:10px!important}
+html[data-skin=system] #nav button.on{color:var(--ink)!important;font-weight:700!important}
+html[data-skin=system] #nav svg,html[data-skin=system] #nav button.on svg{color:inherit!important}
+html[data-skin=system] #genbar,html[data-skin=system] #selbar{bottom:calc(62px + var(--safe-b))!important}
+/* 大图：图铺满宽，底栏白色无框 */
+html[data-skin=system] #viewer .vw-img{border-radius:0!important;box-shadow:none!important;border:0!important;padding:0!important}
+html[data-skin=system] #viewer .vw-f{background:var(--bg)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:4px 6px calc(4px + var(--safe-b))!important}
+html[data-skin=system] #viewer .vw-f button{color:var(--sub)!important}
+html[data-skin=system] #viewer .vw-f button i{color:var(--ink)!important}
+html[data-skin=system] #viewer .vw-f button.dng,html[data-skin=system] #viewer .vw-f button.dng i{color:var(--red)!important}
+html[data-skin=system] .skin-seg button.on{color:var(--ink)}
+html[data-skin=system] .seg button.on,html[data-skin=system] .seg:not(.sec) button.on,html[data-skin=system] .page>.seg:not(.sec) button.on,html[data-skin=system] .seg.eng button.on{border:0!important;box-shadow:none!important;background:none!important}
