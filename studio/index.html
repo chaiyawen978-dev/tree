@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pictoria">
 <meta name="application-name" content="Pictoria">
-<link rel="stylesheet" href="style.css?v=14">
+<script>try{var t=localStorage.getItem("pt-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
 <div id="app">
@@ -22,7 +23,6 @@
     <section class="page" data-page="album" hidden></section>
     <section class="page" data-page="set" hidden></section>
   </main>
-  <div id="camtop"><i class="vf"></i><b class="wm">Pictoria</b><i class="sp"></i><i class="fl"></i></div>
   <nav id="nav">
     <button data-tab="gen" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>生图</span></button>
     <button data-tab="preset"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>生图预设</span></button>
@@ -34,7 +34,9 @@
   <div id="viewer" hidden></div>
   <div id="toast"></div>
 </div>
-<script type="module" src="js/app.js?v=7"></script>
+<script type="module" src="js/app.js?v=33"></script>
+<script src="js/pin.js?v=4"></script>
+<script src="js/polaroid.js?v=4"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});</script>
 </body>
 </html>
