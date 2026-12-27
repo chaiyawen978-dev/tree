@@ -453,3 +453,9 @@ html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
 @media (display-mode: fullscreen),(display-mode: standalone){.page{padding-top:14px}}
 html:fullscreen .page,:fullscreen .page{padding-top:14px}
 .hd{margin-top:0}
+
+/* v46: 顶栏标题永远一行 */
+.hd h1{white-space:nowrap}
+.hd>div:first-child{min-width:0;flex:none}
+.hd .row{flex-wrap:nowrap;flex-shrink:1;min-width:0;justify-content:flex-end}
+.pl-chip{margin-left:auto}
