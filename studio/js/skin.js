@@ -1,0 +1,28 @@
+/* 界面风格：设置 → 常用 里切换「拍立得 / 杂志」，只换样子，不改功能和数据 */
+(function () {
+    var KEY = 'pt-skin', SKINS = [['polaroid', '拍立得'], ['magazine', '杂志']];
+    function cur() { try { return localStorage.getItem(KEY) === 'magazine' ? 'magazine' : 'polaroid'; } catch (e) { return 'polaroid'; } }
+    function apply(s) { document.documentElement.dataset.skin = s; try { localStorage.setItem(KEY, s); } catch (e) { } }
+    function row() {
+        var s = cur();
+        return '<div class="sub">界面风格</div><div class="skin-seg">' + SKINS.map(function (k) { return '<button type="button" data-skin="' + k[0] + '" class="' + (s === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('') + '</div><div class="hint skin-hint">只换样子，功能和图片都不变，随时切回来。</div>';
+    }
+    function inject() {
+        var box = document.querySelector('.page[data-page=set] .card[data-sec=more]');
+        if (!box || box.querySelector('.skin-wrap')) return;
+        var w = document.createElement('div'); w.className = 'skin-wrap'; w.innerHTML = row();
+        box.insertBefore(w, box.firstChild);
+        w.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-skin]'); if (!b) return;
+            e.stopPropagation(); apply(b.dataset.skin);
+            w.querySelectorAll('[data-skin]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        });
+    }
+    apply(cur());
+    function start() {
+        var root = document.getElementById('pages'); if (!root) return;
+        new MutationObserver(inject).observe(root, { childList: true, subtree: true });
+        inject();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
