@@ -204,6 +204,9 @@ function renderGen() {
     const pg = $('.page[data-page=gen]');
     const d = D(), m = M(), eng = S.engine, mode = d.mode;
     const sceneph = eng === 'gpt' ? '在哪里、什么时间、什么氛围…' : 'tag：indoors, night, rain…';
+    // 双人：互动和场景合成一个框（旧的互动内容并进场景里）
+    if (mode === 'duo' && (m.interaction || '').trim()) { m.scene = [m.interaction.trim(), (m.scene || '').trim()].filter(Boolean).join('\n'); m.interaction = ''; saveDraft(); }
+    const scenePh = mode === 'duo' ? (eng === 'gpt' ? '两人在做什么、站位、眼神，在哪里、什么氛围…' : 'tag：holding hands, looking at each other, indoors, night…') : sceneph;
     let people = '';
     if (mode === 'obj') people = `<div class="card" data-sec="obj"><div class="card-t"><b>画什么</b></div>
         <textarea class="ta" placeholder="${eng === 'gpt' ? '比如：一份草莓奶油松饼，淋着蜂蜜，木桌上，俯拍' : 'tag：food, strawberry, pancake, cream, honey, wooden table, from above'}" data-f="subject">${esc(m.subject || '')}</textarea>
@@ -212,14 +215,12 @@ function renderGen() {
     else if (mode === 'user') people = personCard('user', m.user, mode);
     else {
         people = personCard('char', m.char, mode) + personCard('user', m.user, mode);
-        people += `<div class="card" data-sec="duo"><div class="card-t"><b>双人设置</b></div>
+        if (eng === 'nai') people += `<div class="card" data-sec="scene"><div class="card-t"><b>双人设置</b></div>
           ${eng === 'nai' ? `<div class="lbl">锁脸对象</div>
             <div class="seg" data-seg="naiLock">${['char', 'user', 'none'].map(k => `<button class="${m.naiLock === k ? 'on' : ''}" data-v="${k}">${{ char: '锁 char', user: '锁 user', none: '都不锁' }[k]}</button>`).join('')}</div>
             <div class="hint">NAI 同时用两张角色参考会把两个人的脸混在一起，所以双人一次只锁一个人的脸，另一个人靠各自的描述分开（每人单独一段提示词、单独一个位置）。</div>
             <div class="line" style="margin-top:8px"><span>位置</span><button class="chip" data-act="swap">${m.swap ? 'user 左 · char 右' : 'char 左 · user 右'} ⇄</button></div>`
                 : `<div class="hint">两张参考图会按「图1 = char、图2 = user」发给 GPT，并写明每个人的脸只能来自自己的参考图。</div>`}
-          <div class="lbl">双人互动</div>
-          <textarea class="ta sm" placeholder="${eng === 'gpt' ? '两人在做什么、站位、眼神…' : 'tag：holding hands, looking at each other…'}" data-f="interaction">${esc(m.interaction)}</textarea>
         </div>`;
     }
     const last = S.last && S.last.engine === eng ? S.last : null;
@@ -231,7 +232,7 @@ function renderGen() {
         <div class="ok"><span>已存 ${last.recs.length} 张到 ${MODE[last.recs[0].mode]} 相册${last.recs.length > 1 ? ' · 左右滑，✕ 掉不要的' : ''}</span>${last.recs.length === 1 ? `<button class="lnk" data-open="${last.recs[0].id}">查看大图</button>` : ''}</div>
         ${last.fail ? `<div class="hint warn">有 ${last.fail} 张没出来：${esc(last.failMsg || '')}</div>` : ''}</div>`;
 
-    const secs = (mode === 'duo' ? [['char', 'char'], ['user', 'user'], ['duo', '互动']] : mode === 'obj' ? [['obj', '画什么']] : [[mode, '人物']]).concat([['scene', '场景'], ['prompt', '提示词']]);
+    const secs = (mode === 'duo' ? [['char', 'char'], ['user', 'user']] : mode === 'obj' ? [['obj', '画什么']] : [[mode, '人物']]).concat([['scene', mode === 'duo' ? '互动场景' : '场景'], ['prompt', '提示词']]);
     if (res) secs.push(['res', '结果']);
     if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
@@ -242,8 +243,8 @@ function renderGen() {
       ${res}
       ${people}
       <div class="card" data-sec="scene">
-        <div class="card-t"><b>场景</b></div>
-        <textarea class="ta sm" placeholder="${sceneph}" data-f="scene">${esc(m.scene)}</textarea>
+        <div class="card-t"><b>${mode === 'duo' ? '互动场景' : '场景'}</b></div>
+        <textarea class="ta sm" placeholder="${scenePh}" data-f="scene">${esc(m.scene)}</textarea>
       </div>
       <div class="card" data-sec="prompt">
         <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><span class="row" style="gap:14px"><button class="lnk" data-act="hist">最近用过</button><button class="lnk" data-act="pickPreset">从预设添加</button></span></div>
