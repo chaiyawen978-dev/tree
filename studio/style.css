@@ -509,3 +509,4 @@ html:not([data-theme=dark]) #sheet{background:#f4f5f7;border-radius:28px 28px 0 
 html:not([data-theme=dark]) #sheet .xbtn{background:#fff;box-shadow:var(--bsh2)}
 html:not([data-theme=dark]) #toast{background:#2b2d31;color:#fff}
 html:not([data-theme=dark]) .card:not(.pcard){background:transparent;box-shadow:none}
+.person{margin-bottom:30px!important}
