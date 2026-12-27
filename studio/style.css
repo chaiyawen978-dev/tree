@@ -525,3 +525,13 @@ html[data-theme=dark] #genbar .gb,html[data-theme=dark] .gb{background:#2c2c2e!i
 html[data-theme=dark] .sw input:checked+i{background:#34c759}
 html[data-theme=dark] input[type=range]::-webkit-slider-thumb{background:#fff}
 html[data-theme=dark] #toast{background:#2c2c2e!important;color:#fff!important}
+/* v30 描述框：更舒展，跟字数变高，不再是一坨大圆角 */
+.ta{min-height:120px!important;padding:14px 16px!important;border-radius:16px!important;font-size:14.5px!important;line-height:1.75!important;resize:none!important;overflow-y:auto}
+.card[data-sec] .ta{min-height:160px!important}
+.ta::placeholder{color:var(--sub);opacity:.8}
+html:not([data-theme=dark]) .ta:focus{box-shadow:0 0 0 1.5px #d6d8dc,0 4px 14px rgba(20,22,28,.06)!important;outline:none}
+html[data-theme=dark] .ta:focus{box-shadow:0 0 0 1.5px #3a3a3e!important;outline:none}
+.lbl{margin-top:6px}
+/* 全屏时顶部留出刘海安全距离 */
+@media (display-mode: fullscreen){.page{padding-top:calc(env(safe-area-inset-top,0px) + 22px)!important}}
+:fullscreen .page{padding-top:calc(env(safe-area-inset-top,0px) + 22px)!important}
