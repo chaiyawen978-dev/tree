@@ -12,8 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pictoria">
 <meta name="application-name" content="Pictoria">
+<script>try{var k=localStorage.getItem("pt-skin");document.documentElement.dataset.skin=(k==="magazine"||k==="system")?k:"polaroid"}catch(e){}</script>
 <script>try{var t=localStorage.getItem("pt-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
 <div id="app">
@@ -37,6 +38,7 @@
 <script type="module" src="js/app.js?v=34"></script>
 <script src="js/pin.js?v=4"></script>
 <script src="js/polaroid.js?v=4"></script>
+<script src="js/skin.js?v=3"></script>
 <script src="js/upd.js?v=1"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});</script>
 </body>
