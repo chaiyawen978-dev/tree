@@ -2,10 +2,10 @@
 // GPT 和 NAI 各自独立：配置(cfg.gpt / cfg.nai)、草稿(draft.gpt / draft.nai)、预设(engine 字段)、生成记录(engine 字段)
 import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
-import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=5';
-import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=2';
+import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=6';
+import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
 import { makeZip, readZip, saveBlob } from './zip.js?v=1';
-import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels } from './nai.js?v=5';
+import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ENG = { gpt: 'gpt', nai: 'nai' };
@@ -642,6 +642,7 @@ async function renderSet() {
         ${fld('nai', 'base', '接口地址')}
         <div class="lbl">Token <button class="lnk" data-eye="nai">显示</button></div><input class="inp" data-c="nai.key" type="password" value="${esc(n.key)}" autocomplete="off">
         <div class="lbl">模型 <button class="lnk" data-pull="nai">拉取模型</button></div><input class="inp" data-c="nai.model" type="text" value="${esc(n.model)}" list="nai-models"><datalist id="nai-models">${NAI_MODELS.map(m => `<option>${m}</option>`).join('')}</datalist>
+        ${selF('nai', 'fmt', '接口格式', [['auto', '自动（地址以 /v1 结尾＝中转）'], ['native', 'NAI 原生 /ai/generate-image'], ['openai', '中转 OpenAI 兼容 /images/generations'], ['chat', '中转 对话 /chat/completions']])}
         <div class="tst"><button class="gb" data-test="nai">测试连接</button><div class="tres" data-tres="nai">${S.tres?.nai || '填好地址和 Key 点一下，不扣点数'}</div></div>
         <div class="sub">生图参数</div>
         <div class="lbl">尺寸</div><select class="sel" data-nsize>${NAI_SIZES.map(([w, h, t]) => `<option value="${w}x${h}" ${+n.width === w && +n.height === h ? 'selected' : ''}>${t}</option>`).join('')}${NAI_SIZES.some(([w, h]) => +n.width === w && +n.height === h) ? '' : `<option selected>${n.width}x${n.height}</option>`}</select>
@@ -920,6 +921,12 @@ async function openRetouch(rec) {
 
 /* ---------------- 启动 ---------------- */
 bindGen(); bindPreset(); bindAlbum(); bindSet();
+// 样式自检：手机缓存了旧 style.css 时（新功能没样式），自动强制重新加载一次
+setTimeout(() => {
+    const t = document.createElement('div'); t.className = 'tres'; t.style.position = 'absolute'; t.style.visibility = 'hidden'; document.body.appendChild(t);
+    const ok = getComputedStyle(t).borderRadius !== '0px'; t.remove();
+    if (!ok) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'style.css?fresh=' + Date.now(); document.head.appendChild(l); }
+}, 600);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#viewer').hidden) closeViewer(); else closeSheet(); } });
 window.addEventListener('popstate', () => { if (!$('#viewer').hidden) closeViewer(); });
 boot();
