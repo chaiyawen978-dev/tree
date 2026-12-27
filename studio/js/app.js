@@ -2,8 +2,8 @@
 // GPT 和 NAI 各自独立：配置(cfg.gpt / cfg.nai)、草稿(draft.gpt / draft.nai)、预设(engine 字段)、生成记录(engine 字段)
 import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
-import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest } from './gpt.js';
-import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest } from './nai.js';
+import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=3';
+import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels } from './nai.js?v=3';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ENG = { gpt: 'gpt', nai: 'nai' };
@@ -547,7 +547,7 @@ async function renderSet() {
         <div class="card-t"><b><span class="tag dark">gpt</span><span class="tag">生图</span></b><button class="lnk" data-test="gpt">测试连接</button></div>
         ${fld('gpt', 'base', '接口地址（官方或中转，到 /v1 为止）')}
         <div class="lbl">API Key <button class="lnk" data-eye="gpt">显示</button></div><input class="inp" data-c="gpt.key" type="password" value="${esc(g.key)}" autocomplete="off">
-        ${fld('gpt', 'model', '模型', 'text', 'list="gpt-models"')}<datalist id="gpt-models"><option>gpt-image-1</option><option>gpt-image-1-mini</option><option>dall-e-3</option></datalist>
+        <div class="lbl">模型 <button class="lnk" data-pull="gpt">拉取模型</button></div><input class="inp" data-c="gpt.model" type="text" value="${esc(g.model)}" list="gpt-models"><datalist id="gpt-models"><option>gpt-image-1</option><option>gpt-image-1-mini</option><option>dall-e-3</option></datalist>
         ${selF('gpt', 'mode', '调用方式', [['images', '图片接口 /images（官方）'], ['chat', '对话接口 /chat/completions（部分中转）']])}
         <div class="grid2"><div>${selF('gpt', 'size', '尺寸', GPT_SIZES)}</div><div>${selF('gpt', 'quality', '质量', GPT_QUALITY)}</div></div>
         <div class="grid2"><div>${selF('gpt', 'background', '背景', [['auto', '自动'], ['opaque', '不透明'], ['transparent', '透明']])}</div><div>${fld('gpt', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}</div></div>
@@ -557,7 +557,7 @@ async function renderSet() {
         <div class="card-t"><b><span class="tag dark">nai</span><span class="tag">生图</span></b><button class="lnk" data-test="nai">测试连接</button></div>
         ${fld('nai', 'base', '接口地址')}
         <div class="lbl">Token <button class="lnk" data-eye="nai">显示</button></div><input class="inp" data-c="nai.key" type="password" value="${esc(n.key)}" autocomplete="off">
-        ${fld('nai', 'model', '模型', 'text', 'list="nai-models"')}<datalist id="nai-models">${NAI_MODELS.map(m => `<option>${m}</option>`).join('')}</datalist>
+        <div class="lbl">模型 <button class="lnk" data-pull="nai">拉取模型</button></div><input class="inp" data-c="nai.model" type="text" value="${esc(n.model)}" list="nai-models"><datalist id="nai-models">${NAI_MODELS.map(m => `<option>${m}</option>`).join('')}</datalist>
         <div class="lbl">尺寸</div><select class="sel" data-nsize>${NAI_SIZES.map(([w, h, t]) => `<option value="${w}x${h}" ${+n.width === w && +n.height === h ? 'selected' : ''}>${t}</option>`).join('')}${NAI_SIZES.some(([w, h]) => +n.width === w && +n.height === h) ? '' : `<option selected>${n.width}x${n.height}</option>`}</select>
         <div class="grid2"><div>${fld('nai', 'steps', '步数', 'number', 'min="1" max="50"')}</div><div>${fld('nai', 'scale', '提示词相关性 CFG', 'number', 'step="0.1" min="0" max="10"')}</div></div>
         <div class="grid2"><div>${selF('nai', 'sampler', '采样器', NAI_SAMPLERS)}</div><div>${selF('nai', 'noise', '噪声计划', NAI_NOISE)}</div></div>
@@ -591,6 +591,8 @@ function bindSet() {
     pg.addEventListener('click', async e => {
         const eye = e.target.closest('[data-eye]');
         if (eye) { const i = pg.querySelector(`[data-c="${eye.dataset.eye}.key"]`); i.type = i.type === 'password' ? 'text' : 'password'; eye.textContent = i.type === 'password' ? '显示' : '隐藏'; return; }
+        const pb = e.target.closest('[data-pull]');
+        if (pb) { pullModels(pb.dataset.pull, pb); return; }
         const tb = e.target.closest('[data-test]');
         if (tb) {
             const eng = tb.dataset.test, out = pg.querySelector(`[data-tres="${eng}"]`);
@@ -600,6 +602,32 @@ function bindSet() {
             delete tb.dataset.busy; return;
         }
         if (e.target.closest('[data-act=persist]')) { const ok = await askPersist(); toast(ok ? '已开启永久保存' : '浏览器没有同意（安装到桌面后通常会同意）', 3000); renderSet(); }
+    });
+}
+
+// 拉取模型：列出接口里的模型，点一下就选中；生图相关的排前面
+const IMG_RE = /image|dall|draw|flux|imagen|banana|seedream|midjourney|mj|sd|diffusion|kolors|nai|paint|pic/i;
+async function pullModels(eng, btn) {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = 1; const old = btn.textContent; btn.textContent = '拉取中…';
+    let list = [], note = '';
+    try {
+        if (eng === 'gpt') list = await gptListModels(S.cfg.gpt);
+        else { const r = await naiListModels(S.cfg.nai); list = r.list; note = r.from === 'builtin' ? 'NAI 官方没有模型列表接口，下面是官方现有的模型。' : '这是你中转接口返回的模型。'; }
+    } catch (er) {
+        toast('拉取失败：' + er.message + (er.detail ? '，' + String(er.detail).slice(0, 60) : ''), 4000);
+        delete btn.dataset.busy; btn.textContent = old; return;
+    }
+    delete btn.dataset.busy; btn.textContent = old;
+    list = [...list.filter(m => IMG_RE.test(m)), ...list.filter(m => !IMG_RE.test(m))];
+    const cur = S.cfg[eng].model;
+    const draw = q => list.filter(m => !q || m.toLowerCase().includes(q.toLowerCase())).map(m => `<div class="opt" data-mpick="${esc(m)}"><div class="ot"><b>${esc(m)}</b>${IMG_RE.test(m) ? '<small>生图</small>' : ''}</div><span class="lnk" style="color:#1d1d1f">${m === cur ? '当前' : ''}</span></div>`).join('') || '<div class="empty">没有匹配的模型</div>';
+    openSheet(`${ENG[eng]} 模型 · ${list.length} 个`, `${note ? `<div class="hint" style="margin:0 0 10px">${note}</div>` : ''}<input class="inp" id="m-q" placeholder="搜索模型"><div id="m-list" style="margin-top:6px">${draw('')}</div>`, sh => {
+        sh.querySelector('#m-q').oninput = e => { sh.querySelector('#m-list').innerHTML = draw(e.target.value.trim()); };
+        sh.querySelector('#m-list').onclick = e => {
+            const o = e.target.closest('[data-mpick]'); if (!o) return;
+            S.cfg[eng].model = o.dataset.mpick; saveCfg(); closeSheet(); toast('已选 ' + o.dataset.mpick); renderSet();
+        };
     });
 }
 

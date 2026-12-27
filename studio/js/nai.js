@@ -16,7 +16,7 @@ export const NAI_DEFAULTS = {
     refType: 'character',   // character / character&style
     timeout: 240,
 };
-export const NAI_MODELS = ['nai-diffusion-4-5-full', 'nai-diffusion-4-5-curated', 'nai-diffusion-4-full', 'nai-diffusion-4-curated-preview', 'nai-diffusion-3'];
+export const NAI_MODELS = ['nai-diffusion-4-5-full', 'nai-diffusion-4-5-curated', 'nai-diffusion-4-full', 'nai-diffusion-4-curated-preview', 'nai-diffusion-3', 'nai-diffusion-furry-3'];
 export const NAI_SAMPLERS = ['k_euler_ancestral', 'k_euler', 'k_dpmpp_2s_ancestral', 'k_dpmpp_2m_sde', 'k_dpmpp_2m', 'k_dpmpp_sde'];
 export const NAI_NOISE = ['karras', 'exponential', 'polyexponential', 'native'];
 export const NAI_SIZES = [[832, 1216, '竖 832×1216'], [1216, 832, '横 1216×832'], [1024, 1024, '方 1024×1024'], [1024, 1536, '大竖 1024×1536'], [1536, 1024, '大横 1536×1024']];
@@ -142,6 +142,22 @@ export async function naiGenerate(job, cfg, signal) {
     const recParams = { ...params };
     delete recParams.director_reference_images; // 参考图本身已单独存，不重复塞进记录
     return { blob: new Blob([u8], { type }), finalPos: input + (P.chars.length && isV4(model) ? ' | ' + P.chars.map(c => c.role.toUpperCase() + ': ' + c.caption).join(' | ') : ''), finalNeg: P.neg, model, params: { ...recParams, refs: refInfo } };
+}
+
+// NAI 官方没有模型列表接口；中转如果有 /v1/models 或 /models 就拉中转的，拉不到就给官方现有的
+export async function naiListModels(cfg) {
+    const base = String(cfg.base || '').trim().replace(/\/+$/, '');
+    if (!/image\.novelai\.net/.test(base) && cfg.key) {
+        for (const path of ['/v1/models', '/models']) {
+            try {
+                const r = await request(base + path, { headers: { Authorization: 'Bearer ' + cfg.key } }, 15);
+                const j = await r.json();
+                const ids = (j.data || j.models || []).map(x => typeof x === 'string' ? x : (x.id || x.name)).filter(Boolean);
+                if (ids.length) return { list: [...new Set(ids)], from: 'relay' };
+            } catch (e) { }
+        }
+    }
+    return { list: NAI_MODELS, from: 'builtin' };
 }
 
 export async function naiTest(cfg) {

@@ -128,6 +128,15 @@ export async function gptGenerate(job, cfg, signal) {
     return { blob, finalPos: prompt, finalNeg: job.neg || '', model: cfg.model, params };
 }
 
+export async function gptListModels(cfg) {
+    if (!cfg.key) throw new GenError('还没填 API Key', '', false);
+    const r = await request(trimBase(cfg.base) + '/models', { headers: { Authorization: 'Bearer ' + cfg.key } }, 25);
+    const j = await r.json().catch(() => ({}));
+    const ids = (j.data || j.models || []).map(x => typeof x === 'string' ? x : (x.id || x.name)).filter(Boolean);
+    if (!ids.length) throw new GenError('接口没有返回模型列表', '', true);
+    return [...new Set(ids)];
+}
+
 export async function gptTest(cfg) {
     if (!cfg.key) throw new GenError('还没填 API Key', '', false);
     const r = await request(trimBase(cfg.base) + '/models', { headers: { Authorization: 'Bearer ' + cfg.key } }, 20);
