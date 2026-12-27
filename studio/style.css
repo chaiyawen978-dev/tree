@@ -581,3 +581,11 @@ html[data-theme=dark] #nav button.on{background:var(--card)!important;border-col
 /* v60 点开大图/改图/拍立得：全屏时顶栏也贴上去，和主页面一样 */
 @media (display-mode: fullscreen),(display-mode: standalone){#viewer .vw-h,#retouch .vw-h,#plm .vw-h{padding-top:10px!important}}
 html:fullscreen #viewer .vw-h,html:fullscreen #retouch .vw-h,html:fullscreen #plm .vw-h,:fullscreen #viewer .vw-h,:fullscreen #retouch .vw-h,:fullscreen #plm .vw-h{padding-top:10px!important}
+
+/* v61 底栏小一点 */
+#nav{left:36px!important;right:36px!important;height:54px!important;padding:4px!important;border-radius:27px!important;bottom:calc(8px + var(--safe-b))!important}
+#nav button{border-radius:23px!important;gap:1px!important;font-size:9.5px!important}
+#nav svg,#nav button.on svg{width:19px!important;height:19px!important}
+#viewer .vw-f{padding:3px!important;border-radius:24px!important;margin-left:28px!important;margin-right:28px!important}
+#viewer .vw-f button{height:44px!important;font-size:10px!important}
+#viewer .vw-f button i svg{width:18px;height:18px}
