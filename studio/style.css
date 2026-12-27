@@ -688,3 +688,16 @@ html[data-skin=magazine] .chips .chip.asearch~.chip{margin-left:0}
 html[data-skin=magazine] #nav{border-top:0!important;box-shadow:none!important}
 html[data-skin=magazine] #nav button.on{box-shadow:none!important}
 html[data-skin=magazine] #viewer .vw-f{border-top:0!important}
+
+/* v66 杂志：所有横杠全删（标题下粗线、分段下划线、选中粗杠、筛选下划线、区块上线），选中只用加粗黑字；相册不要大封面，统一两栏 */
+html[data-skin=magazine] .hd{border-bottom:0!important}
+html[data-skin=magazine] .seg:not(.sec),html[data-skin=magazine] .seg.eng,html[data-skin=magazine] .page>.seg:not(.sec){border:0!important;box-shadow:none!important}
+html[data-skin=magazine] .seg button.on,html[data-skin=magazine] .seg:not(.sec) button.on{box-shadow:none!important}
+html[data-skin=magazine] .seg.sec button.on:after,html[data-skin=magazine] .seg button.on:after{display:none!important}
+html[data-skin=magazine] .chip.on{box-shadow:none!important}
+html[data-skin=magazine] .card,html[data-skin=magazine] .card.pcard{border-top:0!important}
+html[data-skin=magazine] .inp,html[data-skin=magazine] .sel{border:1px solid #e6e6e6!important;padding-left:10px!important}
+html[data-skin=magazine] .ta{border:1px solid #e6e6e6!important}
+html[data-theme=dark][data-skin=magazine] .inp,html[data-theme=dark][data-skin=magazine] .sel,html[data-theme=dark][data-skin=magazine] .ta{border-color:var(--bd)!important}
+html[data-skin=magazine] .page[data-page=album] .ait:first-child{grid-column:auto!important}
+html[data-skin=magazine] .page[data-page=album] .ait:first-child img{aspect-ratio:auto}
