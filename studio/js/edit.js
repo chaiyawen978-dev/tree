@@ -1,7 +1,8 @@
 // 改图：GPT 编辑 / NAI 图生图、局部重绘、放大
 import { request, GenError, loadImage, blobToB64, blobToDataURL, b64ToBlob, sniffType } from './util.js';
-import { readImageResponse, readChatResponse } from './gpt.js?v=5';
+import { readImageResponse, readChatResponse } from './gpt.js?v=6';
 import { readZip } from './zip.js';
+import { naiFmt } from './nai.js?v=6';
 
 const trim = b => String(b || '').trim().replace(/\/+$/, '');
 const toBlob = (c, t = 'image/png') => new Promise(r => c.toBlob(r, t));
@@ -88,8 +89,10 @@ async function naiImage(buf) {
     return new Blob([u8], { type });
 }
 
-export async function naiEdit({ blob, w, h, mask, text, neg, strength }, cfg, signal) {
+export async function naiEdit(job, cfg, signal) {
+    const { blob, w, h, mask, text, neg, strength } = job;
     if (!cfg.key) throw new GenError('还没填 NAI 的 Token', '去「设置」页填好再来', false);
+    if (naiFmt(cfg) !== 'native') return gptEdit(job, { ...cfg, mode: naiFmt(cfg) === 'chat' ? 'chat' : 'images', quality: 'auto' }, signal);   // 中转按 OpenAI 编辑接口发
     const base = trim(cfg.base);
     const [W, H] = naiSize(w, h);
     const img = await blobToB64(await drawTo(blob, W, H));
@@ -125,6 +128,7 @@ export async function naiEdit({ blob, w, h, mask, text, neg, strength }, cfg, si
 // NAI 放大 4 倍（官方接口在 api.novelai.net；中转就用中转地址）
 export async function naiUpscale({ blob, w, h }, cfg, signal) {
     if (!cfg.key) throw new GenError('还没填 NAI 的 Token', '', false);
+    if (naiFmt(cfg) !== 'native') throw new GenError('中转格式不支持放大', '放大只能用 NAI 原生接口', false);
     if (w * h > 1048576) throw new GenError('这张图已经够大了', 'NAI 放大只收 1024×1024 以内的图', false);
     let base = trim(cfg.base);
     if (/image\.novelai\.net/.test(base)) base = 'https://api.novelai.net';
