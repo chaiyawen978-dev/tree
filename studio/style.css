@@ -480,68 +480,160 @@ html[data-theme=dark] .seg .xtra{border-color:#48484c}
 .thm{width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--sub);border-radius:50%}
 .thm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .thm:active{opacity:.5}
-/* ===== v26 照「书摘本」样式：浅灰白底、白色圆角卡片 + 柔影、选中深炭灰白字。布局和悬浮底栏不变 ===== */
-html:not([data-theme=dark]){--bg:#f4f5f7;--card:#fff;--fill:#fff;--bd:#eceef1;--ink:#2b2d31;--ink2:#4a4c52;--sub:#9a9ca3;--mute:#4a4c52;--faint:#d6d8dc;--track:#e8eaed;--navbg:#fff;--red:#e5484d;--bsh:0 1px 2px rgba(20,22,28,.04),0 4px 14px rgba(20,22,28,.06);--bsh2:0 1px 2px rgba(20,22,28,.05),0 3px 10px rgba(20,22,28,.07)}
-html:not([data-theme=dark]) body,html:not([data-theme=dark]) #app{background:#f4f5f7}
-html:not([data-theme=dark]) #app:after{background:linear-gradient(rgba(244,245,247,0),#f4f5f7 55%)}
-html:not([data-theme=dark]) .hd h1{color:#222}
-/* 未选：白底柔影；选中：深炭灰白字 */
-html:not([data-theme=dark]) .seg button,html:not([data-theme=dark]) .chip{background:#fff;color:#4a4c52;box-shadow:var(--bsh2)}
-html:not([data-theme=dark]) .seg button.on,html:not([data-theme=dark]) .chip.on,html:not([data-theme=dark]) .seg .xtra.on{background:#2b2d31;color:#fff;box-shadow:0 2px 8px rgba(20,22,28,.16)}
-html:not([data-theme=dark]) .seg.eng,html:not([data-theme=dark]) .seg.mini{background:#fff;box-shadow:var(--bsh2)}
-html:not([data-theme=dark]) .seg.eng button,html:not([data-theme=dark]) .seg.mini button{box-shadow:none;background:none}
-html:not([data-theme=dark]) .seg.eng button.on,html:not([data-theme=dark]) .seg.mini button.on{background:#2b2d31;color:#fff}
-/* 输入框、参考图框、卡片：白色 22px 圆角 + 柔影，不要描边 */
-html:not([data-theme=dark]) .inp,html:not([data-theme=dark]) .ta,html:not([data-theme=dark]) .sel,html:not([data-theme=dark]) .opt,html:not([data-theme=dark]) .tres,html:not([data-theme=dark]) .card,html:not([data-theme=dark]) .pcard{background:#fff;border-color:transparent;box-shadow:var(--bsh)}
-html:not([data-theme=dark]) .refbox{background:#fff;border:0;box-shadow:var(--bsh)}
-html:not([data-theme=dark]) .ait,html:not([data-theme=dark]) .agrid img{box-shadow:var(--bsh2)}
-html:not([data-theme=dark]) .rb{background:#fff;box-shadow:var(--bsh2)}
-html:not([data-theme=dark]) .rb.dark,html:not([data-theme=dark]) .pact button.pri{background:#2b2d31;color:#fff}
-/* 生成条和悬浮底栏：形状不变，白底柔影，选中/生成是深炭灰 */
-html:not([data-theme=dark]) #genbar .gn{background:#fff;color:#2b2d31;box-shadow:var(--bsh)}
-html:not([data-theme=dark]) #genbar .gb,html:not([data-theme=dark]) .gb{background:#2b2d31;color:#fff;box-shadow:0 2px 6px rgba(20,22,28,.05),0 10px 30px rgba(20,22,28,.12)}
-html:not([data-theme=dark]) .gb.ghost{background:#fff;color:#2b2d31;box-shadow:var(--bsh2)}
-html:not([data-theme=dark]) #nav{background:#fff;box-shadow:0 2px 6px rgba(20,22,28,.05),0 10px 30px rgba(20,22,28,.12)}
-html:not([data-theme=dark]) #nav button{color:#9a9ca3}
-html:not([data-theme=dark]) #nav button.on{background:#2b2d31;color:#fff}
-/* 弹层：浅灰白底、顶部 28px 大圆角 */
-html:not([data-theme=dark]) #sheet{background:#f4f5f7;border-radius:28px 28px 0 0}
-html:not([data-theme=dark]) #sheet .xbtn{background:#fff;box-shadow:var(--bsh2)}
-html:not([data-theme=dark]) #toast{background:#2b2d31;color:#fff}
-html:not([data-theme=dark]) .card:not(.pcard){background:transparent;box-shadow:none}
-.person{margin-bottom:30px!important}
-/* v29 圆框：日间是白色圆框，夜间是黑色圆框（不再反过来） */
-html:not([data-theme=dark]) .seg button.on,html:not([data-theme=dark]) .chip.on,html:not([data-theme=dark]) .seg .xtra.on,html:not([data-theme=dark]) .rb.dark,html:not([data-theme=dark]) .pact button.pri{background:#fff!important;color:#222!important;font-weight:600;box-shadow:0 1px 2px rgba(20,22,28,.06),0 3px 10px rgba(20,22,28,.10)!important}
-html:not([data-theme=dark]) .seg.eng,html:not([data-theme=dark]) .seg.mini{background:#e9ebee!important;box-shadow:none!important}
-html:not([data-theme=dark]) .seg.eng button.on,html:not([data-theme=dark]) .seg.mini button.on{background:#fff!important;color:#222!important}
-html:not([data-theme=dark]) #genbar .gb,html:not([data-theme=dark]) .gb{background:#fff!important;color:#222!important;box-shadow:0 2px 6px rgba(20,22,28,.06),0 10px 30px rgba(20,22,28,.12)!important}
-html:not([data-theme=dark]) #nav{background:#e9ebee!important;box-shadow:none!important}
-html:not([data-theme=dark]) #nav button.on{background:#fff!important;color:#222!important;box-shadow:0 1px 2px rgba(20,22,28,.06),0 3px 10px rgba(20,22,28,.10)!important}
-html:not([data-theme=dark]) .sw input:checked+i{background:#34c759}
-html:not([data-theme=dark]) input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:0 0 0 1px #d6d8dc,0 1px 4px rgba(0,0,0,.15)}
-html:not([data-theme=dark]) #toast{background:#fff!important;color:#222!important;box-shadow:0 4px 18px rgba(20,22,28,.14)!important}
-html[data-theme=dark] .seg button.on,html[data-theme=dark] .chip.on,html[data-theme=dark] .seg .xtra.on,html[data-theme=dark] .seg.eng button.on,html[data-theme=dark] .seg.mini button.on,html[data-theme=dark] .rb.dark,html[data-theme=dark] .pact button.pri,html[data-theme=dark] #nav button.on{background:#2c2c2e!important;color:#fff!important;box-shadow:inset 0 0 0 1px #3a3a3e!important}
-html[data-theme=dark] #genbar .gb,html[data-theme=dark] .gb{background:#2c2c2e!important;color:#fff!important;box-shadow:inset 0 0 0 1px #3a3a3e!important}
-html[data-theme=dark] .sw input:checked+i{background:#34c759}
-html[data-theme=dark] input[type=range]::-webkit-slider-thumb{background:#fff}
-html[data-theme=dark] #toast{background:#2c2c2e!important;color:#fff!important}
-/* v30 描述框：更舒展，跟字数变高，不再是一坨大圆角 */
-.ta{min-height:120px!important;padding:14px 16px!important;border-radius:16px!important;font-size:14.5px!important;line-height:1.75!important;resize:none!important;overflow-y:auto}
-.card[data-sec] .ta{min-height:160px!important}
-.ta::placeholder{color:var(--sub);opacity:.8}
-html:not([data-theme=dark]) .ta:focus{box-shadow:0 0 0 1.5px #d6d8dc,0 4px 14px rgba(20,22,28,.06)!important;outline:none}
-html[data-theme=dark] .ta:focus{box-shadow:0 0 0 1.5px #3a3a3e!important;outline:none}
-.lbl{margin-top:6px}
-/* 全屏时顶部留出刘海安全距离 */
-@media (display-mode: fullscreen){.page{padding-top:16px!important}}
-:fullscreen .page{padding-top:16px!important}
-/* v32 选中的小圆框：阴影会被裁掉一块，改成细边，不要投影 */
-html:not([data-theme=dark]) .seg:not(.eng):not(.mini) button.on,html:not([data-theme=dark]) .chip.on,html:not([data-theme=dark]) .seg .xtra.on{box-shadow:0 0 0 1px #e3e5e8!important}
-html:not([data-theme=dark]) .seg.eng button.on,html:not([data-theme=dark]) .seg.mini button.on{box-shadow:0 1px 3px rgba(20,22,28,.08)!important}
-/* v33 跟书摘本一样：每个标签都是白色圆框（不只是选中那个），选中的字更深更粗；留出阴影的位置不被切 */
-html:not([data-theme=dark]) .seg:not(.eng):not(.mini){padding:4px 6px 8px!important;margin:-4px -6px 8px!important;gap:8px!important}
-html:not([data-theme=dark]) .seg:not(.eng):not(.mini) button{background:#fff!important;color:#7a7d84!important;font-weight:500!important;box-shadow:0 1px 2px rgba(20,22,28,.05),0 3px 10px rgba(20,22,28,.07)!important;padding:0 16px!important}
-html:not([data-theme=dark]) .seg:not(.eng):not(.mini) button.on{color:#222!important;font-weight:700!important;box-shadow:0 0 0 1.2px #c9ccd1,0 3px 10px rgba(20,22,28,.08)!important}
-html[data-theme=dark] .seg:not(.eng):not(.mini){padding:4px 6px 8px!important;margin:-4px -6px 8px!important;gap:8px!important}
-html[data-theme=dark] .seg:not(.eng):not(.mini) button{background:#1c1c1e!important;color:#8e8e93!important;padding:0 16px!important}
-html[data-theme=dark] .seg:not(.eng):not(.mini) button.on{background:#2c2c2e!important;color:#fff!important;font-weight:700!important}
+
+/* =====================================================================
+   v34 设计系统（整套重做，四个页面共用）
+   白 / 冷灰 / 浅银灰；黑只用于标题和重要文字；细边框 + 底色差分区；
+   不用厚阴影、不用大胶囊。日间圆框是白的，夜间是深色的。
+   ===================================================================== */
+html{--bg:#f5f5f7;--sf:#ffffff;--sf2:#fafafb;--fl:#efeff2;--hl:rgba(0,0,0,.08);--hl2:rgba(0,0,0,.13);--i1:#111113;--i2:#6e6e73;--i3:#a1a1a6;--sel:#ffffff;--selsh:0 1px 2px rgba(0,0,0,.10),0 0 0 .5px rgba(0,0,0,.06);--navbg2:rgba(255,255,255,.80);--rd:#d70015;--sw:#34c759;
+  --bg-c:var(--bg);--card:var(--sf);--fill:var(--fl);--bd:var(--hl);--ink:var(--i1);--sub:var(--i3);--mute:var(--i2);--track:#e5e5ea;--red:var(--rd)}
+html[data-theme=dark]{--bg:#000000;--sf:#1c1c1e;--sf2:#161618;--fl:#2c2c2e;--hl:rgba(255,255,255,.09);--hl2:rgba(255,255,255,.16);--i1:#f5f5f7;--i2:#98989d;--i3:#636366;--sel:#3a3a3c;--selsh:0 0 0 .5px rgba(255,255,255,.08);--navbg2:rgba(28,28,30,.78);--rd:#ff453a;--track:#3a3a3c}
+html,body,#app{background:var(--bg)!important;color:var(--i1)}
+html body{font-size:15px;letter-spacing:0;-webkit-font-smoothing:antialiased}
+#app:after{display:none!important}
+
+/* 页面骨架：统一边距 16，模块间距 20 */
+html .page{padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(56px + 22px + var(--safe-b) + 24px)!important}
+html .page[data-page=gen]{padding-bottom:calc(56px + 22px + 48px + 12px + var(--safe-b) + 24px)!important}
+@media (display-mode: fullscreen){html .page{padding-top:16px!important}}
+html :fullscreen .page{padding-top:16px!important}
+
+/* 字体层级：标题 28 / 分组标题 13 / 正文 15 / 标签 12 / 说明 12 */
+html .hd{margin:0 0 18px!important;align-items:flex-end!important}
+html .hd h1{font-size:28px!important;font-weight:700!important;letter-spacing:-.4px!important;line-height:1.15!important;color:var(--i1)!important}
+html .hd .hd-sub{font-size:12px!important;color:var(--i3)!important;margin-top:4px!important;letter-spacing:0!important;text-transform:none!important;font-weight:400!important}
+html .lbl{font-size:12px!important;font-weight:500!important;color:var(--i2)!important;margin:14px 0 6px!important;letter-spacing:0!important}
+html .hint{font-size:12px!important;color:var(--i3)!important;line-height:1.5!important}
+html .card-t{font-size:13px!important;font-weight:600!important;color:var(--i1)!important;letter-spacing:0!important;margin:0 0 4px!important}
+html .warn{font-size:12px!important}
+
+/* 分段控件（人物/场景/提示词、设置分页、GPT/NAI）：苹果式分段，不是一排胶囊 */
+html .seg:not(.xopt){display:inline-flex!important;flex-wrap:nowrap!important;max-width:100%;overflow-x:auto;gap:0!important;padding:2px!important;margin:0 0 16px!important;border-radius:9px!important;background:var(--fl)!important;box-shadow:none!important;border:0!important}
+html .seg:not(.xopt) button{flex:none;height:30px!important;padding:0 14px!important;border-radius:7px!important;background:none!important;box-shadow:none!important;color:var(--i2)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}
+html .seg:not(.xopt) button.on{background:var(--sel)!important;color:var(--i1)!important;font-weight:600!important;box-shadow:var(--selsh)!important;text-decoration:none!important}
+html .seg.eng{margin:0!important}
+html .seg.eng button{height:26px!important;padding:0 12px!important;font-size:12px!important;letter-spacing:.4px!important}
+/* 弹层里的选项（画什么、张数、尺寸…）：小方角标签 */
+html .seg.xopt{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:0 0 4px!important;padding:0!important;background:none!important}
+html .seg.xopt button,html .chip{height:32px!important;padding:0 12px!important;border-radius:8px!important;background:var(--sf)!important;color:var(--i2)!important;font-size:13px!important;font-weight:500!important;box-shadow:inset 0 0 0 .5px var(--hl2)!important}
+html .seg.xopt button.on,html .chip.on{background:var(--sf)!important;color:var(--i1)!important;font-weight:600!important;box-shadow:inset 0 0 0 1.5px var(--i1)!important}
+html .chips{margin:0 -16px 14px!important;padding:2px 16px!important;gap:6px!important}
+
+/* 卡片：白底 + 0.5px 细边，圆角 14，不加投影 */
+html .card{background:var(--sf)!important;border-radius:14px!important;box-shadow:inset 0 0 0 .5px var(--hl)!important;border:0!important;padding:14px!important;margin:0 0 12px!important}
+html .card[data-sec]{background:none!important;box-shadow:none!important;padding:0!important}
+
+/* 输入：浅灰底、10 圆角、细边；聚焦时边框加深 */
+html .inp,html .sel{height:40px!important;border-radius:10px!important;background:var(--sf2)!important;border:0!important;box-shadow:inset 0 0 0 .5px var(--hl2)!important;padding:0 12px!important;font-size:14.5px!important;color:var(--i1)!important}
+html .ta{min-height:96px!important;height:auto;border-radius:10px!important;background:var(--sf2)!important;border:0!important;box-shadow:inset 0 0 0 .5px var(--hl2)!important;padding:10px 12px!important;font-size:14.5px!important;line-height:1.6!important;color:var(--i1)!important;resize:none!important}
+html .card[data-sec] .ta,html .ta.sm{min-height:88px!important}
+html .card[data-sec] .inp,html .card[data-sec] .ta,html .person .inp{background:var(--sf)!important}
+html .inp:focus,html .ta:focus,html .sel:focus{box-shadow:inset 0 0 0 1px var(--i2)!important;outline:none!important}
+html .inp::placeholder,html .ta::placeholder{color:var(--i3)!important}
+
+/* 人物区：参考图 + 名字/锁脸/相似度 组成一个设置区 */
+html .person{display:flex!important;gap:12px!important;align-items:flex-start!important;background:var(--sf)!important;border-radius:14px!important;box-shadow:inset 0 0 0 .5px var(--hl)!important;padding:12px!important;margin:0 0 12px!important}
+html .refbox{flex:none!important;width:72px!important;height:92px!important;border-radius:10px!important;background:var(--sf2)!important;border:1px dashed var(--hl2)!important;box-shadow:none!important;font-size:11px!important;color:var(--i3)!important;overflow:visible!important}
+html .refbox.has{border:0!important}
+html .refbox img{border-radius:10px!important}
+html .refbox .plus{font-size:20px!important;font-weight:300!important;color:var(--i2)!important}
+html .refbox .reflib{bottom:-24px!important;gap:8px!important}
+html .refbox .reflib button{font-size:11px!important;color:var(--i2)!important}
+html .refx{width:20px!important;height:20px!important;font-size:10px!important;background:rgba(0,0,0,.45)!important;backdrop-filter:blur(6px)}
+html .person > div:not(.refbox){flex:1;min-width:0}
+html .person .lbl{margin-top:10px!important}
+html .person{padding-bottom:12px!important}
+html .person .refbox{margin-bottom:22px!important}
+
+/* 开关、滑块 */
+html .sw input:checked+i{background:var(--sw)!important}
+html input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--track)}
+html input[type=range]::-webkit-slider-thumb{background:#fff!important;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.18)!important}
+
+/* 按钮：次要 = 浅灰方角；主要 = 白底细黑边（夜间深灰）；危险 = 红字 */
+html .rb,html .pact button{height:30px!important;padding:0 12px!important;border-radius:8px!important;background:var(--fl)!important;color:var(--i1)!important;font-size:13px!important;font-weight:500!important;box-shadow:none!important;border:0!important}
+html .rb.dark,html .pact button.pri{background:var(--sf)!important;color:var(--i1)!important;font-weight:600!important;box-shadow:inset 0 0 0 1px var(--i1)!important}
+html .pact button.dng,html .rb.dng{background:none!important;color:var(--rd)!important;padding:0 4px!important}
+html .gb{height:48px!important;border-radius:12px!important;background:var(--sf)!important;color:var(--i1)!important;font-size:15px!important;font-weight:600!important;letter-spacing:.3px!important;box-shadow:inset 0 0 0 1px var(--i1)!important}
+html .gb.ghost{box-shadow:inset 0 0 0 .5px var(--hl2)!important;font-weight:500!important}
+html[data-theme=dark] .gb,html[data-theme=dark] .rb.dark,html[data-theme=dark] .pact button.pri{background:var(--fl)!important;color:#fff!important;box-shadow:inset 0 0 0 .5px var(--hl2)!important}
+
+/* 生成条：左边是「画什么 / 比例」，右边是生成，和底栏分开 */
+html #genbar{left:16px!important;right:16px!important;padding:0!important;gap:8px!important;bottom:calc(var(--safe-b) + 10px + 56px + 12px)!important}
+html #genbar .gn,html #genbar .gn.gs{height:48px!important;min-width:0!important;max-width:46%!important;padding:0 14px!important;border-radius:12px!important;background:var(--navbg2)!important;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);color:var(--i1)!important;font-size:13px!important;font-weight:500!important;box-shadow:inset 0 0 0 .5px var(--hl2),0 2px 10px rgba(0,0,0,.04)!important}
+html #genbar .gb{flex:1!important;box-shadow:inset 0 0 0 1px var(--i1),0 2px 10px rgba(0,0,0,.05)!important}
+html[data-theme=dark] #genbar .gb{box-shadow:inset 0 0 0 .5px var(--hl2)!important}
+html #selbar{left:16px!important;right:16px!important;bottom:calc(var(--safe-b) + 10px + 56px + 12px)!important}
+
+/* 底部导航：轻薄悬浮，线性图标，选中只换颜色加一个小点，不用大胶囊 */
+html #nav{left:16px!important;right:16px!important;bottom:calc(var(--safe-b) + 10px)!important;height:56px!important;padding:0 4px!important;border-radius:18px!important;background:var(--navbg2)!important;backdrop-filter:blur(22px) saturate(1.7)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;box-shadow:inset 0 0 0 .5px var(--hl2),0 6px 24px rgba(0,0,0,.06)!important;border:0!important;gap:0!important}
+html #nav button,html #nav button.on{flex:1 1 0!important;flex-direction:column!important;gap:3px!important;height:100%!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--i3)!important;font-size:10px!important;font-weight:500!important;position:relative}
+html #nav button span{display:block!important;font-size:10px!important;line-height:1!important}
+html #nav button.on{color:var(--i1)!important;font-weight:600!important}
+html #nav svg{width:22px!important;height:22px!important;stroke-width:1.5!important}
+
+/* 生图预设卡片 */
+html .card.pcard{padding:14px!important;margin:0 0 10px!important;background:var(--sf)!important;border-radius:14px!important;box-shadow:inset 0 0 0 .5px var(--hl)!important}
+html .pcard .pt b{font-size:15px!important;font-weight:600!important;color:var(--i1)!important}
+html .pcard .pt .tag,html .pcard .pt span{font-size:11.5px!important;color:var(--i3)!important;background:none!important;padding:0!important}
+html .pcard .star{color:var(--i3)!important;opacity:.7;font-size:15px!important}
+html .pcard .star.on{color:#ff9f0a!important;opacity:1}
+html .ptxt{font-size:13px!important;line-height:1.5!important;color:var(--i2)!important;margin-top:8px!important;-webkit-line-clamp:2!important;word-break:break-word!important}
+html .ptxt.neg{color:var(--i3)!important;margin-top:4px!important}
+html .ptxt i{display:inline-block;font-size:10.5px!important;font-weight:600;line-height:16px;padding:0 5px;margin-right:6px!important;border-radius:4px;vertical-align:1px;color:var(--i2)!important;background:var(--fl)}
+html .ptxt.neg i{color:var(--i3)!important}
+html .pact{margin-top:12px!important;padding-top:12px!important;border-top:.5px solid var(--hl)!important;gap:6px!important;display:flex!important;align-items:center!important}
+html .pact .dng{margin-left:auto!important}
+
+/* 相册：完整网格、细间距、角标半透明 */
+html .agrid{gap:4px!important;grid-template-columns:repeat(3,1fr)!important;margin:0 -4px!important}
+html .ait{border-radius:8px!important;overflow:hidden!important;box-shadow:none!important;background:var(--fl)!important;aspect-ratio:3/4}
+html .ait:before,html .ait:after{display:none!important}
+html .ait img{width:100%!important;height:100%!important;object-fit:cover!important;box-shadow:none!important}
+html .ait .bd{top:6px!important;left:6px!important;right:auto!important;bottom:auto!important;font-size:9.5px!important;font-weight:600!important;letter-spacing:.4px!important;text-transform:lowercase!important;color:#fff!important;background:rgba(0,0,0,.32)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:2px 6px!important;border-radius:5px!important}
+html .ait .fv{top:5px!important;right:6px!important;left:auto!important;bottom:auto!important;font-size:12px!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+html .ait.picked{outline:2px solid var(--i1);outline-offset:-2px}
+html .ait .ck{width:20px!important;height:20px!important;border-radius:50%!important;border:1.5px solid #fff!important;background:rgba(0,0,0,.2)!important;color:transparent!important;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+html .ait .ck.on{background:#0a84ff!important;border-color:#fff!important;color:#fff!important}
+html .empty{color:var(--i3)!important;font-size:13px!important;line-height:1.7!important;padding:56px 0!important}
+
+/* 图片详情：深色背景看图，底部一条半透明工具栏 */
+html #viewer{background:rgba(0,0,0,.94)!important}
+html #viewer .vw-f{left:12px!important;right:12px!important;bottom:calc(var(--safe-b) + 12px)!important;margin:0!important;border-radius:16px!important;background:rgba(40,40,42,.72)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:none!important;padding:6px 4px!important}
+html #viewer .vw-f button,html[data-theme=dark] #viewer .vw-f button{color:rgba(255,255,255,.7)!important;font-size:10.5px!important}
+html #viewer .vw-f button i{color:#fff!important}
+html #viewer .vw-f button.dng,html #viewer .vw-f button.dng i{color:#ff6961!important}
+html #viewer .vw-h,html #viewer .vw-h *{color:rgba(255,255,255,.85)!important}
+
+/* 弹层 */
+html #sheet{background:var(--sf)!important;border-radius:16px 16px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.08)!important}
+html #sheet .sh-h b{font-size:16px!important;font-weight:600!important}
+html #sheet .xbtn{width:28px!important;height:28px!important;border-radius:50%!important;background:var(--fl)!important;box-shadow:none!important;font-size:12px!important;color:var(--i2)!important}
+html #sheet .lbl{margin:16px 0 8px!important}
+html .opt{background:var(--sf)!important;border-radius:12px!important;box-shadow:inset 0 0 0 .5px var(--hl)!important;border:0!important}
+html .tag{border-radius:5px!important;font-size:11px!important}
+html .tag.dark{background:var(--fl)!important;color:var(--i1)!important}
+html #toast{background:var(--navbg2)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--i1)!important;border-radius:12px!important;box-shadow:inset 0 0 0 .5px var(--hl2),0 6px 24px rgba(0,0,0,.10)!important;font-size:13.5px!important}
+
+/* 图库 */
+html .rli img{border-radius:10px!important;box-shadow:inset 0 0 0 .5px var(--hl)!important}
+html .rli b{font-size:13px!important;font-weight:500!important}
+html .rli span button{font-size:11.5px!important;color:var(--i2)!important}
+
+/* 顶部右侧：日夜按钮 + GPT/NAI */
+html .thm{color:var(--i2)!important;width:30px!important;height:30px!important}
+html .hd-api{font-size:12px!important;color:var(--i3)!important}
+/* 设置：用分组标题 + 细分隔线分成独立区域 */
+html .sub{display:block;font-size:13px!important;font-weight:600!important;color:var(--i1)!important;letter-spacing:0!important;text-transform:none!important;margin:26px 0 2px!important;padding-top:18px!important;border-top:.5px solid var(--hl)!important}
+html .seg.sec + .sub,html .page > .sub:first-of-type{border-top:0!important;padding-top:0!important;margin-top:6px!important}
+html .sub + .hint{margin:2px 0 10px!important}
+html .seg.eng button{text-transform:uppercase!important}
+html .lnk{font-size:12px!important;color:var(--i2)!important}
+html .mr{gap:8px}
+html #viewer{background:#000!important}
+html #viewer .vw-h{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))!important}
+html #viewer .vw-h button,html #viewer .xbtn{background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important}
+html #viewer .vw-b,html #viewer .vw-b *{color:rgba(255,255,255,.82)!important}
+html #viewer .vw-b .k,html #viewer .vw-b dt,html #viewer .vw-b span:first-child{color:rgba(255,255,255,.45)!important}
+html #viewer .vw-img img,html #viewer img{border-radius:12px!important}
