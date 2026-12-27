@@ -372,7 +372,7 @@ async function saveRefToLib(id, role) {
 async function openRefLib(role) {
     const draw = async () => {
         const list = await libRefs(role);
-        return (list.length ? `<div class="rlib">${list.map(r => `<div class="rli" data-use="${r.id}"><img data-refimg="${r.id}" alt=""><b>${esc(r.name || '未命名')}</b><span><button data-ren="${r.id}">改名</button><button data-rdel="${r.id}">移除</button></span></div>`).join('')}</div>`
+        return (list.length ? `<div class="rlib">${list.map(r => `<div class="rli" data-use="${r.id}"><img data-refimg="${r.id}" alt=""><b>${esc(r.name || '未命名')}</b><span><button data-ren="${r.id}">改名</button>${role === 'char' || role === 'user' ? `<button data-mv="${r.id}">${r.role ? '移到' : '归到'} ${r.role ? (role === 'char' ? 'user' : 'char') : role}</button>` : ''}<button data-rdel="${r.id}">移除</button></span></div>`).join('')}</div>`
             : `<div class="empty" style="padding:30px 10px">这里还没有 ${role} 的参考图。传好参考图后点下面的「存入」，或者直接在这里添加。</div>`)
             + `<label class="gb ghost" style="margin-top:14px">添加图片到图库<input type="file" accept="image/*" data-libup hidden></label>`;
     };
@@ -381,6 +381,8 @@ async function openRefLib(role) {
         paint(sh);
         const b = sh.querySelector('.sh-b');
         b.onclick = async e => {
+            const mv = e.target.closest('[data-mv]');
+            if (mv) { e.stopPropagation(); const r = await DB.get('refs', mv.dataset.mv); r.role = r.role ? (role === 'char' ? 'user' : 'char') : role; await DB.put('refs', r); paint(sh); toast(`已放进 ${r.role} 图库`); return; }
             const rn = e.target.closest('[data-ren]'), rd = e.target.closest('[data-rdel]'), u = e.target.closest('[data-use]');
             if (rn) { e.stopPropagation(); const r = await DB.get('refs', rn.dataset.ren); const n = await askRefName('改名字', r.name || ''); if (n !== null) { r.name = n || '未命名'; await DB.put('refs', r); } openRefLib(role); return; }
             if (rd) { e.stopPropagation(); const r = await DB.get('refs', rd.dataset.rdel); r.saved = false; await DB.put('refs', r); paint(sh); toast('已从图库移除'); return; }
