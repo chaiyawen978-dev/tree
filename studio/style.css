@@ -480,3 +480,32 @@ html[data-theme=dark] .seg .xtra{border-color:#48484c}
 .thm{width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--sub);border-radius:50%}
 .thm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .thm:active{opacity:.5}
+/* ===== v26 照「书摘本」样式：浅灰白底、白色圆角卡片 + 柔影、选中深炭灰白字。布局和悬浮底栏不变 ===== */
+html:not([data-theme=dark]){--bg:#f4f5f7;--card:#fff;--fill:#fff;--bd:#eceef1;--ink:#2b2d31;--ink2:#4a4c52;--sub:#9a9ca3;--mute:#4a4c52;--faint:#d6d8dc;--track:#e8eaed;--navbg:#fff;--red:#e5484d;--bsh:0 1px 2px rgba(20,22,28,.04),0 4px 14px rgba(20,22,28,.06);--bsh2:0 1px 2px rgba(20,22,28,.05),0 3px 10px rgba(20,22,28,.07)}
+html:not([data-theme=dark]) body,html:not([data-theme=dark]) #app{background:#f4f5f7}
+html:not([data-theme=dark]) #app:after{background:linear-gradient(rgba(244,245,247,0),#f4f5f7 55%)}
+html:not([data-theme=dark]) .hd h1{color:#222}
+/* 未选：白底柔影；选中：深炭灰白字 */
+html:not([data-theme=dark]) .seg button,html:not([data-theme=dark]) .chip{background:#fff;color:#4a4c52;box-shadow:var(--bsh2)}
+html:not([data-theme=dark]) .seg button.on,html:not([data-theme=dark]) .chip.on,html:not([data-theme=dark]) .seg .xtra.on{background:#2b2d31;color:#fff;box-shadow:0 2px 8px rgba(20,22,28,.16)}
+html:not([data-theme=dark]) .seg.eng,html:not([data-theme=dark]) .seg.mini{background:#fff;box-shadow:var(--bsh2)}
+html:not([data-theme=dark]) .seg.eng button,html:not([data-theme=dark]) .seg.mini button{box-shadow:none;background:none}
+html:not([data-theme=dark]) .seg.eng button.on,html:not([data-theme=dark]) .seg.mini button.on{background:#2b2d31;color:#fff}
+/* 输入框、参考图框、卡片：白色 22px 圆角 + 柔影，不要描边 */
+html:not([data-theme=dark]) .inp,html:not([data-theme=dark]) .ta,html:not([data-theme=dark]) .sel,html:not([data-theme=dark]) .opt,html:not([data-theme=dark]) .tres,html:not([data-theme=dark]) .card,html:not([data-theme=dark]) .pcard{background:#fff;border-color:transparent;box-shadow:var(--bsh)}
+html:not([data-theme=dark]) .refbox{background:#fff;border:0;box-shadow:var(--bsh)}
+html:not([data-theme=dark]) .ait,html:not([data-theme=dark]) .agrid img{box-shadow:var(--bsh2)}
+html:not([data-theme=dark]) .rb{background:#fff;box-shadow:var(--bsh2)}
+html:not([data-theme=dark]) .rb.dark,html:not([data-theme=dark]) .pact button.pri{background:#2b2d31;color:#fff}
+/* 生成条和悬浮底栏：形状不变，白底柔影，选中/生成是深炭灰 */
+html:not([data-theme=dark]) #genbar .gn{background:#fff;color:#2b2d31;box-shadow:var(--bsh)}
+html:not([data-theme=dark]) #genbar .gb,html:not([data-theme=dark]) .gb{background:#2b2d31;color:#fff;box-shadow:0 2px 6px rgba(20,22,28,.05),0 10px 30px rgba(20,22,28,.12)}
+html:not([data-theme=dark]) .gb.ghost{background:#fff;color:#2b2d31;box-shadow:var(--bsh2)}
+html:not([data-theme=dark]) #nav{background:#fff;box-shadow:0 2px 6px rgba(20,22,28,.05),0 10px 30px rgba(20,22,28,.12)}
+html:not([data-theme=dark]) #nav button{color:#9a9ca3}
+html:not([data-theme=dark]) #nav button.on{background:#2b2d31;color:#fff}
+/* 弹层：浅灰白底、顶部 28px 大圆角 */
+html:not([data-theme=dark]) #sheet{background:#f4f5f7;border-radius:28px 28px 0 0}
+html:not([data-theme=dark]) #sheet .xbtn{background:#fff;box-shadow:var(--bsh2)}
+html:not([data-theme=dark]) #toast{background:#2b2d31;color:#fff}
+html:not([data-theme=dark]) .card:not(.pcard){background:transparent;box-shadow:none}
