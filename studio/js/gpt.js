@@ -55,7 +55,7 @@ export function buildGptPrompt(job) {
 
 function trimBase(b) { return String(b || '').trim().replace(/\/+$/, ''); }
 
-async function readImageResponse(j, signal, timeout) {
+export async function readImageResponse(j, signal, timeout) {
     const d = j?.data?.[0];
     if (d?.b64_json) return b64ToBlob(d.b64_json, 'image/png');
     if (d?.url) return fetchUrl(d.url, signal, timeout);
@@ -67,7 +67,7 @@ async function fetchUrl(u, signal, timeout) {
     return await r.blob();
 }
 // chat 接口返回：markdown 图片 / data url / images 数组 / b64 字段
-async function readChatResponse(j, signal, timeout) {
+export async function readChatResponse(j, signal, timeout) {
     const msg = j?.choices?.[0]?.message || {};
     const imgs = msg.images || [];
     for (const it of imgs) { const u = it?.image_url?.url || it?.url; if (u) return fetchUrl(u, signal, timeout); }
