@@ -21,7 +21,9 @@
             var pt = (i === 0 ? parseFloat(pg.dataset.pt) : 0) + parseFloat(k.dataset.mt || 0);
             k.style.paddingTop = pt + 'px';
             k.style.paddingBottom = k.dataset.mb;
-            if (k.classList.contains('chips') || k.classList.contains('seg') || k.classList.contains('pin-wrap')) { k.style.marginLeft = '-20px'; k.style.marginRight = '-20px'; k.style.paddingLeft = '20px'; k.style.paddingRight = '20px'; }
+            var side = parseFloat(cs0.paddingLeft) || 20;
+            k.style.marginLeft = -side + 'px'; k.style.marginRight = -side + 'px'; k.style.paddingLeft = side + 'px'; k.style.paddingRight = side + 'px';
+            if (k.classList.contains('hd')) k.style.boxSizing = 'border-box';
             top += k.getBoundingClientRect().height;
         });
     }
