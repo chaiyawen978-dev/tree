@@ -38,7 +38,7 @@ const S = {
     opt: null, apis: [], hist: { gpt: [], nai: [] },       // 常用功能：提醒/重试、接口预设、最近提示词
 };
 // 常用功能的默认值：出图响铃、生成时不息屏、失败自动重试
-const OPT_DEFAULTS = { theme: 'auto', snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5 };
+const OPT_DEFAULTS = { theme: 'light', snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5 };
 S.opt = { ...OPT_DEFAULTS };
 const saveOpt = () => DB.kvSet('opt', S.opt).catch(e => toast('保存失败：' + e.message));
 const saveApis = () => DB.kvSet('apis', S.apis).catch(e => toast('保存失败：' + e.message));
@@ -75,8 +75,8 @@ async function boot() {
 // 外观：跟随系统 / 日间 / 夜间
 const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
-    const t = (S.opt && S.opt.theme) || 'auto';
-    const dark = t === 'dark' || (t === 'auto' && darkMQ && darkMQ.matches);
+    const t = (S.opt && S.opt.theme) === 'dark' ? 'dark' : 'light'; // 默认日间全白，只有自己切到夜间才变黑
+    const dark = t === 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     try { localStorage.setItem('pt-theme', t); } catch (e) { }
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#ffffff';
@@ -1170,7 +1170,7 @@ function moreBlock() {
     const o = S.opt, chip = (k, t) => `<button class="${o.sndKey === k ? 'on' : ''}" data-sndk="${k}">${t}</button>`;
     return `<div class="card" data-sec="more">
         <div class="sub">外观</div>
-        <select class="sel" data-o="theme" style="margin-top:8px">${[['auto', '跟随手机'], ['light', '日间'], ['dark', '夜间']].map(([k, t]) => `<option value="${k}" ${(o.theme || 'auto') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <select class="sel" data-o="theme" style="margin-top:8px">${[['light', '日间（白）'], ['dark', '夜间（黑）']].map(([k, t]) => `<option value="${k}" ${(o.theme === 'dark' ? 'dark' : 'light') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <div class="sub" style="margin-top:26px">出图提示音</div>
         <div class="line"><span>出图时响铃</span><label class="sw"><input type="checkbox" data-o="snd" ${o.snd ? 'checked' : ''}><i></i></label></div>
         ${o.snd ? `<div class="lbl">铃声（点一下试听）</div>
