@@ -533,5 +533,5 @@ html:not([data-theme=dark]) .ta:focus{box-shadow:0 0 0 1.5px #d6d8dc,0 4px 14px 
 html[data-theme=dark] .ta:focus{box-shadow:0 0 0 1.5px #3a3a3e!important;outline:none}
 .lbl{margin-top:6px}
 /* 全屏时顶部留出刘海安全距离 */
-@media (display-mode: fullscreen){.page{padding-top:calc(env(safe-area-inset-top,0px) + 22px)!important}}
-:fullscreen .page{padding-top:calc(env(safe-area-inset-top,0px) + 22px)!important}
+@media (display-mode: fullscreen){.page{padding-top:16px!important}}
+:fullscreen .page{padding-top:16px!important}
