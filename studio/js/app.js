@@ -133,7 +133,7 @@ function personCard(role, p, mode) {
                    <div class="rng"><span>保真度</span><input type="range" min="0" max="1" step="0.05" value="${p.fidelity}" data-f="fidelity" data-role="${role}"><em>${(+p.fidelity).toFixed(2)}</em></div>`) : '');
     }
     const noRef = p.lock && !p.refId && !(eng === 'nai' && duo);
-    return `<div class="card" data-person="${role}">
+    return `<div class="card" data-person="${role}" data-sec="${role}">
       <div class="card-t"><b><span class="tag dark">${role}</span><span class="tag">${role === 'char' ? '角色' : '我'}</span></b>${duo ? `<button class="lnk" data-act="pull" data-role="${role}">从单人模式带入</button>` : ''}</div>
       <div class="person">
         <div class="refbox ${p.refId ? 'has' : ''}" data-refbox="${role}">
@@ -150,6 +150,14 @@ function personCard(role, p, mode) {
     </div>`;
 }
 
+/* 分区切换：一次只显示一块，不用往下滑 */
+function secTabs(key, list, cur) {
+    return `<div class="seg sec" data-seg="${key}">${list.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>`;
+}
+function applySec(pg, cur) {
+    pg.querySelectorAll('[data-sec]').forEach(el => { el.hidden = el.dataset.sec !== cur; });
+}
+
 function renderGen() {
     const pg = $('.page[data-page=gen]');
     const d = D(), m = M(), eng = S.engine, mode = d.mode;
@@ -159,7 +167,7 @@ function renderGen() {
     else if (mode === 'user') people = personCard('user', m.user, mode);
     else {
         people = personCard('char', m.char, mode) + personCard('user', m.user, mode);
-        people += `<div class="card"><div class="card-t"><b>双人设置</b></div>
+        people += `<div class="card" data-sec="duo"><div class="card-t"><b>双人设置</b></div>
           ${eng === 'nai' ? `<div class="lbl">锁脸对象</div>
             <div class="seg" data-seg="naiLock">${['char', 'user', 'none'].map(k => `<button class="${m.naiLock === k ? 'on' : ''}" data-v="${k}">${{ char: '锁 char', user: '锁 user', none: '都不锁' }[k]}</button>`).join('')}</div>
             <div class="hint">NAI 同时用两张角色参考会把两个人的脸混在一起，所以双人一次只锁一个人的脸，另一个人靠各自的描述分开（每人单独一段提示词、单独一个位置）。</div>
@@ -171,21 +179,25 @@ function renderGen() {
     }
     const last = S.last && S.last.engine === eng ? S.last : null;
     let res = '';
-    if (S.busy && S.busyEngine === eng) res = `<div class="card result"><div class="pending">正在生成，可以先去别的页面</div></div>`;
-    else if (last?.error) res = `<div class="card"><div class="err"><b>${esc(last.error.message)}</b>${last.error.detail ? `<pre>${esc(last.error.detail)}</pre>` : ''}</div>${last.error.retry ? '<div class="pact"><button class="pri" data-act="gen">重试</button></div>' : ''}</div>`;
-    else if (last?.rec) res = `<div class="card result"><img src="${thumbURL(last.rec)}" data-open="${last.rec.id}" alt=""><div class="ok"><span>已自动保存到 ${MODE[last.rec.mode]} 相册 · ${ENG[last.rec.engine]}</span><button class="lnk" data-open="${last.rec.id}">查看大图</button></div></div>`;
+    if (S.busy && S.busyEngine === eng) res = `<div class="card result" data-sec="res"><div class="pending">正在生成，可以先去别的页面</div></div>`;
+    else if (last?.error) res = `<div class="card" data-sec="res"><div class="err"><b>${esc(last.error.message)}</b>${last.error.detail ? `<pre>${esc(last.error.detail)}</pre>` : ''}</div>${last.error.retry ? '<div class="pact"><button class="pri" data-act="gen">重试</button></div>' : ''}</div>`;
+    else if (last?.rec) res = `<div class="card result" data-sec="res"><img src="${thumbURL(last.rec)}" data-open="${last.rec.id}" alt=""><div class="ok"><span>已自动保存到 ${MODE[last.rec.mode]} 相册 · ${ENG[last.rec.engine]}</span><button class="lnk" data-open="${last.rec.id}">查看大图</button></div></div>`;
 
+    const secs = (mode === 'duo' ? [['char', 'char'], ['user', 'user'], ['duo', '互动']] : [[mode, '人物']]).concat([['scene', '场景'], ['prompt', '提示词']]);
+    if (res) secs.push(['res', '结果']);
+    if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
-      <div class="hd"><div><h1>生图</h1><div class="hd-sub">${ENG[eng]} · ${esc(S.cfg[eng].model)}</div></div></div>
-      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div>
+      <div class="hd"><div><h1>生图</h1><div class="hd-sub">${ENG[eng]} · ${esc(S.cfg[eng].model)}</div></div>
+      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
       <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}</div>
+      ${secTabs('gsec', secs, S.gsec)}
       ${res}
       ${people}
-      <div class="card">
+      <div class="card" data-sec="scene">
         <div class="card-t"><b>场景</b></div>
         <textarea class="ta sm" placeholder="${sceneph}" data-f="scene">${esc(m.scene)}</textarea>
       </div>
-      <div class="card">
+      <div class="card" data-sec="prompt">
         <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><button class="lnk" data-act="pickPreset">从预设添加</button></div>
         <div class="lbl">正面提示词</div>
         <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
@@ -194,6 +206,7 @@ function renderGen() {
         <div class="pact"><button data-act="savePreset">存为预设</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
       <div id="genbar"><button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}`}</button></div>`;
+    applySec(pg, S.gsec);
     pg.querySelectorAll('[data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg); });
 }
 
@@ -206,6 +219,7 @@ function bindGen() {
             if (k === 'engine') { S.engine = v; DB.kvSet('engine', v); }
             else if (k === 'mode') { D().mode = v; saveDraft(); }
             else if (k === 'naiLock') { M().naiLock = v; saveDraft(); }
+            else if (k === 'gsec') { S.gsec = v; sb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sb)); applySec(pg, v); pg.scrollTop = 0; return; }
             renderGen(); return;
         }
         const op = e.target.closest('[data-open]'); if (op) { openViewer(op.dataset.open); return; }
@@ -260,7 +274,7 @@ async function generate(override) {
     const cfg = { ...S.cfg[eng] };
     if (!cfg.key) { S.last = { engine: eng, error: new GenError(`还没填 ${ENG[eng]} 的 ${eng === 'gpt' ? 'API Key' : 'Token'}`, '去「设置」页填好再来', false) }; if (S.tab === 'gen') renderGen(); return; }
 
-    S.busy = true; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now();
+    S.busy = true; S.gsec = 'res'; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now();
     S.last = null;
     if (S.tab === 'gen') renderGen();
     const tick = setInterval(() => { const s = $('#gen-sec'); if (s) s.textContent = `${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消`; }, 1000);
@@ -543,7 +557,8 @@ async function renderSet() {
     const g = S.cfg.gpt, n = S.cfg.nai;
     pg.innerHTML = `
       <div class="hd"><div><h1>设置</h1><div class="hd-sub">GPT 和 NAI 分开设置，互不影响</div></div></div>
-      <div class="card">
+      ${secTabs('ssec', [['gpt', 'GPT'], ['nai', 'NAI'], ['store', '存储']], S.ssec || 'gpt')}
+      <div class="card" data-sec="gpt">
         <div class="card-t"><b><span class="tag dark">gpt</span><span class="tag">生图</span></b><button class="lnk" data-test="gpt">测试连接</button></div>
         ${fld('gpt', 'base', '接口地址（官方或中转，到 /v1 为止）')}
         <div class="lbl">API Key <button class="lnk" data-eye="gpt">显示</button></div><input class="inp" data-c="gpt.key" type="password" value="${esc(g.key)}" autocomplete="off">
@@ -553,7 +568,7 @@ async function renderSet() {
         <div class="grid2"><div>${selF('gpt', 'background', '背景', [['auto', '自动'], ['opaque', '不透明'], ['transparent', '透明']])}</div><div>${fld('gpt', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}</div></div>
         <div class="hint" data-tres="gpt"></div>
       </div>
-      <div class="card">
+      <div class="card" data-sec="nai">
         <div class="card-t"><b><span class="tag dark">nai</span><span class="tag">生图</span></b><button class="lnk" data-test="nai">测试连接</button></div>
         ${fld('nai', 'base', '接口地址')}
         <div class="lbl">Token <button class="lnk" data-eye="nai">显示</button></div><input class="inp" data-c="nai.key" type="password" value="${esc(n.key)}" autocomplete="off">
@@ -568,16 +583,21 @@ async function renderSet() {
         <div class="hint">锁脸（Precise Reference）需要 4.5 模型，每张参考图官方额外扣 5 点。</div>
         <div class="hint" data-tres="nai"></div>
       </div>
-      <div class="card">
+      <div class="card" data-sec="store">
         <div class="card-t"><b>存储</b><button class="lnk" data-act="persist">申请永久保存</button></div>
         <div id="st-info" class="hint">读取中…</div>
       </div>`;
+    applySec(pg, S.ssec || 'gpt');
     const si = await storageInfo();
     const mb = x => (x / 1048576).toFixed(1) + ' MB';
     const box = $('#st-info'); if (box) box.innerHTML = `图片保存在这个浏览器的本地数据库（IndexedDB）里，刷新、关闭再打开都还在。<br>已存 ${S.images.length} 张图、${S.presets.length} 个预设，占用 ${mb(si.usage)}${si.quota ? ' / 可用 ' + mb(si.quota) : ''}。<br>永久保存：${si.persisted ? '已开启（浏览器不会自动清理）' : '未开启（空间紧张时浏览器可能清理，建议点右上角申请）'}<br>注意：清除浏览器的网站数据会把图片一起删掉，重要的图请下载。`;
 }
 function bindSet() {
     const pg = $('.page[data-page=set]');
+    pg.addEventListener('click', e => {
+        const sb = e.target.closest('[data-seg=ssec] button'); if (!sb) return;
+        S.ssec = sb.dataset.v; sb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sb)); applySec(pg, S.ssec); pg.scrollTop = 0;
+    });
     pg.addEventListener('change', e => {
         const t = e.target;
         if (t.dataset.nsize !== undefined) { const [w, h] = t.value.split('x').map(Number); S.cfg.nai.width = w; S.cfg.nai.height = h; saveCfg(); toast('已保存'); return; }
