@@ -67,7 +67,7 @@
     function start() {
         var root = document.getElementById('pages'); if (!root) return;
         new MutationObserver(function (ms) {
-            for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n.closest && n.closest('.pl-cap')) continue; soon(); return; }
+            for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n.closest && n.closest('.pl-cap')) continue; apply(); return; }
         }).observe(root, { childList: true, subtree: true });
         apply();
     }

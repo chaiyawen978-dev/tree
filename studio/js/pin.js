@@ -31,7 +31,7 @@
     var t; function soon() { clearTimeout(t); t = setTimeout(all, 0); }
     function start() {
         var root = document.getElementById('pages'); if (!root) return;
-        new MutationObserver(soon).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+        new MutationObserver(function () { clearTimeout(t); all(); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
         window.addEventListener('resize', soon);
         document.addEventListener('fullscreenchange', function () { document.querySelectorAll('.page').forEach(function (p) { delete p.dataset.pt; p.style.paddingTop = ''; }); soon(); });
         all();
