@@ -2,8 +2,10 @@
 // GPT 和 NAI 各自独立：配置(cfg.gpt / cfg.nai)、草稿(draft.gpt / draft.nai)、预设(engine 字段)、生成记录(engine 字段)
 import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
-import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=3';
-import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels } from './nai.js?v=3';
+import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=6';
+import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
+import { makeZip, readZip, saveBlob } from './zip.js?v=1';
+import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ENG = { gpt: 'gpt', nai: 'nai' };
@@ -46,6 +48,7 @@ async function boot() {
         S.draft = merge(S.draft, await DB.kvGet('draft'));
         S.cats = merge(S.cats, await DB.kvGet('cats'));
         S.engine = await DB.kvGet('engine', 'gpt');
+        S.bkKey = await DB.kvGet('bkKey', true);
         S.presets = await DB.all('presets');
         S.images = (await DB.all('images')).map(stripBlob);
     } catch (e) { toast('本地数据库打不开：' + e.message, 5000); }
@@ -133,7 +136,7 @@ function personCard(role, p, mode) {
                    <div class="rng"><span>保真度</span><input type="range" min="0" max="1" step="0.05" value="${p.fidelity}" data-f="fidelity" data-role="${role}"><em>${(+p.fidelity).toFixed(2)}</em></div>`) : '');
     }
     const noRef = p.lock && !p.refId && !(eng === 'nai' && duo);
-    return `<div class="card" data-person="${role}">
+    return `<div class="card" data-person="${role}" data-sec="${role}">
       <div class="card-t"><b><span class="tag dark">${role}</span><span class="tag">${role === 'char' ? '角色' : '我'}</span></b>${duo ? `<button class="lnk" data-act="pull" data-role="${role}">从单人模式带入</button>` : ''}</div>
       <div class="person">
         <div class="refbox ${p.refId ? 'has' : ''}" data-refbox="${role}">
@@ -150,6 +153,14 @@ function personCard(role, p, mode) {
     </div>`;
 }
 
+/* 分区切换：一次只显示一块，不用往下滑 */
+function secTabs(key, list, cur) {
+    return `<div class="seg sec" data-seg="${key}">${list.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>`;
+}
+function applySec(pg, cur) {
+    pg.querySelectorAll('[data-sec]').forEach(el => { el.hidden = el.dataset.sec !== cur; });
+}
+
 function renderGen() {
     const pg = $('.page[data-page=gen]');
     const d = D(), m = M(), eng = S.engine, mode = d.mode;
@@ -159,11 +170,11 @@ function renderGen() {
     else if (mode === 'user') people = personCard('user', m.user, mode);
     else {
         people = personCard('char', m.char, mode) + personCard('user', m.user, mode);
-        people += `<div class="card"><div class="card-t"><b>双人设置</b></div>
+        people += `<div class="card" data-sec="duo"><div class="card-t"><b>双人设置</b></div>
           ${eng === 'nai' ? `<div class="lbl">锁脸对象</div>
             <div class="seg" data-seg="naiLock">${['char', 'user', 'none'].map(k => `<button class="${m.naiLock === k ? 'on' : ''}" data-v="${k}">${{ char: '锁 char', user: '锁 user', none: '都不锁' }[k]}</button>`).join('')}</div>
             <div class="hint">NAI 同时用两张角色参考会把两个人的脸混在一起，所以双人一次只锁一个人的脸，另一个人靠各自的描述分开（每人单独一段提示词、单独一个位置）。</div>
-            <div class="line" style="margin-top:8px"><span>位置</span><button class="chip" data-act="swap">${m.swap ? 'user 左 char 右' : 'char 左 user 右'} ⇄</button></div>`
+            <div class="line" style="margin-top:8px"><span>位置</span><button class="chip" data-act="swap">${m.swap ? 'user 左 · char 右' : 'char 左 · user 右'} ⇄</button></div>`
                 : `<div class="hint">两张参考图会按「图1 = char、图2 = user」发给 GPT，并写明每个人的脸只能来自自己的参考图。</div>`}
           <div class="lbl">双人互动</div>
           <textarea class="ta sm" placeholder="${eng === 'gpt' ? '两人在做什么、站位、眼神…' : 'tag：holding hands, looking at each other…'}" data-f="interaction">${esc(m.interaction)}</textarea>
@@ -171,21 +182,28 @@ function renderGen() {
     }
     const last = S.last && S.last.engine === eng ? S.last : null;
     let res = '';
-    if (S.busy && S.busyEngine === eng) res = `<div class="card result"><div class="pending">正在生成，可以先去别的页面</div></div>`;
-    else if (last?.error) res = `<div class="card"><div class="err"><b>${esc(last.error.message)}</b>${last.error.detail ? `<pre>${esc(last.error.detail)}</pre>` : ''}</div>${last.error.retry ? '<div class="pact"><button class="pri" data-act="gen">重试</button></div>' : ''}</div>`;
-    else if (last?.rec) res = `<div class="card result"><img src="${thumbURL(last.rec)}" data-open="${last.rec.id}" alt=""><div class="ok"><span>已自动保存到 ${MODE[last.rec.mode]} 相册 ${ENG[last.rec.engine]}</span><button class="lnk" data-open="${last.rec.id}">查看大图</button></div></div>`;
+    if (S.busy && S.busyEngine === eng) res = `<div class="card result" data-sec="res"><div class="pending">正在生成${S.need > 1 ? ` 第 ${Math.min(S.got + 1, S.need)} / ${S.need} 张` : ''}，可以先去别的页面</div></div>`;
+    else if (last?.error) res = `<div class="card" data-sec="res"><div class="err"><b>${esc(last.error.message)}</b>${last.error.detail ? `<pre>${esc(last.error.detail)}</pre>` : ''}</div>${last.error.retry ? '<div class="pact"><button class="pri" data-act="gen">重试</button></div>' : ''}</div>`;
+    else if (last?.recs?.length) res = `<div class="card result" data-sec="res">
+        <div class="rs">${last.recs.map((r, i) => `<div class="ri"><img src="${thumbURL(r)}" data-open="${r.id}" alt="">${last.recs.length > 1 ? `<button class="rx" data-act="dropRes" data-id="${r.id}">✕</button><span class="rn">${i + 1}/${last.recs.length}</span>` : ''}</div>`).join('')}</div>
+        <div class="ok"><span>已存 ${last.recs.length} 张到 ${MODE[last.recs[0].mode]} 相册${last.recs.length > 1 ? ' · 左右滑，✕ 掉不要的' : ''}</span>${last.recs.length === 1 ? `<button class="lnk" data-open="${last.recs[0].id}">查看大图</button>` : ''}</div>
+        ${last.fail ? `<div class="hint warn">有 ${last.fail} 张没出来：${esc(last.failMsg || '')}</div>` : ''}</div>`;
 
+    const secs = (mode === 'duo' ? [['char', 'char'], ['user', 'user'], ['duo', '互动']] : [[mode, '人物']]).concat([['scene', '场景'], ['prompt', '提示词']]);
+    if (res) secs.push(['res', '结果']);
+    if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
-      <div class="hd"><div><h1>生图</h1><div class="hd-sub">${ENG[eng]} ${esc(S.cfg[eng].model)}</div></div></div>
-      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div>
+      <div class="hd"><div><h1>生图</h1><div class="hd-sub">${ENG[eng]} · ${esc(S.cfg[eng].model)}</div></div>
+      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
       <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}</div>
+      ${secTabs('gsec', secs, S.gsec)}
       ${res}
       ${people}
-      <div class="card">
+      <div class="card" data-sec="scene">
         <div class="card-t"><b>场景</b></div>
         <textarea class="ta sm" placeholder="${sceneph}" data-f="scene">${esc(m.scene)}</textarea>
       </div>
-      <div class="card">
+      <div class="card" data-sec="prompt">
         <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><button class="lnk" data-act="pickPreset">从预设添加</button></div>
         <div class="lbl">正面提示词</div>
         <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
@@ -193,7 +211,8 @@ function renderGen() {
         <textarea class="ta sm" placeholder="${eng === 'gpt' ? '不想出现的东西（会写成「避免…」发给 GPT）' : 'lowres, bad anatomy, …'}" data-f="neg">${esc(d.neg)}</textarea>
         <div class="pact"><button data-act="savePreset">存为预设</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
-      <div id="genbar"><button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s 点我取消</small>` : `生成 ${MODE[mode]}`}</button></div>`;
+      <div id="genbar">${S.busy ? '' : `<button class="gn" data-act="cnt">×${d.count || 1}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}`}</button></div>`;
+    applySec(pg, S.gsec);
     pg.querySelectorAll('[data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg); });
 }
 
@@ -206,12 +225,20 @@ function bindGen() {
             if (k === 'engine') { S.engine = v; DB.kvSet('engine', v); }
             else if (k === 'mode') { D().mode = v; saveDraft(); }
             else if (k === 'naiLock') { M().naiLock = v; saveDraft(); }
+            else if (k === 'gsec') { S.gsec = v; sb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sb)); applySec(pg, v); pg.scrollTop = 0; return; }
             renderGen(); return;
         }
         const op = e.target.closest('[data-open]'); if (op) { openViewer(op.dataset.open); return; }
         const a = e.target.closest('[data-act]'); if (!a) return;
         const act = a.dataset.act, role = a.dataset.role;
         if (act === 'gen') generate();
+        else if (act === 'cnt') { D().count = ((D().count || 1) % 4) + 1; saveDraft(); renderGen(); }
+        else if (act === 'dropRes') {
+            const id = a.dataset.id;
+            await DB.del('images', id); S.images = S.images.filter(x => x.id !== id);
+            if (S.last?.recs) S.last.recs = S.last.recs.filter(x => x.id !== id);
+            toast('这张不要了'); renderGen();
+        }
         else if (act === 'cancel') { S.ctl?.abort(); }
         else if (act === 'unref') { e.preventDefault(); M()[role].refId = null; saveDraft(); renderGen(); }
         else if (act === 'swap') { M().swap = !M().swap; saveDraft(); renderGen(); }
@@ -260,10 +287,10 @@ async function generate(override) {
     const cfg = { ...S.cfg[eng] };
     if (!cfg.key) { S.last = { engine: eng, error: new GenError(`还没填 ${ENG[eng]} 的 ${eng === 'gpt' ? 'API Key' : 'Token'}`, '去「设置」页填好再来', false) }; if (S.tab === 'gen') renderGen(); return; }
 
-    S.busy = true; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now();
+    S.busy = true; S.gsec = 'res'; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now();
     S.last = null;
     if (S.tab === 'gen') renderGen();
-    const tick = setInterval(() => { const s = $('#gen-sec'); if (s) s.textContent = `${Math.round((Date.now() - S.t0) / 1000)}s 点我取消`; }, 1000);
+    const tick = setInterval(() => { const s = $('#gen-sec'); if (s) s.textContent = `${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消`; }, 1000);
     try {
         const blobs = {};
         for (const [role, p] of people) if (p.refId) { const r = await DB.get('refs', p.refId); if (r) blobs[role] = r.blob; }
@@ -282,20 +309,42 @@ async function generate(override) {
             refsUsed = job.naiLock.map(x => x.role);
             if (mode === 'duo' && m.naiLock !== 'none' && !blobs[m.naiLock]) throw new GenError(`选了锁 ${m.naiLock} 的脸，但还没传 ${m.naiLock} 的参考图`, '', false);
         }
-        const out = await ENGINES[eng].gen(job, cfg, S.ctl.signal);
-        const { thumb, w, h } = await makeThumb(out.blob);
-        const rec = {
-            id: uid(), time: Date.now(), engine: eng, mode, model: out.model,
-            pos: out.finalPos, neg: out.finalNeg, params: out.params, w, h, fav: false,
-            input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: d.neg, m })),   // 重新生成用
-            refs: people.filter(([r, p]) => p.refId).map(([r, p]) => ({ role: r, refId: p.refId, used: refsUsed.includes(r) })),
-            blob: out.blob, thumb,
+        const need = Math.max(1, Math.min(4, +(override?.count || d.count || 1)));
+        S.need = need; S.got = 0;
+        S.last = { engine: eng, recs: [], fail: 0 };
+        const saveOne = async out => {
+            const { thumb, w, h } = await makeThumb(out.blob);
+            const rec = {
+                id: uid(), time: Date.now(), engine: eng, mode, model: out.model,
+                pos: out.finalPos, neg: out.finalNeg, params: out.params, w, h, fav: false,
+                input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: d.neg, m })),   // 重新生成用
+                refs: people.filter(([r, p]) => p.refId).map(([r, p]) => ({ role: r, refId: p.refId, used: refsUsed.includes(r) })),
+                blob: out.blob, thumb,
+            };
+            await DB.put('images', rec);       // 自动保存原图
+            S.images.push(stripBlob(rec));
+            S.last.recs.push(stripBlob(rec)); S.got++;
+            if (S.tab === 'gen') renderGen();
         };
-        await DB.put('images', rec);       // 自动保存原图
-        S.images.push(stripBlob(rec));
+        const one = i => {
+            const c = { ...cfg };
+            if (eng === 'nai' && i > 0 && String(c.seed).trim() !== '') c.seed = ((+c.seed >>> 0) + i) >>> 0;   // 固定种子时每张 +1，不然几张一模一样
+            return ENGINES[eng].gen(job, c, S.ctl.signal);
+        };
+        let lastErr = null;
+        if (eng === 'gpt') {   // GPT 同时发
+            const rs = await Promise.allSettled(Array.from({ length: need }, (_, i) => one(i).then(saveOne)));
+            rs.forEach(r => { if (r.status === 'rejected') { S.last.fail++; lastErr = r.reason; } });
+        } else {               // NAI 一张一张来（官方不让并发）
+            for (let i = 0; i < need; i++) {
+                if (S.ctl.signal.aborted) { S.last.fail += need - i; break; }
+                try { await saveOne(await one(i)); } catch (e) { S.last.fail++; lastErr = e; if (e instanceof GenError && !e.retry) { S.last.fail += need - i - 1; break; } }
+            }
+        }
+        if (!S.last.recs.length) throw lastErr || new GenError('生成失败', '', true);
+        if (S.last.fail) S.last.failMsg = lastErr?.message || '';
         askPersist();
-        S.last = { engine: eng, rec: stripBlob(rec) };
-        toast(`已保存到 ${MODE[mode]} 相册`);
+        toast(`已保存 ${S.last.recs.length} 张到 ${MODE[mode]} 相册`);
     } catch (e) {
         const err = e instanceof GenError ? e : new GenError('生成失败', e?.message || String(e), true);
         S.last = { engine: eng, error: err };
@@ -447,18 +496,48 @@ function renderAlbum() {
     if (S.aSrc === 'fav') list = list.filter(i => i.fav);
     list.sort((a, b) => b.time - a.time);
     pg.innerHTML = `
-      <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 生成后自动保存</div></div></div>
+      <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 生成后自动保存</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
       <div class="seg" data-seg="aMode">${['char', 'user', 'duo'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
       <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}</div>
-      ${list.length ? `<div class="agrid">${list.map(i => `<div class="ait" data-open="${i.id}"><img src="${thumbURL(i)}" alt="" loading="lazy"><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}`;
+      ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map(i => `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt="" loading="lazy"><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
+      ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
+    S.aList = list;
 }
 function bindAlbum() {
     const pg = $('.page[data-page=album]');
     pg.addEventListener('click', e => {
-        const sb = e.target.closest('[data-seg] button'); if (sb) { S.aMode = sb.dataset.v; renderAlbum(); return; }
+        const sb = e.target.closest('[data-seg] button'); if (sb) { S.aMode = sb.dataset.v; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
         const c = e.target.closest('[data-src]'); if (c) { S.aSrc = c.dataset.src; renderAlbum(); return; }
-        const o = e.target.closest('[data-open]'); if (o) openViewer(o.dataset.open);
+        const aa = e.target.closest('[data-aact]'); if (aa) { albumAct(aa.dataset.aact); return; }
+        const o = e.target.closest('[data-open]'); if (!o) return;
+        if (S.aSel) { const id = o.dataset.open; S.aSel.has(id) ? S.aSel.delete(id) : S.aSel.add(id); renderAlbum(); return; }
+        openViewer(o.dataset.open);
     });
+}
+
+const extOf = b => ((b?.type || 'image/png').split('/')[1] || 'png').replace('jpeg', 'jpg');
+const stamp = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+async function albumAct(a) {
+    if (a === 'multi') { S.aSel = S.aSel ? null : new Set(); renderAlbum(); return; }
+    if (a === 'all') { const all = (S.aList || []).every(i => S.aSel.has(i.id)); (S.aList || []).forEach(i => all ? S.aSel.delete(i.id) : S.aSel.add(i.id)); renderAlbum(); return; }
+    const ids = [...(S.aSel || [])];
+    if (!ids.length) return toast('先点图片选中');
+    if (a === 'dl') {
+        toast(`正在打包 ${ids.length} 张…`, 6000);
+        try {
+            const files = [];
+            for (const id of ids) { const r = await DB.get('images', id); if (r) files.push({ name: `${r.engine}_${r.mode}_${stamp(r.time)}_${r.id.slice(-4)}.${extOf(r.blob)}`, data: r.blob }); }
+            if (files.length === 1) saveBlob(files[0].data, files[0].name);
+            else saveBlob(await makeZip(files), `Pictoria_${files.length}张_${stamp(Date.now())}.zip`);
+            toast(files.length === 1 ? '已开始下载' : `已打包 ${files.length} 张，开始下载`);
+        } catch (e) { toast('打包失败：' + e.message, 4000); }
+    } else if (a === 'del') {
+        if (!(await confirmBox(`删除选中的 ${ids.length} 张？删除后找不回来。`, '删除'))) return;
+        for (const id of ids) { await DB.del('images', id); if (urlCache.has('t' + id)) { URL.revokeObjectURL(urlCache.get('t' + id)); urlCache.delete('t' + id); } }
+        S.images = S.images.filter(x => !S.aSel.has(x.id));
+        if (S.last?.recs) S.last.recs = S.last.recs.filter(x => !S.aSel.has(x.id));
+        S.aSel = new Set(); toast(`已删除 ${ids.length} 张`); renderAlbum();
+    }
 }
 
 let viewerURL = null;
@@ -472,19 +551,19 @@ async function openViewer(id) {
     const desc = r => m[r] ? `${m[r].name ? m[r].name + '：' : ''}${m[r].desc || '（无描述）'}` : '';
     const ppl = rec.mode === 'duo' ? `char  ${desc('char')}\nuser  ${desc('user')}${m.interaction ? '\n互动 ' + m.interaction : ''}` : desc(rec.mode);
     v.innerHTML = `
-      <div class="vw-h"><button class="xbtn" data-vx>✕</button><b style="font-size:15px">${MODE[rec.mode]} ${ENG[rec.engine]}</b><span style="width:34px"></span></div>
+      <div class="vw-h"><button class="xbtn" data-vx>✕</button><b style="font-size:15px">${MODE[rec.mode]} · ${ENG[rec.engine]}</b><span style="width:34px"></span></div>
       <div class="vw-b">
         <img class="vw-img" src="${viewerURL}" alt="">
         <div class="meta">
           <div class="mr"><span>时间</span><div>${fmtTime(rec.time)}</div></div>
-          <div class="mr"><span>来源</span><div>${ENG[rec.engine]} ${MODE[rec.mode]} 相册</div></div>
+          <div class="mr"><span>来源</span><div>${ENG[rec.engine]} · ${MODE[rec.mode]} 相册</div></div>
           <div class="mr"><span>模型</span><div>${esc(rec.model)}</div></div>
           <div class="mr"><span>尺寸</span><div>${rec.w} × ${rec.h}</div></div>
           <div class="mr"><span>人物</span><div>${esc(ppl)}</div></div>
           ${m.scene ? `<div class="mr"><span>场景</span><div>${esc(m.scene)}</div></div>` : ''}
           <div class="mr"><span>正面</span><div>${esc(rec.pos)}</div></div>
           <div class="mr"><span>负面</span><div>${esc(rec.neg || '（无）')}</div></div>
-          <div class="mr"><span>参考图</span><div class="refs">${(rec.refs || []).length ? rec.refs.map(r => `<div style="text-align:center;font-size:11px;color:#8a8a8f"><img data-refimg="${r.refId}" alt=""><br>${r.role}${r.used ? ' 锁脸' : ''}</div>`).join('') : '无'}</div></div>
+          <div class="mr"><span>参考图</span><div class="refs">${(rec.refs || []).length ? rec.refs.map(r => `<div style="text-align:center;font-size:11px;color:#8a8a8f"><img data-refimg="${r.refId}" alt=""><br>${r.role}${r.used ? ' · 锁脸' : ''}</div>`).join('') : '无'}</div></div>
           <details><summary style="color:#8a8a8f">生成参数</summary><pre>${esc(JSON.stringify(rec.params, null, 2))}</pre></details>
           <div class="pact" style="margin-top:12px"><button data-vc="pos">复制正面</button><button data-vc="neg">复制负面</button></div>
         </div>
@@ -493,6 +572,7 @@ async function openViewer(id) {
         <button data-va="dl"><i>↓</i><span>下载</span></button>
         <button data-va="fav" class="${rec.fav ? 'on' : ''}"><i>${rec.fav ? '★' : '☆'}</i><span>${rec.fav ? '已收藏' : '收藏'}</span></button>
         <button data-va="regen"><i>↻</i><span>重新生成</span></button>
+        <button data-va="edit"><i>✎</i><span>改图</span></button>
         <button data-va="del" class="dng"><i>✕</i><span>删除</span></button>
       </div>`;
     v.hidden = false;
@@ -513,6 +593,8 @@ async function openViewer(id) {
             const li = S.images.find(x => x.id === rec.id); if (li) li.fav = rec.fav;
             b.classList.toggle('on', rec.fav); b.innerHTML = `<i>${rec.fav ? '★' : '☆'}</i><span>${rec.fav ? '已收藏' : '收藏'}</span>`;
             if (S.tab === 'album') renderAlbum();
+        } else if (a === 'edit') {
+            openRetouch(rec);
         } else if (a === 'regen') {
             if (S.busy) return toast('上一张还在生成，别急');
             if (!rec.input) return toast('这张图没有保存输入，无法重新生成');
@@ -526,7 +608,7 @@ async function openViewer(id) {
             await DB.del('images', rec.id);
             S.images = S.images.filter(x => x.id !== rec.id);
             if (urlCache.has('t' + rec.id)) { URL.revokeObjectURL(urlCache.get('t' + rec.id)); urlCache.delete('t' + rec.id); }
-            if (S.last?.rec?.id === rec.id) S.last = null;
+            if (S.last?.recs) S.last.recs = S.last.recs.filter(x => x.id !== rec.id);
             closeViewer(); toast('已删除'); renderPage(S.tab);
         }
     };
@@ -543,21 +625,26 @@ async function renderSet() {
     const g = S.cfg.gpt, n = S.cfg.nai;
     pg.innerHTML = `
       <div class="hd"><div><h1>设置</h1><div class="hd-sub">GPT 和 NAI 分开设置，互不影响</div></div></div>
-      <div class="card">
-        <div class="card-t"><b><span class="tag dark">gpt</span><span class="tag">生图</span></b><button class="lnk" data-test="gpt">测试连接</button></div>
+      ${secTabs('ssec', [['gpt', 'GPT'], ['nai', 'NAI'], ['store', '存储']], S.ssec || 'gpt')}
+      <div class="card" data-sec="gpt">
+        <div class="sub">连接</div>
         ${fld('gpt', 'base', '接口地址（官方或中转，到 /v1 为止）')}
         <div class="lbl">API Key <button class="lnk" data-eye="gpt">显示</button></div><input class="inp" data-c="gpt.key" type="password" value="${esc(g.key)}" autocomplete="off">
         <div class="lbl">模型 <button class="lnk" data-pull="gpt">拉取模型</button></div><input class="inp" data-c="gpt.model" type="text" value="${esc(g.model)}" list="gpt-models"><datalist id="gpt-models"><option>gpt-image-1</option><option>gpt-image-1-mini</option><option>dall-e-3</option></datalist>
         ${selF('gpt', 'mode', '调用方式', [['images', '图片接口 /images（官方）'], ['chat', '对话接口 /chat/completions（部分中转）']])}
+        <div class="tst"><button class="gb" data-test="gpt">测试连接</button><div class="tres" data-tres="gpt">${S.tres?.gpt || '填好地址和 Key 点一下，不扣点数'}</div></div>
+        <div class="sub">生图参数</div>
         <div class="grid2"><div>${selF('gpt', 'size', '尺寸', GPT_SIZES)}</div><div>${selF('gpt', 'quality', '质量', GPT_QUALITY)}</div></div>
         <div class="grid2"><div>${selF('gpt', 'background', '背景', [['auto', '自动'], ['opaque', '不透明'], ['transparent', '透明']])}</div><div>${fld('gpt', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}</div></div>
-        <div class="hint" data-tres="gpt"></div>
       </div>
-      <div class="card">
-        <div class="card-t"><b><span class="tag dark">nai</span><span class="tag">生图</span></b><button class="lnk" data-test="nai">测试连接</button></div>
+      <div class="card" data-sec="nai">
+        <div class="sub">连接</div>
         ${fld('nai', 'base', '接口地址')}
         <div class="lbl">Token <button class="lnk" data-eye="nai">显示</button></div><input class="inp" data-c="nai.key" type="password" value="${esc(n.key)}" autocomplete="off">
         <div class="lbl">模型 <button class="lnk" data-pull="nai">拉取模型</button></div><input class="inp" data-c="nai.model" type="text" value="${esc(n.model)}" list="nai-models"><datalist id="nai-models">${NAI_MODELS.map(m => `<option>${m}</option>`).join('')}</datalist>
+        ${selF('nai', 'fmt', '接口格式', [['auto', '自动（地址以 /v1 结尾＝中转）'], ['native', 'NAI 原生 /ai/generate-image'], ['openai', '中转 OpenAI 兼容 /images/generations'], ['chat', '中转 对话 /chat/completions']])}
+        <div class="tst"><button class="gb" data-test="nai">测试连接</button><div class="tres" data-tres="nai">${S.tres?.nai || '填好地址和 Key 点一下，不扣点数'}</div></div>
+        <div class="sub">生图参数</div>
         <div class="lbl">尺寸</div><select class="sel" data-nsize>${NAI_SIZES.map(([w, h, t]) => `<option value="${w}x${h}" ${+n.width === w && +n.height === h ? 'selected' : ''}>${t}</option>`).join('')}${NAI_SIZES.some(([w, h]) => +n.width === w && +n.height === h) ? '' : `<option selected>${n.width}x${n.height}</option>`}</select>
         <div class="grid2"><div>${fld('nai', 'steps', '步数', 'number', 'min="1" max="50"')}</div><div>${fld('nai', 'scale', '提示词相关性 CFG', 'number', 'step="0.1" min="0" max="10"')}</div></div>
         <div class="grid2"><div>${selF('nai', 'sampler', '采样器', NAI_SAMPLERS)}</div><div>${selF('nai', 'noise', '噪声计划', NAI_NOISE)}</div></div>
@@ -566,20 +653,40 @@ async function renderSet() {
         <div class="line" style="margin-top:10px"><span>自动加质量词</span><label class="sw"><input type="checkbox" data-c="nai.qualityToggle" ${n.qualityToggle ? 'checked' : ''}><i></i></label></div>
         ${fld('nai', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}
         <div class="hint">锁脸（Precise Reference）需要 4.5 模型，每张参考图官方额外扣 5 点。</div>
-        <div class="hint" data-tres="nai"></div>
       </div>
-      <div class="card">
+      <div class="card" data-sec="store">
         <div class="card-t"><b>存储</b><button class="lnk" data-act="persist">申请永久保存</button></div>
+        <div class="bk">
+          <button class="gb" data-act="backup">导出备份</button>
+          <label class="gb ghost">导入备份<input type="file" accept=".zip,application/zip" data-restore hidden></label>
+        </div>
+        <label class="line"><span>备份里带上 API Key / Token</span><span class="sw"><input type="checkbox" data-bkkey ${S.bkKey !== false ? 'checked' : ''}><i></i></span></label>
+        <div class="hint">备份是一个 zip：所有图（原图）、参考图、预设、分类、设置、草稿。换手机就在新手机上「导入备份」。导入是合并，同一张图会覆盖，不会删你现有的。</div>
         <div id="st-info" class="hint">读取中…</div>
       </div>`;
+    applySec(pg, S.ssec || 'gpt');
     const si = await storageInfo();
     const mb = x => (x / 1048576).toFixed(1) + ' MB';
     const box = $('#st-info'); if (box) box.innerHTML = `图片保存在这个浏览器的本地数据库（IndexedDB）里，刷新、关闭再打开都还在。<br>已存 ${S.images.length} 张图、${S.presets.length} 个预设，占用 ${mb(si.usage)}${si.quota ? ' / 可用 ' + mb(si.quota) : ''}。<br>永久保存：${si.persisted ? '已开启（浏览器不会自动清理）' : '未开启（空间紧张时浏览器可能清理，建议点右上角申请）'}<br>注意：清除浏览器的网站数据会把图片一起删掉，重要的图请下载。`;
 }
 function bindSet() {
     const pg = $('.page[data-page=set]');
+    pg.addEventListener('click', e => {
+        const sb = e.target.closest('[data-seg=ssec] button'); if (!sb) return;
+        S.ssec = sb.dataset.v; sb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sb)); applySec(pg, S.ssec); pg.scrollTop = 0;
+    });
+    let cfgT;
+    pg.addEventListener('input', e => {
+        const t = e.target, c = t.dataset.c; if (!c || t.type === 'checkbox' || t.tagName === 'SELECT') return;
+        const [eng, k] = c.split('.'); let v = t.value;
+        if (t.type === 'number' && v !== '') v = +v;
+        if (k === 'base' || k === 'key' || k === 'model') v = String(v).trim();
+        S.cfg[eng][k] = v; clearTimeout(cfgT); cfgT = setTimeout(saveCfg, 400);
+    });
     pg.addEventListener('change', e => {
         const t = e.target;
+        if (t.dataset.bkkey !== undefined) { S.bkKey = t.checked; DB.kvSet('bkKey', t.checked); return; }
+        if (t.dataset.restore !== undefined) { const f = t.files && t.files[0]; t.value = ''; if (f) doRestore(f); return; }
         if (t.dataset.nsize !== undefined) { const [w, h] = t.value.split('x').map(Number); S.cfg.nai.width = w; S.cfg.nai.height = h; saveCfg(); toast('已保存'); return; }
         const c = t.dataset.c; if (!c) return;
         const [eng, k] = c.split('.');
@@ -596,11 +703,28 @@ function bindSet() {
         const tb = e.target.closest('[data-test]');
         if (tb) {
             const eng = tb.dataset.test, out = pg.querySelector(`[data-tres="${eng}"]`);
-            if (tb.dataset.busy) return; tb.dataset.busy = 1; out.textContent = '测试中…'; out.className = 'hint';
-            try { out.textContent = '✓ ' + await ENGINES[eng].test(S.cfg[eng]); }
-            catch (er) { out.textContent = '✗ ' + er.message + (er.detail ? '：' + er.detail : ''); out.className = 'hint warn'; }
-            delete tb.dataset.busy; return;
+            if (tb.dataset.busy) return;
+            // 先把还没失焦的输入框也存进去（以前要先点别处才保存，测试会拿旧值）
+            pg.querySelectorAll(`[data-c^="${eng}."]`).forEach(i => {
+                const k = i.dataset.c.split('.')[1]; let v = i.type === 'checkbox' ? i.checked : i.value;
+                if (i.type === 'number' && v !== '') v = +v;
+                if (k === 'base' || k === 'key' || k === 'model') v = String(v).trim();
+                S.cfg[eng][k] = v;
+            });
+            saveCfg();
+            tb.dataset.busy = 1; tb.classList.add('busy'); tb.innerHTML = '<span class="spin"></span>测试中…';
+            out.className = 'tres'; out.textContent = '正在连接 ' + (S.cfg[eng].base || '');
+            const t0 = Date.now();
+            let msg, ok = true;
+            try { msg = await ENGINES[eng].test(S.cfg[eng]); }
+            catch (er) { ok = false; msg = er.message + (er.detail ? '\n' + er.detail : ''); }
+            msg = `${ok ? '✓ ' : '✗ '}${msg}\n用时 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`;
+            S.tres = S.tres || {}; S.tres[eng] = msg;
+            out.className = 'tres ' + (ok ? 'ok' : 'bad'); out.textContent = msg;
+            delete tb.dataset.busy; tb.classList.remove('busy'); tb.textContent = '再测一次';
+            return;
         }
+        if (e.target.closest('[data-act=backup]')) { doBackup(); return; }
         if (e.target.closest('[data-act=persist]')) { const ok = await askPersist(); toast(ok ? '已开启永久保存' : '浏览器没有同意（安装到桌面后通常会同意）', 3000); renderSet(); }
     });
 }
@@ -622,7 +746,7 @@ async function pullModels(eng, btn) {
     list = [...list.filter(m => IMG_RE.test(m)), ...list.filter(m => !IMG_RE.test(m))];
     const cur = S.cfg[eng].model;
     const draw = q => list.filter(m => !q || m.toLowerCase().includes(q.toLowerCase())).map(m => `<div class="opt" data-mpick="${esc(m)}"><div class="ot"><b>${esc(m)}</b>${IMG_RE.test(m) ? '<small>生图</small>' : ''}</div><span class="lnk" style="color:#1d1d1f">${m === cur ? '当前' : ''}</span></div>`).join('') || '<div class="empty">没有匹配的模型</div>';
-    openSheet(`${ENG[eng]} 模型 ${list.length} 个`, `${note ? `<div class="hint" style="margin:0 0 10px">${note}</div>` : ''}<input class="inp" id="m-q" placeholder="搜索模型"><div id="m-list" style="margin-top:6px">${draw('')}</div>`, sh => {
+    openSheet(`${ENG[eng]} 模型 · ${list.length} 个`, `${note ? `<div class="hint" style="margin:0 0 10px">${note}</div>` : ''}<input class="inp" id="m-q" placeholder="搜索模型"><div id="m-list" style="margin-top:6px">${draw('')}</div>`, sh => {
         sh.querySelector('#m-q').oninput = e => { sh.querySelector('#m-list').innerHTML = draw(e.target.value.trim()); };
         sh.querySelector('#m-list').onclick = e => {
             const o = e.target.closest('[data-mpick]'); if (!o) return;
@@ -631,8 +755,178 @@ async function pullModels(eng, btn) {
     });
 }
 
+/* =================================================================
+   备份与恢复
+   ================================================================= */
+async function doBackup() {
+    toast('正在打包备份…', 8000);
+    try {
+        const files = [], images = [], refs = [];
+        for (const r of await DB.all('images')) {
+            const { blob, thumb, ...meta } = r;
+            const f = `images/${r.id}.${extOf(blob)}`;
+            files.push({ name: f, data: blob });
+            if (thumb) files.push({ name: `thumbs/${r.id}.jpg`, data: thumb });
+            images.push({ ...meta, file: f, thumbFile: thumb ? `thumbs/${r.id}.jpg` : '' });
+        }
+        for (const r of await DB.all('refs')) {
+            const f = `refs/${r.id}.${extOf(r.blob)}`;
+            files.push({ name: f, data: r.blob });
+            refs.push({ id: r.id, time: r.time, file: f });
+        }
+        const cfg = JSON.parse(JSON.stringify(S.cfg));
+        if (S.bkKey === false) { cfg.gpt.key = ''; cfg.nai.key = ''; }
+        const data = { app: 'Pictoria', ver: 1, time: Date.now(), cfg, draft: S.draft, cats: S.cats, engine: S.engine, presets: await DB.all('presets'), images, refs };
+        files.unshift({ name: 'backup.json', data: JSON.stringify(data) });
+        saveBlob(await makeZip(files), `Pictoria备份_${stamp(Date.now())}_${images.length}张.zip`);
+        toast(`备份好了：${images.length} 张图、${data.presets.length} 个预设`, 3500);
+    } catch (e) { toast('备份失败：' + e.message, 5000); }
+}
+async function doRestore(file) {
+    let data, map;
+    try {
+        const list = await readZip(await file.arrayBuffer());
+        map = new Map(list.map(f => [f.name, f.data]));
+        const j = map.get('backup.json'); if (!j) throw new Error('这不是 Pictoria 的备份文件');
+        data = JSON.parse(new TextDecoder().decode(j));
+    } catch (e) { return toast('读不了这个文件：' + e.message, 4500); }
+    const n = (data.images || []).length, p = (data.presets || []).length;
+    if (!(await confirmBox(`导入备份：${n} 张图、${p} 个预设，还有设置和草稿。和现有的合并，同一张图会覆盖。`, '导入', false))) return;
+    toast('正在导入…', 10000);
+    try {
+        const typeOf = name => /\.jpe?g$/i.test(name) ? 'image/jpeg' : /\.webp$/i.test(name) ? 'image/webp' : 'image/png';
+        for (const r of data.refs || []) { const d = map.get(r.file); if (d) await DB.put('refs', { id: r.id, time: r.time, blob: new Blob([d], { type: typeOf(r.file) }) }); }
+        for (const r of data.images || []) {
+            const d = map.get(r.file); if (!d) continue;
+            const { file, thumbFile, ...meta } = r;
+            const blob = new Blob([d], { type: typeOf(file) });
+            let thumb = thumbFile && map.get(thumbFile) ? new Blob([map.get(thumbFile)], { type: 'image/jpeg' }) : null;
+            if (!thumb) thumb = (await makeThumb(blob)).thumb;
+            await DB.put('images', { ...meta, blob, thumb });
+        }
+        for (const pr of data.presets || []) await DB.put('presets', pr);
+        if (data.cfg) {
+            const c = merge({ gpt: { ...GPT_DEFAULTS }, nai: { ...NAI_DEFAULTS } }, data.cfg);
+            for (const e of ['gpt', 'nai']) if (!c[e].key && S.cfg[e].key) c[e].key = S.cfg[e].key;   // 备份没带 Key 就保留现在的
+            S.cfg = c; await DB.kvSet('cfg', S.cfg);
+        }
+        if (data.draft) { S.draft = merge({ gpt: draftDefault(), nai: draftDefault() }, data.draft); await DB.kvSet('draft', S.draft); }
+        if (data.cats) { S.cats = merge(S.cats, data.cats); await DB.kvSet('cats', S.cats); }
+        S.presets = await DB.all('presets');
+        S.images = (await DB.all('images')).map(stripBlob);
+        toast(`导入完成：${n} 张图、${p} 个预设`, 3500);
+        renderPage(S.tab);
+    } catch (e) { toast('导入到一半出错：' + e.message, 5000); }
+}
+
+/* =================================================================
+   改图：GPT 编辑 / NAI 图生图、局部重绘、放大
+   ================================================================= */
+async function openRetouch(rec) {
+    let box = $('#retouch');
+    if (!box) { box = document.createElement('div'); box.id = 'retouch'; $('#app').appendChild(box); }
+    const R = { eng: rec.engine, brush: false, size: 40, painted: false, busy: false, ctl: null, strength: 0.55 };
+    const naiTxt = rec.engine === 'nai' ? String(rec.pos || '').split(' | ')[0] : '';
+    const url = URL.createObjectURL(rec.blob);
+    const draw = () => {
+        const nai = R.eng === 'nai';
+        box.innerHTML = `
+          <div class="vw-h"><button class="xbtn" data-rx>✕</button><b>改图</b><div class="seg eng" data-reng>${['gpt', 'nai'].map(k => `<button class="${R.eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
+          <div class="rt-b">
+            <div class="rt-stage"><div class="rt-wrap"><img src="${url}" alt=""><canvas></canvas></div></div>
+            <div class="rt-tools">
+              <button class="chip ${R.brush ? 'on' : ''}" data-rt="brush">${R.brush ? '涂抹中' : '涂抹区域'}</button>
+              <input type="range" min="10" max="120" step="2" value="${R.size}" data-rt-size ${R.brush ? '' : 'disabled'}>
+              <button class="chip" data-rt="clear">清除</button>
+            </div>
+            <div class="hint" style="margin:2px 0 10px">${R.brush ? '在图上涂出要改的地方，只重画涂掉的那一块。' : '不涂就是整张图按你写的改；点「涂抹区域」可以只改一块。'}</div>
+            <textarea class="ta sm" data-rt-txt placeholder="${nai ? '整张图的 tag：1girl, red dress, beach…（改哪里就把那部分 tag 换掉）' : '要改成什么：换成红色连衣裙 / 背景换成海边 / 头发改短…'}">${esc(R.txt ?? (nai ? naiTxt : ''))}</textarea>
+            ${nai ? `<div class="rng" style="margin-top:12px"><span>幅度</span><input type="range" min="0.1" max="1" step="0.05" value="${R.strength}" data-rt-str><em>${R.strength.toFixed(2)}</em></div><div class="hint">幅度小 = 只微调，幅度大 = 改得多。</div>` : ''}
+            <div class="rt-err"></div>
+          </div>
+          <div class="rt-f">${nai ? `<button class="gb ghost" data-rt="up">放大 4×</button>` : ''}<button class="gb" data-rt="go">开始改图</button></div>`;
+        setupCanvas();
+    };
+    let cv, g, last = null;
+    const setupCanvas = () => {
+        cv = box.querySelector('canvas'); const im = box.querySelector('img');
+        const fit = () => { cv.width = rec.w; cv.height = rec.h; if (R.maskData) g.putImageData(R.maskData, 0, 0); };
+        g = cv.getContext('2d');
+        if (im.complete) fit(); else im.onload = fit;
+        cv.style.pointerEvents = R.brush ? 'auto' : 'none';
+        const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height, cv.width / b.width]; };
+        cv.onpointerdown = e => { if (!R.brush) return; cv.setPointerCapture(e.pointerId); last = pos(e); dot(last, last); };
+        cv.onpointermove = e => { if (!last) return; const p = pos(e); dot(last, p); last = p; };
+        cv.onpointerup = cv.onpointercancel = () => { if (last) { last = null; R.maskData = g.getImageData(0, 0, cv.width, cv.height); } };
+    };
+    const dot = (a, b) => {
+        g.strokeStyle = '#ff3b6b'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = R.size * a[2];
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); R.painted = true;
+    };
+    const close = () => { if (R.busy) R.ctl?.abort(); box.remove(); URL.revokeObjectURL(url); };
+    const err = (m, d) => { const el = box.querySelector('.rt-err'); if (el) el.innerHTML = `<div class="err"><b>${esc(m)}</b>${d ? `<pre>${esc(d)}</pre>` : ''}</div>`; };
+    const run = async kind => {
+        if (R.busy) { R.ctl?.abort(); return; }
+        if (S.busy) return toast('生图页还在生成，等它出完');
+        const txt = (box.querySelector('[data-rt-txt]')?.value || '').trim();
+        if (kind === 'go' && !txt) return toast(R.eng === 'nai' ? '写一下整张图的 tag' : '写一下要改成什么');
+        const cfg = { ...S.cfg[R.eng] };
+        R.busy = true; R.ctl = new AbortController();
+        const btn = box.querySelector(`[data-rt="${kind}"]`), t0 = Date.now();
+        box.querySelectorAll('.rt-f .gb').forEach(b => { if (b !== btn) b.disabled = true; });
+        btn.classList.add('busy');
+        const tick = setInterval(() => { btn.innerHTML = `<span class="spin"></span>${Math.round((Date.now() - t0) / 1000)}s · 点我取消`; }, 500);
+        err('', ''); box.querySelector('.rt-err').innerHTML = '';
+        let mask = null;
+        if (kind === 'go' && R.painted) { mask = document.createElement('canvas'); mask.width = cv.width; mask.height = cv.height; mask.getContext('2d').drawImage(cv, 0, 0); }
+        try {
+            const job = { blob: rec.blob, w: rec.w, h: rec.h, mask, text: txt, neg: R.eng === 'nai' ? (rec.engine === 'nai' ? rec.neg : '') : '', strength: R.strength };
+            const out = kind === 'up' ? await naiUpscale(job, cfg, R.ctl.signal) : R.eng === 'gpt' ? await gptEdit(job, cfg, R.ctl.signal) : await naiEdit(job, cfg, R.ctl.signal);
+            const { thumb, w, h } = await makeThumb(out.blob);
+            const n = {
+                id: uid(), time: Date.now(), engine: R.eng, mode: rec.mode, model: out.model,
+                pos: kind === 'up' ? rec.pos : (R.eng === 'gpt' ? '改图：' + txt : out.prompt), neg: job.neg || '',
+                params: { ...out.params, from: rec.id }, w, h, fav: false, input: rec.input, refs: rec.refs || [], blob: out.blob, thumb,
+            };
+            await DB.put('images', n); S.images.push(stripBlob(n)); askPersist();
+            clearInterval(tick); R.busy = false;
+            close(); toast(kind === 'up' ? `放大好了：${w}×${h}，已存进相册` : '改好了，已存进相册');
+            if (S.tab === 'album') renderAlbum();
+            openViewer(n.id);
+            return;
+        } catch (e) {
+            const ge = e instanceof GenError ? e : new GenError('改图失败', e?.message || String(e), true);
+            err(ge.message, ge.detail);
+        }
+        clearInterval(tick); R.busy = false;
+        box.querySelectorAll('.rt-f .gb').forEach(b => { b.disabled = false; b.classList.remove('busy'); });
+        btn.textContent = kind === 'up' ? '放大 4×' : '开始改图';
+    };
+    box.onclick = e => {
+        if (e.target.closest('[data-rx]')) return close();
+        const eb = e.target.closest('[data-reng] button');
+        if (eb) { if (R.busy) return; R.txt = box.querySelector('[data-rt-txt]').value; if (eb.dataset.v !== R.eng) { R.eng = eb.dataset.v; R.txt = R.eng === 'nai' ? naiTxt : ''; } draw(); return; }
+        const b = e.target.closest('[data-rt]'); if (!b) return;
+        const k = b.dataset.rt;
+        if (k === 'brush') { R.txt = box.querySelector('[data-rt-txt]').value; R.brush = !R.brush; draw(); }
+        else if (k === 'clear') { g.clearRect(0, 0, cv.width, cv.height); R.painted = false; R.maskData = null; }
+        else run(k);
+    };
+    box.oninput = e => {
+        if (e.target.matches('[data-rt-size]')) R.size = +e.target.value;
+        if (e.target.matches('[data-rt-str]')) { R.strength = +e.target.value; e.target.parentNode.querySelector('em').textContent = R.strength.toFixed(2); }
+    };
+    draw();
+}
+
 /* ---------------- 启动 ---------------- */
 bindGen(); bindPreset(); bindAlbum(); bindSet();
+// 样式自检：手机缓存了旧 style.css 时（新功能没样式），自动强制重新加载一次
+setTimeout(() => {
+    const t = document.createElement('div'); t.className = 'tres'; t.style.position = 'absolute'; t.style.visibility = 'hidden'; document.body.appendChild(t);
+    const ok = getComputedStyle(t).borderRadius !== '0px'; t.remove();
+    if (!ok) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'style.css?fresh=' + Date.now(); document.head.appendChild(l); }
+}, 600);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#viewer').hidden) closeViewer(); else closeSheet(); } });
 window.addEventListener('popstate', () => { if (!$('#viewer').hidden) closeViewer(); });
 boot();
