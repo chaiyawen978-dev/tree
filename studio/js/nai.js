@@ -1,7 +1,7 @@
 // NAI 生图模块（独立：自己的 API、模型、参数、提示词处理）
 // 提示词按 tag 处理，双人走 V4 多角色（char_captions），锁脸走 Precise Reference
 import { request, GenError, blobToB64, loadImage, sniffType, joinTags } from './util.js';
-import { readImageResponse, readChatResponse, gptTest } from './gpt.js?v=8';
+import { readImageResponse, readChatResponse, gptTest } from './gpt.js?v=9';
 
 export const NAI_DEFAULTS = {
     base: 'https://image.novelai.net',
@@ -21,7 +21,7 @@ export const NAI_DEFAULTS = {
 export const NAI_MODELS = ['nai-diffusion-4-5-full', 'nai-diffusion-4-5-curated', 'nai-diffusion-4-full', 'nai-diffusion-4-curated-preview', 'nai-diffusion-3', 'nai-diffusion-furry-3'];
 export const NAI_SAMPLERS = ['k_euler_ancestral', 'k_euler', 'k_dpmpp_2s_ancestral', 'k_dpmpp_2m_sde', 'k_dpmpp_2m', 'k_dpmpp_sde'];
 export const NAI_NOISE = ['karras', 'exponential', 'polyexponential', 'native'];
-export const NAI_SIZES = [[832, 1216, '竖 832×1216'], [1216, 832, '横 1216×832'], [1024, 1024, '方 1024×1024'], [1024, 1536, '大竖 1024×1536'], [1536, 1024, '大横 1536×1024']];
+export const NAI_SIZES = [[832, 1216, '竖 832×1216'], [1216, 832, '横 1216×832'], [1024, 1024, '方 1024×1024'], [1024, 1536, '大竖 1024×1536'], [1536, 1024, '大横 1536×1024'], [768, 1344, '手机壁纸 9:16 768×1344'], [640, 1408, '全面屏壁纸 640×1408'], [1344, 768, '横屏 16:9 1344×768'], [896, 1152, '竖 3:4 896×1152'], [1152, 896, '横 4:3 1152×896']];
 
 const isV4 = m => /diffusion-4|diffusion-5/.test(m);
 const supportsRef = m => /4-5|diffusion-5/.test(m);

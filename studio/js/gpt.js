@@ -12,7 +12,19 @@ export const GPT_DEFAULTS = {
     background: 'auto',
     timeout: 240,
 };
-export const GPT_SIZES = ['1024x1024', '1024x1536', '1536x1024', 'auto'];
+export const GPT_SIZES = [['1024x1536', '竖 2:3'], ['1536x1024', '横 3:2'], ['1024x1024', '方 1:1'], ['9:16', '手机壁纸 9:16'], ['16:9', '横屏 16:9'], ['3:4', '竖 3:4'], ['4:3', '横 4:3'], ['auto', '自动']];
+// 接口只出 3 种尺寸：壁纸、横屏这些先按最接近的尺寸出，再从中间裁成准确比例
+const GPT_RATIO = { '9:16': ['1024x1536', 9 / 16, 'a vertical 9:16 phone wallpaper'], '16:9': ['1536x1024', 16 / 9, 'a horizontal 16:9 widescreen image'], '3:4': ['1024x1536', 3 / 4, 'a vertical 3:4 image'], '4:3': ['1536x1024', 4 / 3, 'a horizontal 4:3 image'] };
+async function cropToRatio(blob, ratio) {
+    const bmp = await createImageBitmap(blob);
+    const w = bmp.width, h = bmp.height;
+    let cw = w, ch = Math.round(w / ratio);
+    if (ch > h) { ch = h; cw = Math.round(h * ratio); }
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    c.getContext('2d').drawImage(bmp, Math.round((w - cw) / 2), Math.round((h - ch) / 2), cw, ch, 0, 0, cw, ch);
+    bmp.close && bmp.close();
+    return await new Promise(res => c.toBlob(res, 'image/png'));
+}
 export const GPT_QUALITY = ['auto', 'low', 'medium', 'high'];
 
 const nm = (p, def) => (p?.name || '').trim() || def;
@@ -99,10 +111,14 @@ export async function gptGenerate(job, cfg, signal) {
     if (!cfg.key) throw new GenError('还没填 GPT 的 API Key', '去「设置 → GPT 生图」填好再来', false);
     const base = trimBase(cfg.base);
     if (!base) throw new GenError('还没填 GPT 接口地址', '', false);
-    const prompt = buildGptPrompt(job);
+    const RT = GPT_RATIO[cfg.size];
+    const label = cfg.size;
+    if (RT) cfg = { ...cfg, size: RT[0] };
+    let prompt = buildGptPrompt(job);
+    if (RT) prompt += `\nComposition: this will be cropped to ${RT[2]}; keep the subject and anything important inside the central area, with nothing important near the edges that get cut.`;
     const refs = job.refBlobs || []; // 顺序与 prompt 里的 reference image 1/2 对应
     const H = { Authorization: 'Bearer ' + cfg.key };
-    const params = { model: cfg.model, mode: cfg.mode, size: cfg.size, quality: cfg.quality, background: cfg.background, refs: refs.length };
+    const params = { model: cfg.model, mode: cfg.mode, size: label, quality: cfg.quality, background: cfg.background, refs: refs.length };
     let blob;
     if (cfg.mode === 'chat') {
         const content = [{ type: 'text', text: prompt + `\n\nGenerate the image now. Size: ${cfg.size}.` }];
@@ -135,6 +151,7 @@ export async function gptGenerate(job, cfg, signal) {
     const type = sniffType(head);
     if (!type.startsWith('image/')) throw new GenError('返回的不是图片', '', true);
     if (blob.type !== type) blob = new Blob([blob], { type });
+    if (RT) { try { const cb = await cropToRatio(blob, RT[1]); if (cb) blob = cb; } catch (e) { } }
     return { blob, finalPos: prompt, finalNeg: job.neg || '', model: cfg.model, params };
 }
 
