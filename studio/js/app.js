@@ -6,8 +6,8 @@ import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest } from './gp
 import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest } from './nai.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const ENG = { gpt: 'GPT', nai: 'NAI' };
-const MODE = { char: 'CHAR', user: 'USER', duo: '双人' };
+const ENG = { gpt: 'gpt', nai: 'nai' };
+const MODE = { char: 'char', user: 'user', duo: '双人' };
 const DEFAULT_CATS = ['人物外貌', '服装', '场景', '动作', '画风', '光影', '双人互动', '其他'];
 const ENGINES = { gpt: { gen: gptGenerate, test: gptTest }, nai: { gen: naiGenerate, test: naiTest } };
 
@@ -78,7 +78,7 @@ function closeSheet() {
 function confirmBox(text, okText = '确定', danger = true) {
     return new Promise(res => {
         let done = false;
-        openSheet('请确认', `<div style="font-size:14.5px;margin:4px 2px 16px">${esc(text)}</div><div class="grid2"><button class="rb" data-n style="height:44px">取消</button><button class="rb dark" data-y style="height:44px;${danger ? 'background:#c24a3f;border-color:#c24a3f' : ''}">${esc(okText)}</button></div>`, sh => {
+        openSheet('请确认', `<div style="font-size:14.5px;margin:4px 2px 16px">${esc(text)}</div><div class="grid2"><button class="rb" data-n style="height:44px;background:#f4f4f6;border-radius:12px">取消</button><button class="rb dark" data-y style="height:44px;${danger ? 'background:#c0473c' : ''}">${esc(okText)}</button></div>`, sh => {
             sh.querySelector('[data-n]').onclick = () => { done = true; closeSheet(); res(false); };
             sh.querySelector('[data-y]').onclick = () => { done = true; closeSheet(); res(true); };
             const x = sh.querySelector('[data-x]'); x.onclick = () => { if (!done) res(false); closeSheet(); };
@@ -134,7 +134,7 @@ function personCard(role, p, mode) {
     }
     const noRef = p.lock && !p.refId && !(eng === 'nai' && duo);
     return `<div class="card" data-person="${role}">
-      <div class="card-t"><b><span class="tag dark">${role.toUpperCase()}</span>${role === 'char' ? '角色' : '我'}</b>${duo ? `<button class="lnk" data-act="pull" data-role="${role}">从单人模式带入</button>` : ''}</div>
+      <div class="card-t"><b><span class="tag dark">${role}</span><span class="tag">${role === 'char' ? '角色' : '我'}</span></b>${duo ? `<button class="lnk" data-act="pull" data-role="${role}">从单人模式带入</button>` : ''}</div>
       <div class="person">
         <div class="refbox ${p.refId ? 'has' : ''}" data-refbox="${role}">
           ${p.refId ? `<img data-refimg="${p.refId}" alt=""><button class="refx" data-act="unref" data-role="${role}">✕</button>` : `<div class="plus">＋</div>参考图<input type="file" accept="image/*" data-upload="${role}">`}
@@ -161,10 +161,10 @@ function renderGen() {
         people = personCard('char', m.char, mode) + personCard('user', m.user, mode);
         people += `<div class="card"><div class="card-t"><b>双人设置</b></div>
           ${eng === 'nai' ? `<div class="lbl">锁脸对象</div>
-            <div class="seg" data-seg="naiLock">${['char', 'user', 'none'].map(k => `<button class="${m.naiLock === k ? 'on' : ''}" data-v="${k}">${{ char: '锁 CHAR', user: '锁 USER', none: '都不锁' }[k]}</button>`).join('')}</div>
+            <div class="seg" data-seg="naiLock">${['char', 'user', 'none'].map(k => `<button class="${m.naiLock === k ? 'on' : ''}" data-v="${k}">${{ char: '锁 char', user: '锁 user', none: '都不锁' }[k]}</button>`).join('')}</div>
             <div class="hint">NAI 同时用两张角色参考会把两个人的脸混在一起，所以双人一次只锁一个人的脸，另一个人靠各自的描述分开（每人单独一段提示词、单独一个位置）。</div>
-            <div class="line" style="margin-top:8px"><span>位置</span><button class="chip" data-act="swap">${m.swap ? 'USER 左 · CHAR 右' : 'CHAR 左 · USER 右'} ⇄</button></div>`
-                : `<div class="hint">两张参考图会按「图1 = CHAR、图2 = USER」发给 GPT，并写明每个人的脸只能来自自己的参考图。</div>`}
+            <div class="line" style="margin-top:8px"><span>位置</span><button class="chip" data-act="swap">${m.swap ? 'user 左 · char 右' : 'char 左 · user 右'} ⇄</button></div>`
+                : `<div class="hint">两张参考图会按「图1 = char、图2 = user」发给 GPT，并写明每个人的脸只能来自自己的参考图。</div>`}
           <div class="lbl">双人互动</div>
           <textarea class="ta sm" placeholder="${eng === 'gpt' ? '两人在做什么、站位、眼神…' : 'tag：holding hands, looking at each other…'}" data-f="interaction">${esc(m.interaction)}</textarea>
         </div>`;
@@ -177,8 +177,8 @@ function renderGen() {
 
     pg.innerHTML = `
       <div class="hd"><div><h1>生图</h1><div class="hd-sub">${ENG[eng]} · ${esc(S.cfg[eng].model)}</div></div></div>
-      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]} 生图</button>`).join('')}</div>
-      <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'CHAR + USER' : MODE[k]}</button>`).join('')}</div>
+      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div>
+      <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}</div>
       ${res}
       ${people}
       <div class="card">
@@ -186,7 +186,7 @@ function renderGen() {
         <textarea class="ta sm" placeholder="${sceneph}" data-f="scene">${esc(m.scene)}</textarea>
       </div>
       <div class="card">
-        <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><button class="lnk" data-act="pickPreset">＋ 从预设添加</button></div>
+        <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><button class="lnk" data-act="pickPreset">从预设添加</button></div>
         <div class="lbl">正面提示词</div>
         <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
         <div class="lbl">负面提示词</div>
@@ -217,7 +217,7 @@ function bindGen() {
         else if (act === 'swap') { M().swap = !M().swap; saveDraft(); renderGen(); }
         else if (act === 'pull') {
             const src = D().modes[role][role];
-            M()[role] = { ...JSON.parse(JSON.stringify(src)) }; saveDraft(); renderGen(); toast(`已带入单人 ${role.toUpperCase()} 的参考图和描述`);
+            M()[role] = { ...JSON.parse(JSON.stringify(src)) }; saveDraft(); renderGen(); toast(`已带入单人 ${role} 的参考图和描述`);
         }
         else if (act === 'pickPreset') pickPreset();
         else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: d.neg, cat: '其他', name: '' }); }
@@ -280,7 +280,7 @@ async function generate(override) {
             const lockRoles = mode === 'duo' ? (m.naiLock === 'none' ? [] : [m.naiLock]) : (people[0][1].lock ? [mode] : []);
             job.naiLock = lockRoles.filter(r => blobs[r]).map(r => ({ role: r, blob: blobs[r], strength: (r === 'char' ? char : user).strength, fidelity: (r === 'char' ? char : user).fidelity }));
             refsUsed = job.naiLock.map(x => x.role);
-            if (mode === 'duo' && m.naiLock !== 'none' && !blobs[m.naiLock]) throw new GenError(`选了锁 ${m.naiLock.toUpperCase()} 的脸，但还没传 ${m.naiLock.toUpperCase()} 的参考图`, '', false);
+            if (mode === 'duo' && m.naiLock !== 'none' && !blobs[m.naiLock]) throw new GenError(`选了锁 ${m.naiLock} 的脸，但还没传 ${m.naiLock} 的参考图`, '', false);
         }
         const out = await ENGINES[eng].gen(job, cfg, S.ctl.signal);
         const { thumb, w, h } = await makeThumb(out.blob);
@@ -316,14 +316,14 @@ function renderPreset() {
     const pg = $('.page[data-page=preset]');
     const eng = S.pEngine;
     let list = presetsOf(eng);
-    if (S.pCat === '★ 收藏') list = list.filter(p => p.fav);
+    if (S.pCat === '收藏') list = list.filter(p => p.fav);
     else if (S.pCat !== '全部') list = list.filter(p => p.cat === S.pCat);
     const sel = S.pSel;
     pg.innerHTML = `
       <div class="hd"><div><h1>生图预设</h1><div class="hd-sub">${ENG[eng]} 预设 ${presetsOf(eng).length} 个</div></div>
-        <div class="row"><button class="rb" data-act="multi">${sel ? '完成' : '组合'}</button><button class="rb dark" data-act="new">＋ 新建</button></div></div>
-      <div class="seg eng" data-seg="pEngine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]} 预设</button>`).join('')}</div>
-      <div class="chips">${['全部', '★ 收藏', ...S.cats[eng]].map(c => `<button class="chip ${S.pCat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-act="cats">管理分类</button></div>
+        <div class="row"><button class="rb" data-act="multi">${sel ? '完成' : '组合'}</button><button class="rb dark" data-act="new">新建</button></div></div>
+      <div class="seg eng" data-seg="pEngine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div>
+      <div class="chips">${['全部', '收藏', ...S.cats[eng]].map(c => `<button class="chip ${S.pCat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-act="cats">管理分类</button></div>
       ${list.length ? list.map(p => `
         <div class="card pcard" data-pid="${p.id}">
           <div class="pt">${sel ? `<span class="ck ${sel.has(p.id) ? 'on' : ''}" data-act="sel">✓</span>` : ''}<b>${esc(p.name || '未命名')}</b><span class="tag">${esc(p.cat)}</span><button class="star ${p.fav ? 'on' : ''}" data-act="fav">${p.fav ? '★' : '☆'}</button></div>
@@ -331,7 +331,7 @@ function renderPreset() {
           ${p.neg ? `<div class="ptxt neg"><i>负</i>${esc(p.neg)}</div>` : ''}
           ${sel ? '' : `<div class="pact"><button class="pri" data-act="use">调用</button><button data-act="edit">编辑</button><button data-act="dup">复制</button><button class="dng" data-act="del">删除</button></div>`}
         </div>`).join('') : `<div class="empty">${S.pCat === '全部' ? `还没有 ${ENG[eng]} 预设<br>点右上角「新建」，或在生图页把提示词「存为预设」` : '这个分类下还没有预设'}</div>`}
-      ${sel ? `<div id="selbar"><button class="gb rb dark" style="width:100%;height:50px;border-radius:25px;font-size:15px" data-act="useSel">调用所选 ${sel.size} 个（按勾选顺序追加）</button></div>` : ''}`;
+      ${sel ? `<div id="selbar"><button class="gb" data-act="useSel">调用所选 ${sel.size} 个（按勾选顺序追加）</button></div>` : ''}`;
 }
 
 function bindPreset() {
@@ -388,7 +388,7 @@ function editPreset(p) {
       <div class="lbl">正面提示词</div><textarea class="ta" id="pe-pos" placeholder="${eng === 'nai' ? 'tag 写法' : '自然语言'}">${esc(p.pos || '')}</textarea>
       <div class="lbl">负面提示词</div><textarea class="ta sm" id="pe-neg">${esc(p.neg || '')}</textarea>
       <div class="hint">这是 ${ENG[eng]} 专用预设，只会出现在 ${ENG[eng]} 里。</div>
-      <button class="rb dark" id="pe-ok" style="width:100%;height:48px;margin-top:14px;border-radius:24px">保存</button>`, sh => {
+      <button class="rb dark" id="pe-ok" style="width:100%;height:46px;margin-top:16px">保存</button>`, sh => {
         sh.querySelector('#pe-ok').onclick = async () => {
             const name = sh.querySelector('#pe-name').value.trim(), pos = sh.querySelector('#pe-pos').value.trim(), neg = sh.querySelector('#pe-neg').value.trim();
             if (!pos && !neg) return toast('正面和负面至少填一个');
@@ -403,7 +403,7 @@ function editPreset(p) {
 
 function manageCats(eng) {
     const draw = () => S.cats[eng].map((c, i) => `<div class="opt"><div class="ot"><b>${esc(c)}</b><small>${S.presets.filter(p => p.engine === eng && p.cat === c).length} 个预设</small></div>${c === '其他' ? '' : `<button class="lnk" style="color:#c24a3f" data-del="${i}">删除</button>`}</div>`).join('');
-    openSheet(`${ENG[eng]} 预设分类`, `<div class="row" style="margin-bottom:12px"><input class="inp" id="cat-new" placeholder="新分类名"><button class="rb dark" id="cat-add">添加</button></div><div id="cat-list">${draw()}</div><div class="hint">删除分类不会删预设，里面的预设会移到「其他」。</div>`, sh => {
+    openSheet(`${ENG[eng]} 预设分类`, `<div class="row" style="margin-bottom:12px"><input class="inp" id="cat-new" placeholder="新分类名"><button class="rb dark" id="cat-add" style="height:40px;padding:0 16px">添加</button></div><div id="cat-list">${draw()}</div><div class="hint">删除分类不会删预设，里面的预设会移到「其他」。</div>`, sh => {
         sh.querySelector('#cat-add').onclick = () => {
             const v = sh.querySelector('#cat-new').value.trim();
             if (!v) return; if (S.cats[eng].includes(v)) return toast('已经有这个分类');
@@ -425,7 +425,7 @@ function pickPreset() {
     const eng = S.engine;
     const list = presetsOf(eng);
     if (!list.length) return toast(`还没有 ${ENG[eng]} 预设，去「生图预设」新建`);
-    openSheet(`添加 ${ENG[eng]} 预设`, list.map(p => `<div class="opt" data-pp="${p.id}"><div class="ot"><b>${p.fav ? '★ ' : ''}${esc(p.name)} <span class="tag">${esc(p.cat)}</span></b><small>${esc(p.pos || '')}${p.neg ? ' ｜负：' + esc(p.neg) : ''}</small></div><button class="rb dark" style="height:32px">追加</button></div>`).join('') + '<div class="hint">追加到当前提示词后面，不会覆盖已有内容。</div>', sh => {
+    openSheet(`添加 ${ENG[eng]} 预设`, list.map(p => `<div class="opt" data-pp="${p.id}"><div class="ot"><b>${p.fav ? '★ ' : ''}${esc(p.name)} <span class="tag">${esc(p.cat)}</span></b><small>${esc(p.pos || '')}${p.neg ? ' ｜负：' + esc(p.neg) : ''}</small></div><button class="rb dark">追加</button></div>`).join('') + '<div class="hint">追加到当前提示词后面，不会覆盖已有内容。</div>', sh => {
         sh.querySelector('.sh-b').onclick = e => {
             const o = e.target.closest('[data-pp]'); if (!o) return;
             const p = S.presets.find(x => x.id === o.dataset.pp);
@@ -448,9 +448,9 @@ function renderAlbum() {
     list.sort((a, b) => b.time - a.time);
     pg.innerHTML = `
       <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 生成后自动保存</div></div></div>
-      <div class="seg" data-seg="aMode">${['char', 'user', 'duo'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} 相册 ${count(k)}</button>`).join('')}</div>
-      <div class="chips">${[['all', '全部来源'], ['gpt', 'GPT'], ['nai', 'NAI'], ['fav', '★ 收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}</div>
-      ${list.length ? `<div class="agrid">${list.map(i => `<div class="ait" data-open="${i.id}"><img src="${thumbURL(i)}" alt="" loading="lazy"><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 CHAR / USER / 双人 分好</div>'}`;
+      <div class="seg" data-seg="aMode">${['char', 'user', 'duo'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
+      <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}</div>
+      ${list.length ? `<div class="agrid">${list.map(i => `<div class="ait" data-open="${i.id}"><img src="${thumbURL(i)}" alt="" loading="lazy"><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}`;
 }
 function bindAlbum() {
     const pg = $('.page[data-page=album]');
@@ -470,7 +470,7 @@ async function openViewer(id) {
     viewerURL = URL.createObjectURL(rec.blob);
     const inp = rec.input || {}, m = inp.m || {};
     const desc = r => m[r] ? `${m[r].name ? m[r].name + '：' : ''}${m[r].desc || '（无描述）'}` : '';
-    const ppl = rec.mode === 'duo' ? `CHAR ${desc('char')}\nUSER ${desc('user')}${m.interaction ? '\n互动 ' + m.interaction : ''}` : desc(rec.mode);
+    const ppl = rec.mode === 'duo' ? `char  ${desc('char')}\nuser  ${desc('user')}${m.interaction ? '\n互动 ' + m.interaction : ''}` : desc(rec.mode);
     v.innerHTML = `
       <div class="vw-h"><button class="xbtn" data-vx>✕</button><b style="font-size:15px">${MODE[rec.mode]} · ${ENG[rec.engine]}</b><span style="width:34px"></span></div>
       <div class="vw-b">
@@ -484,16 +484,16 @@ async function openViewer(id) {
           ${m.scene ? `<div class="mr"><span>场景</span><div>${esc(m.scene)}</div></div>` : ''}
           <div class="mr"><span>正面</span><div>${esc(rec.pos)}</div></div>
           <div class="mr"><span>负面</span><div>${esc(rec.neg || '（无）')}</div></div>
-          <div class="mr"><span>参考图</span><div class="refs">${(rec.refs || []).length ? rec.refs.map(r => `<div style="text-align:center;font-size:11px;color:#8a8a8f"><img data-refimg="${r.refId}" alt=""><br>${r.role.toUpperCase()}${r.used ? ' · 锁脸' : ''}</div>`).join('') : '无'}</div></div>
+          <div class="mr"><span>参考图</span><div class="refs">${(rec.refs || []).length ? rec.refs.map(r => `<div style="text-align:center;font-size:11px;color:#8a8a8f"><img data-refimg="${r.refId}" alt=""><br>${r.role}${r.used ? ' · 锁脸' : ''}</div>`).join('') : '无'}</div></div>
           <details><summary style="color:#8a8a8f">生成参数</summary><pre>${esc(JSON.stringify(rec.params, null, 2))}</pre></details>
           <div class="pact" style="margin-top:12px"><button data-vc="pos">复制正面</button><button data-vc="neg">复制负面</button></div>
         </div>
       </div>
       <div class="vw-f">
-        <button data-va="dl">⤓<span>下载</span></button>
-        <button data-va="fav" class="${rec.fav ? 'on' : ''}">${rec.fav ? '★' : '☆'}<span>${rec.fav ? '已收藏' : '收藏'}</span></button>
-        <button data-va="regen">↻<span>重新生成</span></button>
-        <button data-va="del" class="dng">⌫<span>删除</span></button>
+        <button data-va="dl"><i>↓</i><span>下载</span></button>
+        <button data-va="fav" class="${rec.fav ? 'on' : ''}"><i>${rec.fav ? '★' : '☆'}</i><span>${rec.fav ? '已收藏' : '收藏'}</span></button>
+        <button data-va="regen"><i>↻</i><span>重新生成</span></button>
+        <button data-va="del" class="dng"><i>✕</i><span>删除</span></button>
       </div>`;
     v.hidden = false;
     v.querySelectorAll('[data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg) || ''; });
@@ -511,7 +511,7 @@ async function openViewer(id) {
         } else if (a === 'fav') {
             rec.fav = !rec.fav; await DB.put('images', rec);
             const li = S.images.find(x => x.id === rec.id); if (li) li.fav = rec.fav;
-            b.classList.toggle('on', rec.fav); b.innerHTML = `${rec.fav ? '★' : '☆'}<span>${rec.fav ? '已收藏' : '收藏'}</span>`;
+            b.classList.toggle('on', rec.fav); b.innerHTML = `<i>${rec.fav ? '★' : '☆'}</i><span>${rec.fav ? '已收藏' : '收藏'}</span>`;
             if (S.tab === 'album') renderAlbum();
         } else if (a === 'regen') {
             if (S.busy) return toast('上一张还在生成，别急');
@@ -544,7 +544,7 @@ async function renderSet() {
     pg.innerHTML = `
       <div class="hd"><div><h1>设置</h1><div class="hd-sub">GPT 和 NAI 分开设置，互不影响</div></div></div>
       <div class="card">
-        <div class="card-t"><b><span class="tag dark">GPT</span>GPT 生图</b><button class="lnk" data-test="gpt">测试连接</button></div>
+        <div class="card-t"><b><span class="tag dark">gpt</span><span class="tag">生图</span></b><button class="lnk" data-test="gpt">测试连接</button></div>
         ${fld('gpt', 'base', '接口地址（官方或中转，到 /v1 为止）')}
         <div class="lbl">API Key <button class="lnk" data-eye="gpt">显示</button></div><input class="inp" data-c="gpt.key" type="password" value="${esc(g.key)}" autocomplete="off">
         ${fld('gpt', 'model', '模型', 'text', 'list="gpt-models"')}<datalist id="gpt-models"><option>gpt-image-1</option><option>gpt-image-1-mini</option><option>dall-e-3</option></datalist>
@@ -554,7 +554,7 @@ async function renderSet() {
         <div class="hint" data-tres="gpt"></div>
       </div>
       <div class="card">
-        <div class="card-t"><b><span class="tag dark">NAI</span>NAI 生图</b><button class="lnk" data-test="nai">测试连接</button></div>
+        <div class="card-t"><b><span class="tag dark">nai</span><span class="tag">生图</span></b><button class="lnk" data-test="nai">测试连接</button></div>
         ${fld('nai', 'base', '接口地址')}
         <div class="lbl">Token <button class="lnk" data-eye="nai">显示</button></div><input class="inp" data-c="nai.key" type="password" value="${esc(n.key)}" autocomplete="off">
         ${fld('nai', 'model', '模型', 'text', 'list="nai-models"')}<datalist id="nai-models">${NAI_MODELS.map(m => `<option>${m}</option>`).join('')}</datalist>
