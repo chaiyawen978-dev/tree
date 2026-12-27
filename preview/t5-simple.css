@@ -1,0 +1,94 @@
+/* 5 简约：照着酒馆美化那种感觉——白底铺满、没有外框、不画线；细线灰图标；字是墨色，次要信息浅灰小字；底下一条浅灰圆角胶囊 */
+:root{--s-bg:#fff;--s-ink:#1C1C1E;--s-ink2:#3A3A3C;--s-sub:#8E8E93;--s-mute:#AEAEB2;--s-line:#E5E5EA;--s-field:#F5F5F7}
+html body,body .page,body #pages{background:var(--s-bg)!important;color:var(--s-ink)}
+body *{scrollbar-width:none}
+body .page{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(150px + var(--safe-b))!important}
+/* 顶部：名字 + 一行小字，右边小字切换 */
+body .hd{margin:0 0 16px;align-items:center}
+body .hd h1{font-size:17px!important;font-weight:600!important;letter-spacing:.2px!important;line-height:1.3}
+body .hd .hd-sub{font-size:12px!important;color:var(--s-sub)!important;text-transform:none!important;letter-spacing:.2px!important;margin-top:2px!important}
+body .hd-api{color:var(--s-sub)}
+/* 所有标签：纯文字，不加底、不画线；选中的变墨色加粗 */
+body .seg,body .seg.eng,body .seg.sec{display:flex;gap:18px!important;padding:0!important;margin:0 0 14px!important;border:0!important;border-radius:0!important;background:none!important;flex-wrap:nowrap;overflow-x:auto}
+body .seg button,body .seg.eng button,body .seg.sec button{flex:none;height:28px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--s-mute)!important;font-size:14px!important;font-weight:500!important;letter-spacing:.2px!important;text-transform:none!important}
+body .seg button.on{color:var(--s-ink)!important;font-weight:600!important}
+body .seg button:after,body .seg button.on:after{display:none!important}
+body .seg.sec{margin-bottom:16px!important}
+body .seg.sec button{font-size:13px!important}
+body .hd .seg.eng{margin:0!important;gap:12px!important}
+body .hd .seg.eng button{font-size:12.5px!important}
+body .seg .xtra{color:var(--s-mute)!important;border:0!important}
+body .seg .xtra.on{color:var(--s-ink)!important;font-weight:600!important}
+body .seg.mini{gap:14px!important}
+body .seg.mini button{height:30px!important}
+/* 卡片：没有框，只靠留白分块 */
+body .card{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 22px!important;box-shadow:none!important}
+body .card[data-sec]:before{display:none!important}
+body .sub{font-size:12px!important;font-weight:600!important;letter-spacing:.4px!important;color:var(--s-ink)!important;margin:4px 0 2px!important}
+body .sub~.sub{margin-top:26px!important}
+body .lbl{font-size:12px!important;color:var(--s-sub)!important;letter-spacing:.2px!important;text-transform:none!important}
+body .inp,body .ta,body .sel,body .page[data-page=set] .inp,body .page[data-page=set] .sel{background:var(--s-field)!important;border:0!important;border-radius:12px!important;padding:11px 14px!important;font-size:15px!important;line-height:1.7;color:var(--s-ink)}
+body .inp:focus,body .ta:focus,body .sel:focus{background:#EFEFF2!important}
+body .inp::placeholder,body .ta::placeholder{color:var(--s-mute)!important}
+body .refbox{background:var(--s-field)!important;border:0!important;border-radius:14px!important;color:var(--s-sub)}
+body .hint{color:var(--s-sub)!important;font-size:12px!important;line-height:1.7}
+body .lnk{color:var(--s-sub)!important;font-size:12.5px!important}
+body .chip{background:none!important;border:0!important;padding:0!important;color:var(--s-mute)!important;font-size:13px!important}
+body .chip.on{color:var(--s-ink)!important;font-weight:600!important}
+body .chips{gap:16px!important}
+body .rb,body .rb.dark{background:none!important;color:var(--s-sub)!important;border:0!important;font-weight:500!important;padding:0!important}
+/* 小按钮：浅灰小胶囊，不用黑 */
+body .pact{border-top:0!important;gap:8px!important}
+body .pact button{background:var(--s-field)!important;color:var(--s-ink2)!important;border:0!important;border-radius:15px!important;height:30px;padding:0 14px!important;font-size:12.5px!important;font-weight:500!important}
+body .pact button.pri{color:var(--s-ink)!important;font-weight:600!important}
+body .pact button.dng{background:none!important;color:#C0473C!important}
+body .gb,body .tst .gb{background:var(--s-field)!important;color:var(--s-ink)!important;border:0!important;border-radius:22px!important;height:44px!important;font-size:14px!important;font-weight:600!important;letter-spacing:.5px!important;box-shadow:none!important}
+body .gb.ghost{background:var(--s-field)!important;color:var(--s-ink2)!important}
+body .tres{background:none!important;border:0!important;padding:8px 2px!important;color:var(--s-sub)}
+/* 开关：细、墨色 */
+body .sw i{background:#E5E5EA!important}
+body .sw input:checked+i{background:var(--s-ink)!important}
+body input[type=range]{background:#E5E5EA!important;height:2px}
+body input[type=range]::-webkit-slider-thumb{width:16px;height:16px;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+body .rng em{color:var(--s-ink2)!important;font-weight:500!important}
+/* 结果图：圆角，上面一行小字 */
+body .result{padding:0!important;background:none!important}
+body .result img,body .ri img{border-radius:14px!important}
+body .result .ok{color:var(--s-sub)!important;margin:10px 2px 0!important}
+body .pending{border-radius:14px!important;background:linear-gradient(100deg,#F5F5F7 30%,#FAFAFB 50%,#F5F5F7 70%)!important;background-size:300% 100%!important}
+/* 预设卡：去框，只留一行名字和两行灰字 */
+body .pcard{padding:0 0 18px!important;margin-bottom:18px!important}
+body .ptxt{color:var(--s-ink2)!important}
+body .ptxt.neg{color:var(--s-mute)!important}
+body .star{color:var(--s-mute)!important}
+body .star.on{color:var(--s-ink)!important}
+/* 相册：小圆角，角标灰 */
+body .agrid{gap:6px!important}
+body .ait{border-radius:10px!important;background:var(--s-field)!important}
+/* 生成：浅灰胶囊里墨色字，前面一个小数量 */
+body #genbar{bottom:calc(74px + var(--safe-b))!important;padding:0 16px!important;gap:8px!important}
+body #genbar .gb{flex:1;height:48px!important;border-radius:24px!important;background:var(--s-field)!important;color:var(--s-ink)!important;font-size:14.5px!important;letter-spacing:1px!important;box-shadow:none!important}
+body #genbar .gb:before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z'/%3E%3C/svg%3E") center/16px no-repeat}
+body #genbar .gb.busy:before{display:none}
+body #genbar .gb.busy{background:var(--s-field)!important;color:var(--s-sub)!important}
+body #genbar .gn{width:48px!important;height:48px!important;border-radius:24px!important;background:var(--s-field)!important;color:var(--s-sub)!important;box-shadow:none!important;border:0!important;font-size:13px!important;font-weight:600!important}
+body #selbar .gb{background:var(--s-field)!important;color:var(--s-ink)!important;box-shadow:none!important}
+/* 底栏：一条浅灰圆角胶囊，细线灰图标，选中变墨色、不加底 */
+body #nav{left:16px!important;right:16px!important;bottom:calc(12px + var(--safe-b))!important;height:52px!important;padding:0 6px!important;border-radius:26px!important;background:var(--s-field)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body #nav button,body #nav button.on{flex:1!important;background:none!important;color:var(--s-mute)!important;border-radius:0!important;flex-direction:row;gap:6px}
+body #nav button.on{color:var(--s-ink)!important}
+body #nav button span{display:none!important}
+body #nav button.on span{display:inline!important;font-size:12.5px;font-weight:600}
+body #nav svg{width:20px!important;height:20px!important;stroke-width:1.25!important}
+body #app:after{background:linear-gradient(rgba(255,255,255,0),#fff 60%)!important}
+/* 弹层、大图、提示 */
+body #sheet{border-radius:20px 20px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.06)}
+body #sheet-mask{background:rgba(0,0,0,.12)!important}
+body .xbtn{background:none!important;color:var(--s-sub)!important}
+body .opt{border-bottom:0!important}
+body #viewer .vw-f{border-top:0!important}
+body #viewer .vw-f button{color:var(--s-sub)!important}
+body #viewer .vw-f button i{color:var(--s-ink)!important}
+body .meta .mr{border-bottom:0!important;padding:6px 0!important}
+body .meta .mr span{color:var(--s-mute)!important}
+body #toast{background:var(--s-field)!important;color:var(--s-ink)!important;border:0!important;box-shadow:0 4px 18px rgba(0,0,0,.06)!important;font-weight:500}
