@@ -465,5 +465,13 @@ html:fullscreen .page,:fullscreen .page{padding-top:14px}
 .page[data-page=album] .seg button{flex:none;padding:0 12px;font-size:13px}
 
 /* v50: 按角色分 */
-.chips.charrow{margin-top:-8px}
 #selbar.two .gb.ghost.tagb{flex:0 0 80px;color:var(--ink)}
+/* v51: 相册只留两排，角色收进下拉，拍立得变小图标 */
+.page[data-page=album] .chips{gap:6px;scrollbar-width:none}
+.page[data-page=album] .chips::-webkit-scrollbar{display:none}
+.page[data-page=album] .chips .chip{padding:0 11px}
+.page[data-page=album] .chips .chpick{margin-left:auto;gap:5px}
+.page[data-page=album] .chips .pl-chip{margin-left:0;width:30px;padding:0!important;justify-content:center}
+.page[data-page=album] .chips .chpick~.pl-chip{margin-left:0}
+.page[data-page=album] .chips .chip:not(.chpick)+.pl-chip{margin-left:auto}
+.page[data-page=album] .chips .chpick{max-width:96px;overflow:hidden;text-overflow:ellipsis}
