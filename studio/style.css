@@ -673,3 +673,13 @@ html[data-skin=magazine] #viewer .vw-f button{color:var(--sub)!important}
 html[data-skin=magazine] #viewer .vw-f button i{color:var(--ink)!important}
 html[data-skin=magazine] #viewer .vw-f button.dng,html[data-skin=magazine] #viewer .vw-f button.dng i{color:var(--red)!important}
 html[data-skin=magazine] #viewer .xbtn{border-radius:50%!important;border:1px solid var(--ink)!important}
+
+/* v64 杂志：筛选行改成纯文字，不要方框；和上面那行留出空隙，一屏放得下不用横滑 */
+html[data-skin=magazine] .chips{gap:16px!important;padding-top:10px!important;padding-bottom:8px!important;align-items:center}
+html[data-skin=magazine] .chip,html[data-skin=magazine] .chip.on{border:0!important;background:none!important;padding:0 1px!important;height:28px!important;min-width:0!important;font-size:13.5px!important;color:var(--sub)!important;border-radius:0!important;box-shadow:none!important;flex:none}
+html[data-skin=magazine] .chip.on{color:var(--ink)!important;font-weight:800!important;box-shadow:inset 0 -2px 0 var(--ink)!important}
+html[data-skin=magazine] .chip svg{width:15px;height:15px}
+html[data-skin=magazine] .chip.chpick svg{width:9px;height:6px;margin-left:3px}
+html[data-skin=magazine] .chip.asearch,html[data-skin=magazine] .chip.pl-chip{width:auto!important;min-width:0!important}
+html[data-skin=magazine] .chip.asearch,html[data-skin=magazine] .page[data-page=album] .chips>button:last-child{margin-left:auto}
+html[data-skin=magazine] .chips .chip.asearch~.chip{margin-left:0}
