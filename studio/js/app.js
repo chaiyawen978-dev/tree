@@ -79,8 +79,19 @@ function applyTheme() {
     const dark = t === 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     try { localStorage.setItem('pt-theme', t); } catch (e) { }
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#ffffff';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#f4f5f7';
 }
+// 全屏：装到桌面的会直接全屏；在浏览器里第一次点屏幕时也进全屏（藏掉顶上的时间栏）
+function goFull() {
+    const d = document.documentElement;
+    if (document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches || !d.requestFullscreen) return;
+    d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
+}
+document.addEventListener('click', goFull, true);
+// 描述框跟着字数自动变高
+function fitTA(t) { if (!t || t.tagName !== 'TEXTAREA' || !t.offsetParent) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, window.innerHeight * 0.55) + 'px'; }
+document.addEventListener('input', e => fitTA(e.target), true);
+new MutationObserver(() => document.querySelectorAll('textarea.ta').forEach(fitTA)).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 if (darkMQ) { const f = () => applyTheme(); darkMQ.addEventListener ? darkMQ.addEventListener('change', f) : darkMQ.addListener(f); }
 const stripBlob = r => { const { blob, ...rest } = r; return rest; }; // 列表里只留缩略图，原图需要时再取
 
