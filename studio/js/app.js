@@ -2,25 +2,27 @@
 // GPT 和 NAI 各自独立：配置(cfg.gpt / cfg.nai)、草稿(draft.gpt / draft.nai)、预设(engine 字段)、生成记录(engine 字段)
 import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
-import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=6';
+import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=7';
 import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
 import { makeZip, readZip, saveBlob } from './zip.js?v=1';
 import { SOUNDS, playSound, setCustomSound, hasCustomSound, keepAudioAlive, keepAwake, wakeSupported, sleep } from './more.js?v=1';
-import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=6';
+import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ENG = { gpt: 'gpt', nai: 'nai' };
-const MODE = { char: 'char', user: 'user', duo: '双人' };
+const MODE = { char: 'char', user: 'user', duo: '双人', obj: '美食物品' };
+const STYLE = { normal: '普通', chibi: 'Q版' }, FRAME = { normal: '露脸', body: '不露脸' };
 const DEFAULT_CATS = ['人物外貌', '服装', '场景', '动作', '画风', '光影', '双人互动', '其他'];
 const ENGINES = { gpt: { gen: gptGenerate, test: gptTest }, nai: { gen: naiGenerate, test: naiTest } };
 
 const slot = () => ({ name: '', desc: '', refId: null, lock: true, strength: 0.8, fidelity: 1 });
 const draftDefault = () => ({
-    mode: 'char', pos: '', neg: '',
+    mode: 'char', pos: '', neg: '', style: 'normal', frame: 'normal',
     modes: {
         char: { char: slot(), scene: '' },
         user: { user: slot(), scene: '' },
         duo: { char: slot(), user: slot(), scene: '', interaction: '', swap: false, naiLock: 'char' },
+        obj: { subject: '', scene: '' },   // 美食、物品、风景这种不要人的
     },
 });
 
@@ -180,7 +182,10 @@ function renderGen() {
     const d = D(), m = M(), eng = S.engine, mode = d.mode;
     const sceneph = eng === 'gpt' ? '在哪里、什么时间、什么氛围…' : 'tag：indoors, night, rain…';
     let people = '';
-    if (mode === 'char') people = personCard('char', m.char, mode);
+    if (mode === 'obj') people = `<div class="card" data-sec="obj"><div class="card-t"><b>画什么</b></div>
+        <textarea class="ta" placeholder="${eng === 'gpt' ? '比如：一份草莓奶油松饼，淋着蜂蜜，木桌上，俯拍' : 'tag：food, strawberry, pancake, cream, honey, wooden table, from above'}" data-f="subject">${esc(m.subject || '')}</textarea>
+        <div class="hint">不画人，只画美食、物品、风景这些。想让画面里有人就切回 char / user。</div></div>`;
+    else if (mode === 'char') people = personCard('char', m.char, mode);
     else if (mode === 'user') people = personCard('user', m.user, mode);
     else {
         people = personCard('char', m.char, mode) + personCard('user', m.user, mode);
@@ -203,13 +208,15 @@ function renderGen() {
         <div class="ok"><span>已存 ${last.recs.length} 张到 ${MODE[last.recs[0].mode]} 相册${last.recs.length > 1 ? ' · 左右滑，✕ 掉不要的' : ''}</span>${last.recs.length === 1 ? `<button class="lnk" data-open="${last.recs[0].id}">查看大图</button>` : ''}</div>
         ${last.fail ? `<div class="hint warn">有 ${last.fail} 张没出来：${esc(last.failMsg || '')}</div>` : ''}</div>`;
 
-    const secs = (mode === 'duo' ? [['char', 'char'], ['user', 'user'], ['duo', '互动']] : [[mode, '人物']]).concat([['scene', '场景'], ['prompt', '提示词']]);
+    const secs = (mode === 'duo' ? [['char', 'char'], ['user', 'user'], ['duo', '互动']] : mode === 'obj' ? [['obj', '画什么']] : [[mode, '人物']]).concat([['scene', '场景'], ['prompt', '提示词']]);
     if (res) secs.push(['res', '结果']);
     if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
       <div class="hd"><div><h1>生图</h1><button class="hd-sub hd-api" data-act="apiSwitch">${esc(apiLabel(eng))} ⌄</button></div>
       <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
-      <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}</div>
+      <div class="seg" data-seg="mode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}</div>
+      <div class="gopt"><span>画风</span><div class="seg mini" data-seg="style">${Object.entries(STYLE).map(([k, t]) => `<button class="${(d.style || 'normal') === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>
+      ${mode === 'obj' ? '' : `<span>脸</span><div class="seg mini" data-seg="frame">${Object.entries(FRAME).map(([k, t]) => `<button class="${(d.frame || 'normal') === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>`}</div>
       ${secTabs('gsec', secs, S.gsec)}
       ${res}
       ${people}
@@ -239,6 +246,8 @@ function bindGen() {
             if (k === 'engine') { S.engine = v; DB.kvSet('engine', v); }
             else if (k === 'mode') { D().mode = v; saveDraft(); }
             else if (k === 'naiLock') { M().naiLock = v; saveDraft(); }
+            else if (k === 'style') { D().style = v; saveDraft(); }
+            else if (k === 'frame') { D().frame = v; saveDraft(); }
             else if (k === 'gsec') { S.gsec = v; sb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sb)); applySec(pg, v); pg.scrollTop = 0; return; }
             renderGen(); return;
         }
@@ -296,9 +305,9 @@ async function generate(override) {
     const d = override?.draft || S.draft[eng];
     const mode = d.mode, m = d.modes[mode];
     const blank = slot();
-    const char = mode === 'user' ? blank : m.char, user = mode === 'char' ? blank : m.user;
-    const people = mode === 'duo' ? [['char', char], ['user', user]] : [[mode, mode === 'char' ? char : user]];
-    const hasText = people.some(([, p]) => p.desc.trim()) || m.scene.trim() || d.pos.trim() || (mode === 'duo' && m.interaction.trim());
+    const char = (mode === 'user' || mode === 'obj') ? blank : m.char, user = (mode === 'char' || mode === 'obj') ? blank : m.user;
+    const people = mode === 'obj' ? [] : mode === 'duo' ? [['char', char], ['user', user]] : [[mode, mode === 'char' ? char : user]];
+    const hasText = people.some(([, p]) => p.desc.trim()) || (m.scene || '').trim() || d.pos.trim() || (mode === 'duo' && m.interaction.trim()) || (mode === 'obj' && (m.subject || '').trim());
     if (!hasText) { toast('至少写一点人物描述、场景或提示词'); return; }
     const cfg = { ...S.cfg[eng] };
     if (!cfg.key) { S.last = { engine: eng, error: new GenError(`还没填 ${ENG[eng]} 的 ${eng === 'gpt' ? 'API Key' : 'Token'}`, '去「设置」页填好再来', false) }; if (S.tab === 'gen') renderGen(); return; }
@@ -314,7 +323,8 @@ async function generate(override) {
         const blobs = {};
         for (const [role, p] of people) if (p.refId) { const r = await DB.get('refs', p.refId); if (r) blobs[role] = r.blob; }
         const job = {
-            mode, scene: m.scene, interaction: mode === 'duo' ? m.interaction : '', swap: !!m.swap,
+            mode, scene: m.scene || '', interaction: mode === 'duo' ? m.interaction : '', swap: !!m.swap,
+            subject: mode === 'obj' ? (m.subject || '') : '', style: d.style || 'normal', frame: mode === 'obj' ? 'normal' : (d.frame || 'normal'),
             pos: d.pos, neg: d.neg,
             char: { ...char, hasRef: !!blobs.char }, user: { ...user, hasRef: !!blobs.user },
         };
@@ -323,7 +333,7 @@ async function generate(override) {
             job.refBlobs = [];
             for (const [role, p] of people) if (p.lock && blobs[role]) { job.refBlobs.push(blobs[role]); refsUsed.push(role); }
         } else {
-            const lockRoles = mode === 'duo' ? (m.naiLock === 'none' ? [] : [m.naiLock]) : (people[0][1].lock ? [mode] : []);
+            const lockRoles = mode === 'obj' ? [] : mode === 'duo' ? (m.naiLock === 'none' ? [] : [m.naiLock]) : (people[0][1].lock ? [mode] : []);
             job.naiLock = lockRoles.filter(r => blobs[r]).map(r => ({ role: r, blob: blobs[r], strength: (r === 'char' ? char : user).strength, fidelity: (r === 'char' ? char : user).fidelity }));
             refsUsed = job.naiLock.map(x => x.role);
             if (mode === 'duo' && m.naiLock !== 'none' && !blobs[m.naiLock]) throw new GenError(`选了锁 ${m.naiLock} 的脸，但还没传 ${m.naiLock} 的参考图`, '', false);
@@ -336,7 +346,7 @@ async function generate(override) {
             const rec = {
                 id: uid(), time: Date.now(), engine: eng, mode, model: out.model,
                 pos: out.finalPos, neg: out.finalNeg, params: out.params, w, h, fav: false,
-                input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: d.neg, m })),   // 重新生成用
+                input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: d.neg, style: d.style || 'normal', frame: d.frame || 'normal', m })),   // 重新生成用
                 refs: people.filter(([r, p]) => p.refId).map(([r, p]) => ({ role: r, refId: p.refId, used: refsUsed.includes(r) })),
                 blob: out.blob, thumb,
             };
@@ -536,7 +546,7 @@ function renderAlbum() {
     list.sort((a, b) => b.time - a.time);
     pg.innerHTML = `
       <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 生成后自动保存</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
-      <div class="seg" data-seg="aMode">${['char', 'user', 'duo'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
+      <div class="seg" data-seg="aMode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
       <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}</div>
       ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map(i => `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt="" loading="lazy"><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
       ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
@@ -588,7 +598,7 @@ async function openViewer(id) {
     viewerURL = URL.createObjectURL(rec.blob);
     const inp = rec.input || {}, m = inp.m || {};
     const desc = r => m[r] ? `${m[r].name ? m[r].name + '：' : ''}${m[r].desc || '（无描述）'}` : '';
-    const ppl = rec.mode === 'duo' ? `char  ${desc('char')}\nuser  ${desc('user')}${m.interaction ? '\n互动 ' + m.interaction : ''}` : desc(rec.mode);
+    const ppl = rec.mode === 'obj' ? (m.subject || '') : rec.mode === 'duo' ? `char  ${desc('char')}\nuser  ${desc('user')}${m.interaction ? '\n互动 ' + m.interaction : ''}` : desc(rec.mode);
     v.innerHTML = `
       <div class="vw-h"><button class="xbtn" data-vx>✕</button><b style="font-size:15px">${MODE[rec.mode]} · ${ENG[rec.engine]}</b><span style="width:34px"></span></div>
       <div class="vw-b">
@@ -596,9 +606,10 @@ async function openViewer(id) {
         <div class="meta">
           <div class="mr"><span>时间</span><div>${fmtTime(rec.time)}</div></div>
           <div class="mr"><span>来源</span><div>${ENG[rec.engine]} · ${MODE[rec.mode]} 相册</div></div>
+          ${(inp.style === 'chibi' || inp.frame === 'body') ? `<div class="mr"><span>画风</span><div>${[inp.style === 'chibi' ? 'Q版' : '', inp.frame === 'body' && rec.mode !== 'obj' ? '不露脸' : ''].filter(Boolean).join('，')}</div></div>` : ''}
           <div class="mr"><span>模型</span><div>${esc(rec.model)}</div></div>
           <div class="mr"><span>尺寸</span><div>${rec.w} × ${rec.h}</div></div>
-          <div class="mr"><span>人物</span><div>${esc(ppl)}</div></div>
+          <div class="mr"><span>${rec.mode === 'obj' ? '内容' : '人物'}</span><div>${esc(ppl)}</div></div>
           ${m.scene ? `<div class="mr"><span>场景</span><div>${esc(m.scene)}</div></div>` : ''}
           <div class="mr"><span>正面</span><div>${esc(rec.pos)}</div></div>
           <div class="mr"><span>负面</span><div>${esc(rec.neg || '（无）')}</div></div>
@@ -641,7 +652,7 @@ async function openViewer(id) {
             const snap = JSON.parse(JSON.stringify(rec.input));
             S.engine = rec.engine; DB.kvSet('engine', rec.engine);
             closeViewer(); go('gen');
-            generate({ engine: rec.engine, draft: { mode: snap.mode, pos: snap.pos, neg: snap.neg, modes: { [snap.mode]: snap.m } } });
+            generate({ engine: rec.engine, draft: { mode: snap.mode, pos: snap.pos, neg: snap.neg, style: snap.style || 'normal', frame: snap.frame || 'normal', modes: { [snap.mode]: snap.m } } });
         } else if (a === 'del') {
             if (!(await confirmBox('删除这张图？删除后找不回来。', '删除'))) return;
             await DB.del('images', rec.id);

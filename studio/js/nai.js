@@ -1,7 +1,7 @@
 // NAI 生图模块（独立：自己的 API、模型、参数、提示词处理）
 // 提示词按 tag 处理，双人走 V4 多角色（char_captions），锁脸走 Precise Reference
 import { request, GenError, blobToB64, loadImage, sniffType, joinTags } from './util.js';
-import { readImageResponse, readChatResponse, gptTest } from './gpt.js?v=6';
+import { readImageResponse, readChatResponse, gptTest } from './gpt.js?v=7';
 
 export const NAI_DEFAULTS = {
     base: 'https://image.novelai.net',
@@ -45,7 +45,10 @@ export async function prepRef(blob) {
 export function buildNaiPrompt(job) {
     const { mode, char, user, scene, interaction, pos, neg, swap } = job;
     const chars = [];
-    if (mode === 'duo') {
+    const body = job.frame === 'body' && mode !== 'obj', chibi = job.style === 'chibi';
+    if (mode === 'obj') {
+        // 美食 / 物品：没有角色段，主体直接进 base
+    } else if (mode === 'duo') {
         const L = { x: 0.3, y: 0.5 }, R = { x: 0.7, y: 0.5 };
         chars.push({ role: 'char', caption: joinTags(char.desc), center: swap ? R : L });
         chars.push({ role: 'user', caption: joinTags(user.desc), center: swap ? L : R });
@@ -53,9 +56,13 @@ export function buildNaiPrompt(job) {
         const p = mode === 'char' ? char : user;
         chars.push({ role: mode, caption: joinTags(p.desc), center: { x: 0.5, y: 0.5 } });
     }
-    const base = joinTags(pos, mode === 'duo' ? interaction : '', scene);
+    const base = joinTags(
+        chibi ? 'chibi, super deformed' : '',
+        mode === 'obj' ? joinTags('no humans', job.subject) : '',
+        body ? 'head out of frame, faceless, body focus' : '',
+        pos, mode === 'duo' ? interaction : '', scene);
     const flat = joinTags(base, ...chars.map(c => c.caption)); // 给 V3 / 记录用
-    return { base, chars, flat, neg: joinTags(neg) };
+    return { base, chars, flat, neg: joinTags(body ? 'face, eyes' : '', mode === 'obj' ? '1girl, 1boy, person' : '', neg) };
 }
 
 async function unzipFirst(buf) {

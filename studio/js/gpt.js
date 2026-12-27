@@ -21,6 +21,7 @@ const nm = (p, def) => (p?.name || '').trim() || def;
 export function buildGptPrompt(job) {
     const L = [];
     const { mode, char, user, scene, interaction, pos, neg } = job;
+    const body = job.frame === 'body', chibi = job.style === 'chibi';
     const refList = [];
     const person = (p, role, def) => {
         const name = nm(p, def);
@@ -30,11 +31,16 @@ export function buildGptPrompt(job) {
             refList.push(name);
             const idx = refList.length;
             const how = p.strength >= 0.75 ? 'Match it exactly' : p.strength >= 0.4 ? 'Keep it clearly recognisable' : 'Use it as a loose guide';
-            s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s face and facial features (face shape, eyes, nose, mouth, skin tone, hairstyle, hair colour) from reference image ${idx}. ${how}.`);
+            if (body) s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s body type, skin tone, hair colour and outfit consistent with reference image ${idx}, but do not show the face.`);
+            else s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s face and facial features (face shape, eyes, nose, mouth, skin tone, hairstyle, hair colour) from reference image ${idx}. ${how}.`);
         }
         return s.join(' ');
     };
-    if (mode === 'duo') {
+    if (mode === 'obj') {
+        // 美食 / 物品：不画人
+        L.push(`An image of: ${(job.subject || '').trim() || 'the subject described below'}.`);
+        L.push('Do not include any people, faces or hands unless the description asks for them.');
+    } else if (mode === 'duo') {
         const a = nm(char, 'CHAR'), b = nm(user, 'USER');
         L.push(`An illustration of exactly two people together: ${a} (CHAR) and ${b} (USER).`);
         L.push(person(char, 'CHAR', 'CHAR'));
@@ -47,6 +53,10 @@ export function buildGptPrompt(job) {
         L.push(`An illustration of one person: ${nm(p, role)}.`);
         L.push(person(p, role, role));
     }
+    if (chibi) L.push(mode === 'obj'
+        ? 'Art style: cute Q-version (chibi) illustration, rounded simplified shapes, soft colours, kawaii.'
+        : 'Art style: Q-version chibi, super-deformed proportions about 2 to 3 heads tall, big head, small rounded body, short limbs, cute simplified features. Keep each person recognisable.');
+    if (body && mode !== 'obj') L.push('Framing: show only the body; the face must not be visible. Crop the head out of frame at the lips or neck (or turn the face away). Never draw eyes.');
     if (scene?.trim()) L.push(`Scene: ${scene.trim()}`);
     if (pos?.trim()) L.push(`Details: ${pos.trim()}`);
     if (neg?.trim()) L.push(`Avoid: ${neg.trim()}`);
