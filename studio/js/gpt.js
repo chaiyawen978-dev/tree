@@ -42,8 +42,8 @@ export function buildGptPrompt(job) {
         if (p.lock && p.hasRef) {
             refList.push(name);
             const idx = refList.length;
-            const how = p.strength >= 0.75 ? 'Match it exactly' : p.strength >= 0.4 ? 'Keep it clearly recognisable' : 'Use it as a loose guide';
-            if (body) s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s body type, skin tone, hair colour and outfit consistent with reference image ${idx}, but do not show the face.`);
+            const how = p.strength >= 0.75 ? 'Match the face exactly' : p.strength >= 0.4 ? 'Keep the face clearly recognisable' : 'Use the face as a loose guide';
+            if (body) s.push(`Reference image ${idx} shows ${name} (${role}). Keep only ${name}'s body type, skin tone and hair colour from reference image ${idx}, and do not show the face. Do NOT copy the clothing in reference image ${idx}: dress ${name} in a new outfit taken from the description and scene.`);
             else s.push(`Reference image ${idx} shows ${name} (${role}). Keep ${name}'s face and facial features (face shape, eyes, nose, mouth, skin tone, hairstyle, hair colour) from reference image ${idx}. ${how}. Use reference image ${idx} ONLY for the face: do NOT copy its clothing, pose, hand position, camera angle, background or composition. Take those from the description and scene; if they are not described, give ${name} a new outfit and a new natural pose that differ from the reference.`);
         }
         return s.join(' ');
@@ -72,6 +72,8 @@ export function buildGptPrompt(job) {
     if (scene?.trim()) L.push(`Scene: ${scene.trim()}`);
     if (pos?.trim()) L.push(`Details: ${pos.trim()}`);
     if (neg?.trim()) L.push(`Avoid: ${neg.trim()}`);
+    // 锁了参考图时，衣服常被照抄：最后再强调一次，写了的衣服说了算
+    if (refList.length) L.push(`IMPORTANT, clothing: the reference image${refList.length > 1 ? 's are' : ' is'} for identity only. Every piece of clothing (coat, jacket, top, dress, accessories) must follow the written description, scene and details above, even when it is different from what the reference shows. Do not reuse the reference outfit or its colours. Redraw the whole image from scratch; do not edit the reference photo.`);
     return L.filter(Boolean).join('\n');
 }
 
