@@ -657,3 +657,19 @@ html[data-skin=magazine] #viewer .vw-img{border-radius:0!important;padding:0!imp
 html[data-skin=magazine] #viewer .vw-h b{font-family:var(--serif);font-weight:900!important}
 html[data-skin=magazine] #viewer .vw-f{border-radius:0!important;margin:0!important;background:var(--ink)!important}
 html[data-skin=magazine] #toast{border-radius:0!important}
+
+/* v63 修：钉在顶上的分段（相册 char/user… 等）两边贴边、杂志版透明能看到底下的图 */
+html:not([data-theme=dark]) .page>.seg:not(.sec){border:0!important;border-radius:0!important;background:#fff!important}
+html[data-skin=magazine] .page>.seg:not(.sec){background:var(--bg)!important;padding-left:20px!important;padding-right:20px!important;border-bottom:0!important;box-shadow:inset 0 -1px 0 var(--ink)!important}
+html[data-skin=magazine] .page>.chips{background:var(--bg)!important}
+html[data-skin=magazine] .pin-wrap{background:var(--bg)!important}
+/* 大图页底栏跟着风格走：拍立得=白色小胶囊，杂志=白底通栏+上黑线 */
+html:not([data-theme=dark]) #viewer .vw-f{background:#fff!important;border:1px solid #e6e6e6!important;box-shadow:0 4px 16px rgba(0,0,0,.06)!important}
+html:not([data-theme=dark]) #viewer .vw-f button{color:#8e8e93!important}
+html:not([data-theme=dark]) #viewer .vw-f button i{color:#111!important}
+html:not([data-theme=dark]) #viewer .vw-f button.dng,html:not([data-theme=dark]) #viewer .vw-f button.dng i{color:var(--red)!important}
+html[data-skin=magazine] #viewer .vw-f{background:var(--bg)!important;border:0!important;border-top:1px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:4px 6px calc(4px + var(--safe-b))!important}
+html[data-skin=magazine] #viewer .vw-f button{color:var(--sub)!important}
+html[data-skin=magazine] #viewer .vw-f button i{color:var(--ink)!important}
+html[data-skin=magazine] #viewer .vw-f button.dng,html[data-skin=magazine] #viewer .vw-f button.dng i{color:var(--red)!important}
+html[data-skin=magazine] #viewer .xbtn{border-radius:50%!important;border:1px solid var(--ink)!important}
