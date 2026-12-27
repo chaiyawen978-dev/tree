@@ -5,6 +5,7 @@ import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
 import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=6';
 import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
 import { makeZip, readZip, saveBlob } from './zip.js?v=1';
+import { SOUNDS, playSound, setCustomSound, hasCustomSound, keepAudioAlive, keepAwake, wakeSupported, sleep } from './more.js?v=1';
 import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -32,7 +33,16 @@ const S = {
     pEngine: 'gpt', pCat: '全部', pSel: null,             // 预设页
     aMode: 'char', aSrc: 'all',                           // 相册页
     busy: false, ctl: null, t0: 0, last: null,            // 生成状态
+    opt: null, apis: [], hist: { gpt: [], nai: [] },       // 常用功能：提醒/重试、接口预设、最近提示词
 };
+// 常用功能的默认值：出图响铃、生成时不息屏、失败自动重试
+const OPT_DEFAULTS = { snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5 };
+S.opt = { ...OPT_DEFAULTS };
+const saveOpt = () => DB.kvSet('opt', S.opt).catch(e => toast('保存失败：' + e.message));
+const saveApis = () => DB.kvSet('apis', S.apis).catch(e => toast('保存失败：' + e.message));
+const saveHist = () => DB.kvSet('hist', S.hist).catch(() => { });
+// 接口预设只存「连接」这几项，生图参数不动
+const API_KEYS = { gpt: ['base', 'key', 'model', 'mode'], nai: ['base', 'key', 'model', 'fmt'] };
 const urlCache = new Map(); // id -> objectURL
 
 /* ---------------- 持久化 ---------------- */
@@ -51,6 +61,10 @@ async function boot() {
         S.bkKey = await DB.kvGet('bkKey', true);
         S.presets = await DB.all('presets');
         S.images = (await DB.all('images')).map(stripBlob);
+        S.opt = { ...OPT_DEFAULTS, ...(await DB.kvGet('opt', {})) };
+        S.apis = await DB.kvGet('apis', []);
+        S.hist = merge({ gpt: [], nai: [] }, await DB.kvGet('hist'));
+        setCustomSound(await DB.kvGet('sndCustom', null));
     } catch (e) { toast('本地数据库打不开：' + e.message, 5000); }
     bindNav();
     renderAll();
@@ -182,7 +196,7 @@ function renderGen() {
     }
     const last = S.last && S.last.engine === eng ? S.last : null;
     let res = '';
-    if (S.busy && S.busyEngine === eng) res = `<div class="card result" data-sec="res"><div class="pending">正在生成${S.need > 1 ? ` 第 ${Math.min(S.got + 1, S.need)} / ${S.need} 张` : ''}，可以先去别的页面</div></div>`;
+    if (S.busy && S.busyEngine === eng) res = `<div class="card result" data-sec="res"><div class="pending">正在生成${S.need > 1 ? ` 第 ${Math.min(S.got + 1, S.need)} / ${S.need} 张` : ''}${S.retryMsg ? `<br>${esc(S.retryMsg)}` : ''}，可以先去别的页面</div></div>`;
     else if (last?.error) res = `<div class="card" data-sec="res"><div class="err"><b>${esc(last.error.message)}</b>${last.error.detail ? `<pre>${esc(last.error.detail)}</pre>` : ''}</div>${last.error.retry ? '<div class="pact"><button class="pri" data-act="gen">重试</button></div>' : ''}</div>`;
     else if (last?.recs?.length) res = `<div class="card result" data-sec="res">
         <div class="rs">${last.recs.map((r, i) => `<div class="ri"><img src="${thumbURL(r)}" data-open="${r.id}" alt="">${last.recs.length > 1 ? `<button class="rx" data-act="dropRes" data-id="${r.id}">✕</button><span class="rn">${i + 1}/${last.recs.length}</span>` : ''}</div>`).join('')}</div>
@@ -193,7 +207,7 @@ function renderGen() {
     if (res) secs.push(['res', '结果']);
     if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
-      <div class="hd"><div><h1>生图</h1><div class="hd-sub">${ENG[eng]} · ${esc(S.cfg[eng].model)}</div></div>
+      <div class="hd"><div><h1>生图</h1><button class="hd-sub hd-api" data-act="apiSwitch">${esc(apiLabel(eng))} ⌄</button></div>
       <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
       <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}</div>
       ${secTabs('gsec', secs, S.gsec)}
@@ -204,7 +218,7 @@ function renderGen() {
         <textarea class="ta sm" placeholder="${sceneph}" data-f="scene">${esc(m.scene)}</textarea>
       </div>
       <div class="card" data-sec="prompt">
-        <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><button class="lnk" data-act="pickPreset">从预设添加</button></div>
+        <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><span class="row" style="gap:14px"><button class="lnk" data-act="hist">最近用过</button><button class="lnk" data-act="pickPreset">从预设添加</button></span></div>
         <div class="lbl">正面提示词</div>
         <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
         <div class="lbl">负面提示词</div>
@@ -247,6 +261,8 @@ function bindGen() {
             M()[role] = { ...JSON.parse(JSON.stringify(src)) }; saveDraft(); renderGen(); toast(`已带入单人 ${role} 的参考图和描述`);
         }
         else if (act === 'pickPreset') pickPreset();
+        else if (act === 'hist') pickHist();
+        else if (act === 'apiSwitch') switchApi(S.engine);
         else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: d.neg, cat: '其他', name: '' }); }
         else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？`, '清空')) { D().pos = ''; D().neg = ''; saveDraft(); renderGen(); } }
     });
@@ -287,8 +303,11 @@ async function generate(override) {
     const cfg = { ...S.cfg[eng] };
     if (!cfg.key) { S.last = { engine: eng, error: new GenError(`还没填 ${ENG[eng]} 的 ${eng === 'gpt' ? 'API Key' : 'Token'}`, '去「设置」页填好再来', false) }; if (S.tab === 'gen') renderGen(); return; }
 
+    if (!override) pushHist(eng, d.pos, d.neg);
     S.busy = true; S.gsec = 'res'; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now();
-    S.last = null;
+    S.last = null; S.retryMsg = '';
+    if (S.opt.wake) keepAwake(true);
+    if (S.opt.snd) keepAudioAlive(true);
     if (S.tab === 'gen') renderGen();
     const tick = setInterval(() => { const s = $('#gen-sec'); if (s) s.textContent = `${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消`; }, 1000);
     try {
@@ -326,10 +345,23 @@ async function generate(override) {
             S.last.recs.push(stripBlob(rec)); S.got++;
             if (S.tab === 'gen') renderGen();
         };
-        const one = i => {
+        const one = async i => {
             const c = { ...cfg };
             if (eng === 'nai' && i > 0 && String(c.seed).trim() !== '') c.seed = ((+c.seed >>> 0) + i) >>> 0;   // 固定种子时每张 +1，不然几张一模一样
-            return ENGINES[eng].gen(job, c, S.ctl.signal);
+            const tries = S.opt.retry ? Math.max(0, Math.min(5, +S.opt.retryN || 0)) : 0;
+            for (let k = 0; ; k++) {
+                try { const out = await ENGINES[eng].gen(job, c, S.ctl.signal); S.retryMsg = ''; return out; }
+                catch (e) {
+                    // 取消、Key 错、余额不足、参数错这类重试也没用，直接报错
+                    const canRetry = e instanceof GenError && e.retry && !/已取消|（402）/.test(e.message);
+                    if (S.ctl.signal.aborted || !canRetry || k >= tries) throw e;
+                    S.retryMsg = `${e.message}，${S.opt.retryWait} 秒后第 ${k + 1} 次重试`;
+                    if (S.tab === 'gen') renderGen();
+                    try { await sleep((+S.opt.retryWait || 0) * 1000, S.ctl.signal); } catch (x) { throw new GenError('已取消', '', true); }
+                    S.retryMsg = `正在第 ${k + 1} 次重试`;
+                    if (S.tab === 'gen') renderGen();
+                }
+            }
         };
         let lastErr = null;
         if (eng === 'gpt') {   // GPT 同时发
@@ -350,7 +382,14 @@ async function generate(override) {
         S.last = { engine: eng, error: err };
     } finally {
         clearInterval(tick);
-        S.busy = false; S.ctl = null;
+        const aborted = S.ctl?.signal.aborted;
+        S.busy = false; S.ctl = null; S.retryMsg = '';
+        keepAwake(false);
+        if (S.opt.snd && !aborted) {
+            const ok = !!S.last?.recs?.length;
+            if (ok || S.opt.sndFail) playSound(S.opt.sndKey, S.opt.vol, !ok);
+        }
+        setTimeout(() => keepAudioAlive(false), 2500);
         if (S.tab === 'gen') renderGen();
         else if (S.tab === 'album') renderAlbum();
     }
@@ -625,8 +664,9 @@ async function renderSet() {
     const g = S.cfg.gpt, n = S.cfg.nai;
     pg.innerHTML = `
       <div class="hd"><div><h1>设置</h1><div class="hd-sub">GPT 和 NAI 分开设置，互不影响</div></div></div>
-      ${secTabs('ssec', [['gpt', 'GPT'], ['nai', 'NAI'], ['store', '存储']], S.ssec || 'gpt')}
+      ${secTabs('ssec', [['gpt', 'GPT'], ['nai', 'NAI'], ['more', '常用'], ['store', '存储']], S.ssec || 'gpt')}
       <div class="card" data-sec="gpt">
+        ${apiBlock('gpt')}
         <div class="sub">连接</div>
         ${fld('gpt', 'base', '接口地址（官方或中转，到 /v1 为止）')}
         <div class="lbl">API Key <button class="lnk" data-eye="gpt">显示</button></div><input class="inp" data-c="gpt.key" type="password" value="${esc(g.key)}" autocomplete="off">
@@ -638,6 +678,7 @@ async function renderSet() {
         <div class="grid2"><div>${selF('gpt', 'background', '背景', [['auto', '自动'], ['opaque', '不透明'], ['transparent', '透明']])}</div><div>${fld('gpt', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}</div></div>
       </div>
       <div class="card" data-sec="nai">
+        ${apiBlock('nai')}
         <div class="sub">连接</div>
         ${fld('nai', 'base', '接口地址')}
         <div class="lbl">Token <button class="lnk" data-eye="nai">显示</button></div><input class="inp" data-c="nai.key" type="password" value="${esc(n.key)}" autocomplete="off">
@@ -654,6 +695,7 @@ async function renderSet() {
         ${fld('nai', 'timeout', '超时（秒）', 'number', 'min="30" max="900"')}
         <div class="hint">锁脸（Precise Reference）需要 4.5 模型，每张参考图官方额外扣 5 点。</div>
       </div>
+      ${moreBlock()}
       <div class="card" data-sec="store">
         <div class="card-t"><b>存储</b><button class="lnk" data-act="persist">申请永久保存</button></div>
         <div class="bk">
@@ -671,21 +713,50 @@ async function renderSet() {
 }
 function bindSet() {
     const pg = $('.page[data-page=set]');
-    pg.addEventListener('click', e => {
+    pg.addEventListener('click', async e => {
+        const ap = e.target.closest('[data-api]');
+        if (ap) { applyApi(ap.dataset.api); renderSet(); return; }
+        const aa = e.target.closest('[data-apiact]');
+        if (aa) { apiAct(aa.dataset.apiact, aa.dataset.eng); return; }
+        const sk = e.target.closest('[data-sndk]');
+        if (sk) {
+            const k = sk.dataset.sndk;
+            if (k === 'custom' && !hasCustomSound()) { pg.querySelector('[data-sndup]')?.click(); return; }
+            S.opt.sndKey = k; saveOpt(); playSound(k, S.opt.vol); sk.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sk)); return;
+        }
+        if (e.target.closest('[data-act=sndtest]')) { playSound(S.opt.sndKey, S.opt.vol); return; }
+        if (e.target.closest('[data-act=sndfailtest]')) { playSound(S.opt.sndKey, S.opt.vol, true); return; }
+        if (e.target.closest('[data-act=sndrm]')) { if (await confirmBox('删掉我的提示音？')) { await DB.kvSet('sndCustom', null); setCustomSound(null); if (S.opt.sndKey === 'custom') { S.opt.sndKey = 'drop'; saveOpt(); } renderSet(); } return; }
         const sb = e.target.closest('[data-seg=ssec] button'); if (!sb) return;
         S.ssec = sb.dataset.v; sb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sb)); applySec(pg, S.ssec); pg.scrollTop = 0;
     });
     let cfgT;
     pg.addEventListener('input', e => {
-        const t = e.target, c = t.dataset.c; if (!c || t.type === 'checkbox' || t.tagName === 'SELECT') return;
+        const t = e.target;
+        if (t.dataset.o === 'vol') { S.opt.vol = +t.value; t.parentNode.querySelector('em').textContent = Math.round(t.value * 100); clearTimeout(cfgT); cfgT = setTimeout(saveOpt, 300); return; }
+        const c = t.dataset.c; if (!c || t.type === 'checkbox' || t.tagName === 'SELECT') return;
         const [eng, k] = c.split('.'); let v = t.value;
         if (t.type === 'number' && v !== '') v = +v;
         if (k === 'base' || k === 'key' || k === 'model') v = String(v).trim();
         S.cfg[eng][k] = v; clearTimeout(cfgT); cfgT = setTimeout(saveCfg, 400);
     });
-    pg.addEventListener('change', e => {
+    pg.addEventListener('change', async e => {
         const t = e.target;
         if (t.dataset.bkkey !== undefined) { S.bkKey = t.checked; DB.kvSet('bkKey', t.checked); return; }
+        if (t.dataset.o) {
+            const k = t.dataset.o; if (k === 'vol') { saveOpt(); playSound(S.opt.sndKey, S.opt.vol); return; }
+            S.opt[k] = t.type === 'checkbox' ? t.checked : +t.value; saveOpt(); toast('已保存');
+            if (t.type === 'checkbox') renderSet();
+            return;
+        }
+        if (t.dataset.sndup !== undefined) {
+            const f = t.files && t.files[0]; t.value = ''; if (!f) return;
+            if (!f.type.startsWith('audio/')) return toast('请选择音频文件');
+            if (f.size > 1.5 * 1024 * 1024) return toast('提示音太大了，换一个 1.5MB 以内的短音频', 3500);
+            const u = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(f); }).catch(() => null);
+            if (!u) return toast('读不了这个文件');
+            await DB.kvSet('sndCustom', u); setCustomSound(u); S.opt.sndKey = 'custom'; saveOpt(); playSound('custom', S.opt.vol); renderSet(); return;
+        }
         if (t.dataset.restore !== undefined) { const f = t.files && t.files[0]; t.value = ''; if (f) doRestore(f); return; }
         if (t.dataset.nsize !== undefined) { const [w, h] = t.value.split('x').map(Number); S.cfg.nai.width = w; S.cfg.nai.height = h; saveCfg(); toast('已保存'); return; }
         const c = t.dataset.c; if (!c) return;
@@ -776,7 +847,9 @@ async function doBackup() {
         }
         const cfg = JSON.parse(JSON.stringify(S.cfg));
         if (S.bkKey === false) { cfg.gpt.key = ''; cfg.nai.key = ''; }
-        const data = { app: 'Pictoria', ver: 1, time: Date.now(), cfg, draft: S.draft, cats: S.cats, engine: S.engine, presets: await DB.all('presets'), images, refs };
+        const apis = JSON.parse(JSON.stringify(S.apis));
+        if (S.bkKey === false) apis.forEach(a => { a.key = ''; });
+        const data = { app: 'Pictoria', ver: 1, time: Date.now(), cfg, draft: S.draft, cats: S.cats, engine: S.engine, presets: await DB.all('presets'), images, refs, opt: S.opt, apis, hist: S.hist };
         files.unshift({ name: 'backup.json', data: JSON.stringify(data) });
         saveBlob(await makeZip(files), `Pictoria备份_${stamp(Date.now())}_${images.length}张.zip`);
         toast(`备份好了：${images.length} 张图、${data.presets.length} 个预设`, 3500);
@@ -812,11 +885,140 @@ async function doRestore(file) {
         }
         if (data.draft) { S.draft = merge({ gpt: draftDefault(), nai: draftDefault() }, data.draft); await DB.kvSet('draft', S.draft); }
         if (data.cats) { S.cats = merge(S.cats, data.cats); await DB.kvSet('cats', S.cats); }
+        if (data.opt) { S.opt = { ...OPT_DEFAULTS, ...data.opt }; await DB.kvSet('opt', S.opt); }
+        if (Array.isArray(data.apis)) {   // 接口预设按 id 合并；备份没带 Key 的保留现在的
+            for (const a of data.apis) { const old = S.apis.find(x => x.id === a.id); if (old) { if (!a.key) a.key = old.key; Object.assign(old, a); } else S.apis.push(a); }
+            await DB.kvSet('apis', S.apis);
+        }
+        if (data.hist) { for (const e of ['gpt', 'nai']) { for (const h of (data.hist[e] || [])) pushHist(e, h.pos, h.neg, h.t, true); } saveHist(); }
         S.presets = await DB.all('presets');
         S.images = (await DB.all('images')).map(stripBlob);
         toast(`导入完成：${n} 张图、${p} 个预设`, 3500);
         renderPage(S.tab);
     } catch (e) { toast('导入到一半出错：' + e.message, 5000); }
+}
+
+/* =================================================================
+   常用功能：接口预设、最近提示词、提醒与重试
+   ================================================================= */
+function apiLabel(eng) {
+    const a = S.apis.find(x => x.id === S.cfg[eng].apiId && x.engine === eng);
+    return `${ENG[eng]}  ${a ? a.name : (S.cfg[eng].model || '未设置')}`;
+}
+function apisOf(eng) { return S.apis.filter(a => a.engine === eng); }
+function apiBlock(eng) {
+    const list = apisOf(eng), cur = S.cfg[eng].apiId;
+    return `<div class="sub">接口预设</div>
+      ${list.length ? `<div class="seg apis">${list.map(a => `<button class="${a.id === cur ? 'on' : ''}" data-api="${a.id}">${esc(a.name)}</button>`).join('')}</div>`
+        : '<div class="hint" style="margin:6px 0 10px">把下面的地址、Key、模型存成预设，起个名字，以后点一下就切换。</div>'}
+      <div class="pact apiact"><button class="pri" data-apiact="new" data-eng="${eng}">存为新预设</button>${list.some(a => a.id === cur) ? `<button data-apiact="save" data-eng="${eng}">更新当前预设</button><button data-apiact="rename" data-eng="${eng}">改名</button><button class="dng" data-apiact="del" data-eng="${eng}">删除</button>` : ''}</div>`;
+}
+function applyApi(id) {
+    const a = S.apis.find(x => x.id === id); if (!a) return;
+    for (const k of API_KEYS[a.engine]) if (a[k] !== undefined) S.cfg[a.engine][k] = a[k];
+    S.cfg[a.engine].apiId = a.id; saveCfg();
+    S.tres = S.tres || {}; delete S.tres[a.engine];
+    toast('已切换到 ' + a.name);
+}
+function askName(title, val = '') {
+    return new Promise(res => {
+        let done = false;
+        openSheet(title, `<input class="inp" id="nm-in" maxlength="20" placeholder="比如：官方、某某中转" value="${esc(val)}"><div class="pact" style="border-top:0"><button class="pri" id="nm-ok">保存</button></div>`, sh => {
+            const i = sh.querySelector('#nm-in'); setTimeout(() => i.focus(), 250);
+            const ok = () => { const v = i.value.trim(); if (!v) return toast('名字不能为空'); done = true; closeSheet(); res(v); };
+            sh.querySelector('#nm-ok').onclick = ok;
+            i.onkeydown = e => { if (e.key === 'Enter') ok(); };
+        });
+        const iv = setInterval(() => { if (!$('#sheet')?.classList.contains('show')) { clearInterval(iv); if (!done) res(null); } }, 300);
+    });
+}
+function readConn(eng) {   // 先把还没失焦的输入框存进去
+    const pg = $('.page[data-page=set]');
+    pg?.querySelectorAll(`[data-c^="${eng}."]`).forEach(i => {
+        const k = i.dataset.c.split('.')[1]; if (!API_KEYS[eng].includes(k)) return;
+        S.cfg[eng][k] = String(i.value).trim();
+    });
+}
+async function apiAct(act, eng) {
+    readConn(eng);
+    const cur = S.apis.find(x => x.id === S.cfg[eng].apiId && x.engine === eng);
+    if (act === 'new') {
+        const name = await askName(`存为 ${ENG[eng]} 接口预设`); if (!name) return;
+        if (apisOf(eng).some(a => a.name === name)) return toast('已经有叫「' + name + '」的预设了');
+        const a = { id: uid(), engine: eng, name };
+        for (const k of API_KEYS[eng]) a[k] = S.cfg[eng][k];
+        S.apis.push(a); S.cfg[eng].apiId = a.id; saveApis(); saveCfg(); toast('已存为「' + name + '」');
+    } else if (act === 'save' && cur) {
+        for (const k of API_KEYS[eng]) cur[k] = S.cfg[eng][k];
+        saveApis(); toast('「' + cur.name + '」已更新');
+    } else if (act === 'rename' && cur) {
+        const name = await askName('改名', cur.name); if (!name) return;
+        cur.name = name; saveApis();
+    } else if (act === 'del' && cur) {
+        if (!(await confirmBox(`删除接口预设「${cur.name}」？现在填着的地址和 Key 不会清空。`, '删除'))) return;
+        S.apis = S.apis.filter(x => x !== cur); S.cfg[eng].apiId = ''; saveApis(); saveCfg();
+    }
+    renderSet();
+}
+function switchApi(eng) {
+    const list = apisOf(eng), cur = S.cfg[eng].apiId;
+    if (!list.length) { toast('还没有接口预设，去「设置」里存一个', 3000); S.ssec = eng; go('set'); return; }
+    openSheet(`切换 ${ENG[eng]} 接口`, list.map(a => `<div class="opt" data-sw="${a.id}"><div class="ot"><b>${esc(a.name)}</b><small>${esc(a.model || '')}${a.base ? '  ' + esc(a.base.replace(/^https?:\/\//, '')) : ''}</small></div><span class="lnk" style="color:var(--ink)">${a.id === cur ? '当前' : ''}</span></div>`).join(''), sh => {
+        sh.querySelector('.sh-b').onclick = e => { const o = e.target.closest('[data-sw]'); if (!o) return; applyApi(o.dataset.sw); closeSheet(); renderGen(); };
+    });
+}
+
+function pushHist(eng, pos, neg, t, silent) {
+    pos = String(pos || '').trim(); neg = String(neg || '').trim();
+    if (!pos && !neg) return;
+    const h = S.hist[eng] = (S.hist[eng] || []).filter(x => !(x.pos === pos && x.neg === neg));
+    h.unshift({ pos, neg, t: t || Date.now() });
+    h.sort((a, b) => b.t - a.t); h.length = Math.min(h.length, 30);
+    if (!silent) saveHist();
+}
+function pickHist() {
+    const eng = S.engine;
+    const draw = () => {
+        const h = S.hist[eng] || [];
+        return h.length ? h.map((x, i) => `<div class="opt hist" data-hi="${i}"><div class="ot"><b class="ht">${esc(x.pos || '（没有正面）')}</b>${x.neg ? `<small>负面：${esc(x.neg)}</small>` : ''}<small>${fmtTime(x.t)}</small></div><button class="xbtn" data-hx="${i}">✕</button></div>`).join('')
+            + '<div class="pact" style="border-top:0"><button class="dng" data-hclr>清空全部</button></div>'
+            : '<div class="empty">还没有记录<br>每次点「生成」会自动记下当时的提示词</div>';
+    };
+    openSheet(`最近用过 ${ENG[eng]}`, `<div id="h-list">${draw()}</div>`, sh => {
+        sh.querySelector('.sh-b').onclick = async e => {
+            const x = e.target.closest('[data-hx]');
+            if (x) { S.hist[eng].splice(+x.dataset.hx, 1); saveHist(); sh.querySelector('#h-list').innerHTML = draw(); return; }
+            if (e.target.closest('[data-hclr]')) { if (await confirmBox(`清空 ${ENG[eng]} 的最近提示词记录？`, '清空')) { S.hist[eng] = []; saveHist(); } pickHist(); return; }
+            const o = e.target.closest('[data-hi]'); if (!o) return;
+            const it = S.hist[eng][+o.dataset.hi];
+            const d = D();
+            if ((d.pos.trim() || d.neg.trim()) && !(d.pos === it.pos && d.neg === it.neg) && !(await confirmBox('用这条替换现在的正面和负面提示词？', '替换', false))) return;
+            d.pos = it.pos; d.neg = it.neg; saveDraft(); closeSheet(); S.gsec = 'prompt'; renderGen(); toast('已填回提示词');
+        };
+    });
+}
+
+function moreBlock() {
+    const o = S.opt, chip = (k, t) => `<button class="${o.sndKey === k ? 'on' : ''}" data-sndk="${k}">${t}</button>`;
+    return `<div class="card" data-sec="more">
+        <div class="sub">出图提示音</div>
+        <div class="line"><span>出图时响铃</span><label class="sw"><input type="checkbox" data-o="snd" ${o.snd ? 'checked' : ''}><i></i></label></div>
+        ${o.snd ? `<div class="lbl">铃声（点一下试听）</div>
+        <div class="seg snds">${Object.entries(SOUNDS).map(([k, v]) => chip(k, v[0])).join('')}${chip('custom', hasCustomSound() ? '我的铃声' : '＋ 上传')}</div>
+        <input type="file" accept="audio/*" data-sndup hidden>
+        ${hasCustomSound() ? '<div class="pact" style="border-top:0;padding-top:0;margin-top:2px"><button data-act="sndup2" onclick="this.closest(\'.card\').querySelector(\'[data-sndup]\').click()">换一个我的铃声</button><button class="dng" data-act="sndrm">删掉我的铃声</button></div>' : ''}
+        <div class="rng" style="margin-top:10px"><span>音量</span><input type="range" min="0.05" max="1" step="0.05" value="${o.vol}" data-o="vol"><em>${Math.round(o.vol * 100)}</em></div>
+        <div class="line" style="margin-top:6px"><span>失败时也响（低一点的声音）</span><label class="sw"><input type="checkbox" data-o="sndFail" ${o.sndFail ? 'checked' : ''}><i></i></label></div>
+        <div class="hint">手机要先在页面上点过一下才能出声。生成中切去别的 App 也会尽量响，但有的手机会把后台网页的声音掐掉。</div>` : ''}
+        <div class="sub">生成时不息屏</div>
+        <div class="line"><span>生成期间屏幕保持常亮</span><label class="sw"><input type="checkbox" data-o="wake" ${o.wake ? 'checked' : ''}><i></i></label></div>
+        <div class="hint">${wakeSupported() ? '出完图或取消后自动恢复正常息屏。' : '这个浏览器不支持保持常亮，开着也没效果。'}</div>
+        <div class="sub">失败自动重试</div>
+        <div class="line"><span>超时、网络断、服务器出错时自动重试</span><label class="sw"><input type="checkbox" data-o="retry" ${o.retry ? 'checked' : ''}><i></i></label></div>
+        ${o.retry ? `<div class="grid2"><div><div class="lbl">最多重试</div><select class="sel" data-o="retryN">${[1, 2, 3, 5].map(n => `<option value="${n}" ${+o.retryN === n ? 'selected' : ''}>${n} 次</option>`).join('')}</select></div>
+          <div><div class="lbl">每次间隔</div><select class="sel" data-o="retryWait">${[2, 5, 10, 20].map(n => `<option value="${n}" ${+o.retryWait === n ? 'selected' : ''}>${n} 秒</option>`).join('')}</select></div></div>
+        <div class="hint">Key 不对、余额不足、参数被拒、你自己点了取消，这些不会重试。</div>` : ''}
+      </div>`;
 }
 
 /* =================================================================
