@@ -87,7 +87,7 @@ function goFull() {
     if (document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches || !d.requestFullscreen) return;
     d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }
-document.addEventListener('click', goFull, true);
+// 浏览器里调全屏会每次弹「从顶部拖动退出全屏」提示，所以不在浏览器里调；装到桌面后由 manifest 直接全屏
 // 描述框跟着字数自动变高
 function fitTA(t) { if (!t || t.tagName !== 'TEXTAREA' || !t.offsetParent) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, window.innerHeight * 0.55) + 'px'; }
 document.addEventListener('input', e => fitTA(e.target), true);
