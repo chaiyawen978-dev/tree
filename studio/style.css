@@ -535,3 +535,6 @@ html[data-theme=dark] .ta:focus{box-shadow:0 0 0 1.5px #3a3a3e!important;outline
 /* 全屏时顶部留出刘海安全距离 */
 @media (display-mode: fullscreen){.page{padding-top:16px!important}}
 :fullscreen .page{padding-top:16px!important}
+/* v32 选中的小圆框：阴影会被裁掉一块，改成细边，不要投影 */
+html:not([data-theme=dark]) .seg:not(.eng):not(.mini) button.on,html:not([data-theme=dark]) .chip.on,html:not([data-theme=dark]) .seg .xtra.on{box-shadow:0 0 0 1px #e3e5e8!important}
+html:not([data-theme=dark]) .seg.eng button.on,html:not([data-theme=dark]) .seg.mini button.on{box-shadow:0 1px 3px rgba(20,22,28,.08)!important}
