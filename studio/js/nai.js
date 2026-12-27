@@ -1,0 +1,158 @@
+// NAI 生图模块（独立：自己的 API、模型、参数、提示词处理）
+// 提示词按 tag 处理，双人走 V4 多角色（char_captions），锁脸走 Precise Reference
+import { request, GenError, blobToB64, loadImage, sniffType, joinTags } from './util.js';
+
+export const NAI_DEFAULTS = {
+    base: 'https://image.novelai.net',
+    key: '',
+    model: 'nai-diffusion-4-5-full',
+    width: 832, height: 1216,
+    steps: 28, scale: 5, cfg_rescale: 0,
+    sampler: 'k_euler_ancestral',
+    noise: 'karras',
+    seed: '',               // 空 = 随机
+    ucPreset: 0,
+    qualityToggle: true,
+    refType: 'character',   // character / character&style
+    timeout: 240,
+};
+export const NAI_MODELS = ['nai-diffusion-4-5-full', 'nai-diffusion-4-5-curated', 'nai-diffusion-4-full', 'nai-diffusion-4-curated-preview', 'nai-diffusion-3'];
+export const NAI_SAMPLERS = ['k_euler_ancestral', 'k_euler', 'k_dpmpp_2s_ancestral', 'k_dpmpp_2m_sde', 'k_dpmpp_2m', 'k_dpmpp_sde'];
+export const NAI_NOISE = ['karras', 'exponential', 'polyexponential', 'native'];
+export const NAI_SIZES = [[832, 1216, '竖 832×1216'], [1216, 832, '横 1216×832'], [1024, 1024, '方 1024×1024'], [1024, 1536, '大竖 1024×1536'], [1536, 1024, '大横 1536×1024']];
+
+const isV4 = m => /diffusion-4|diffusion-5/.test(m);
+const supportsRef = m => /4-5|diffusion-5/.test(m);
+
+// 参考图：NAI 只收 1024×1536 / 1536×1024 / 1472×1472 的 PNG，按比例缩放后补黑边
+export async function prepRef(blob) {
+    const { im, url } = await loadImage(blob);
+    const w = im.naturalWidth, h = im.naturalHeight, r = w / h;
+    const [W, H] = r < 0.8 ? [1024, 1536] : r > 1.25 ? [1536, 1024] : [1472, 1472];
+    const k = Math.min(W / w, H / h);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const dw = Math.round(w * k), dh = Math.round(h * k);
+    g.drawImage(im, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+    URL.revokeObjectURL(url);
+    const out = await new Promise(res => c.toBlob(res, 'image/png'));
+    return blobToB64(out);
+}
+
+// 提示词处理：tag 拼接；双人时每人一段 char_caption，场景/互动/正面词进 base_caption
+export function buildNaiPrompt(job) {
+    const { mode, char, user, scene, interaction, pos, neg, swap } = job;
+    const chars = [];
+    if (mode === 'duo') {
+        const L = { x: 0.3, y: 0.5 }, R = { x: 0.7, y: 0.5 };
+        chars.push({ role: 'char', caption: joinTags(char.desc), center: swap ? R : L });
+        chars.push({ role: 'user', caption: joinTags(user.desc), center: swap ? L : R });
+    } else {
+        const p = mode === 'char' ? char : user;
+        chars.push({ role: mode, caption: joinTags(p.desc), center: { x: 0.5, y: 0.5 } });
+    }
+    const base = joinTags(pos, mode === 'duo' ? interaction : '', scene);
+    const flat = joinTags(base, ...chars.map(c => c.caption)); // 给 V3 / 记录用
+    return { base, chars, flat, neg: joinTags(neg) };
+}
+
+async function unzipFirst(buf) {
+    const u = new Uint8Array(buf), dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new GenError('返回的压缩包损坏', '', true);
+    const cd = dv.getUint32(eocd + 16, true);
+    if (dv.getUint32(cd, true) !== 0x02014b50) throw new GenError('返回的压缩包损坏', '', true);
+    const method = dv.getUint16(cd + 10, true), csize = dv.getUint32(cd + 20, true), lho = dv.getUint32(cd + 42, true);
+    const nlen = dv.getUint16(lho + 26, true), xlen = dv.getUint16(lho + 28, true);
+    const data = u.slice(lho + 30 + nlen + xlen, lho + 30 + nlen + xlen + csize);
+    if (method === 0) return data;
+    if (method === 8) {
+        if (typeof DecompressionStream === 'undefined') throw new GenError('浏览器太旧，解不开 NAI 返回的压缩包', '请更新浏览器', false);
+        const s = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Uint8Array(await new Response(s).arrayBuffer());
+    }
+    throw new GenError('不支持的压缩格式', String(method), false);
+}
+
+export async function naiGenerate(job, cfg, signal) {
+    if (!cfg.key) throw new GenError('还没填 NAI 的 Token', '去「设置 → NAI 生图」填好再来', false);
+    const base = String(cfg.base || '').trim().replace(/\/+$/, '');
+    const model = cfg.model;
+    const P = buildNaiPrompt(job);
+    const seed = String(cfg.seed).trim() === '' ? Math.floor(Math.random() * 4294967295) : (+cfg.seed >>> 0);
+    const params = {
+        params_version: 3,
+        width: +cfg.width, height: +cfg.height,
+        scale: +cfg.scale, sampler: cfg.sampler, steps: +cfg.steps, seed,
+        n_samples: 1, ucPreset: +cfg.ucPreset, qualityToggle: !!cfg.qualityToggle,
+        cfg_rescale: +cfg.cfg_rescale, noise_schedule: cfg.noise,
+        sm: false, sm_dyn: false, dynamic_thresholding: false,
+        controlnet_strength: 1, legacy: false, add_original_image: true,
+        legacy_v3_extend: false, skip_cfg_above_sigma: null,
+        deliberate_euler_ancestral_bug: false, prefer_brownian: true,
+        negative_prompt: P.neg,
+    };
+    let input = P.flat;
+    if (isV4(model)) {
+        input = P.base || P.flat;
+        const useCoords = P.chars.length > 1;
+        params.use_coords = useCoords;
+        params.characterPrompts = P.chars.map(c => ({ prompt: c.caption, uc: '', center: c.center, enabled: true }));
+        params.v4_prompt = { caption: { base_caption: P.base, char_captions: P.chars.map(c => ({ char_caption: c.caption, centers: [c.center] })) }, use_coords: useCoords, use_order: true };
+        params.v4_negative_prompt = { caption: { base_caption: P.neg, char_captions: P.chars.map(c => ({ char_caption: '', centers: [c.center] })) }, legacy_uc: false };
+    }
+    // 锁脸：只用被锁定的那个人的参考图（多张角色参考在 NAI 会把脸混在一起，所以双人只允许锁一个）
+    const locked = (job.naiLock || []);
+    const refInfo = [];
+    if (locked.length) {
+        if (!supportsRef(model)) throw new GenError(`${model} 不支持锁脸参考`, '换成 nai-diffusion-4-5-full / curated，或关掉锁脸', false);
+        params.director_reference_images = [];
+        params.director_reference_descriptions = [];
+        params.director_reference_strength_values = [];
+        params.director_reference_secondary_strength_values = [];
+        params.director_reference_information_extracted = [];
+        for (const L of locked) {
+            params.director_reference_images.push(await prepRef(L.blob));
+            params.director_reference_descriptions.push({ caption: { base_caption: cfg.refType || 'character', char_captions: [] }, legacy_uc: false });
+            params.director_reference_strength_values.push(+L.strength);
+            params.director_reference_secondary_strength_values.push(+(1 - L.fidelity).toFixed(2));
+            params.director_reference_information_extracted.push(1);
+            refInfo.push({ role: L.role, strength: L.strength, fidelity: L.fidelity });
+        }
+    }
+    const body = { input, model, action: 'generate', parameters: params };
+    const r = await request(base + '/ai/generate-image', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }, cfg.timeout, signal);
+    const buf = await r.arrayBuffer();
+    let u8 = new Uint8Array(buf);
+    let type = sniffType(u8);
+    if (type === 'application/zip') { u8 = await unzipFirst(buf); type = sniffType(u8); }
+    else if (!type) { // 部分中转返回 JSON
+        try {
+            const j = JSON.parse(new TextDecoder().decode(u8));
+            const b64 = j.images?.[0] || j.data?.[0]?.b64_json || j.image;
+            if (!b64) throw 0;
+            const bin = atob(String(b64).replace(/^data:[^,]+,/, '')); u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            type = sniffType(u8);
+        } catch (e) { throw new GenError('NAI 返回的数据看不懂', new TextDecoder().decode(u8.slice(0, 300)), true); }
+    }
+    if (!type.startsWith('image/')) throw new GenError('返回的不是图片', '', true);
+    const recParams = { ...params };
+    delete recParams.director_reference_images; // 参考图本身已单独存，不重复塞进记录
+    return { blob: new Blob([u8], { type }), finalPos: input + (P.chars.length && isV4(model) ? ' | ' + P.chars.map(c => c.role.toUpperCase() + ': ' + c.caption).join(' | ') : ''), finalNeg: P.neg, model, params: { ...recParams, refs: refInfo } };
+}
+
+export async function naiTest(cfg) {
+    if (!cfg.key) throw new GenError('还没填 Token', '', false);
+    const base = String(cfg.base || '').trim().replace(/\/+$/, '');
+    // 发一个空请求：Token 错会回 401，Token 对会回 400（参数不完整）。不会扣点数。
+    try {
+        await request(base + '/ai/generate-image', { method: 'POST', headers: { Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' }, body: '{}' }, 20);
+        return '连接正常';
+    } catch (e) {
+        if (/（400）|（422）/.test(e.message)) return '连接正常，Token 有效';
+        throw e;
+    }
+}
