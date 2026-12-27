@@ -225,7 +225,8 @@ function renderGen() {
     if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
       <div class="hd"><div><h1>生图</h1><button class="hd-sub hd-api" data-act="apiSwitch">${esc(apiLabel(eng))} ⌄</button></div>
-      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
+      <div class="row hd-r"><button class="thm" data-act="theme" aria-label="日间/夜间">${document.documentElement.dataset.theme === 'dark' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'}</button>
+      <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div></div>
       ${secTabs('gsec', secs, S.gsec)}
       ${res}
       ${people}
@@ -407,6 +408,7 @@ function bindGen() {
         else if (act === 'cnt') { D().count = ((D().count || 1) % 4) + 1; saveDraft(); renderGen(); }
         else if (act === 'size') pickSize();
         else if (act === 'opts') openOpts();
+        else if (act === 'theme') { S.opt.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveOpt(); applyTheme(); renderGen(); }
         else if (act === 'refpick') openRefLib(role);
         else if (act === 'refsave') saveRefToLib(M()[role].refId);
         else if (act === 'dropRes') {
