@@ -6,6 +6,7 @@ import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListMode
 import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
 import { makeZip, readZip, saveBlob } from './zip.js?v=1';
 import { SOUNDS, playSound, setCustomSound, hasCustomSound, keepAudioAlive, keepAwake, wakeSupported, sleep } from './more.js?v=1';
+import { openPlMaker } from './plmaker.js?v=1';
 import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=9';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -38,7 +39,7 @@ const S = {
     opt: null, apis: [], hist: { gpt: [], nai: [] },       // 常用功能：提醒/重试、接口预设、最近提示词
 };
 // 常用功能的默认值：出图响铃、生成时不息屏、失败自动重试
-const OPT_DEFAULTS = { theme: 'light', snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5 };
+const OPT_DEFAULTS = { theme: 'light', snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5, apiFallback: true };
 S.opt = { ...OPT_DEFAULTS };
 const saveOpt = () => DB.kvSet('opt', S.opt).catch(e => toast('保存失败：' + e.message));
 const saveApis = () => DB.kvSet('apis', S.apis).catch(e => toast('保存失败：' + e.message));
@@ -540,7 +541,18 @@ async function generate(override) {
                 catch (e) {
                     // 取消、Key 错、余额不足、参数错这类重试也没用，直接报错
                     const canRetry = e instanceof GenError && e.retry && !/已取消|（402）/.test(e.message);
-                    if (S.ctl.signal.aborted || !canRetry || k >= tries) throw e;
+                    if (S.ctl.signal.aborted || !canRetry || k >= tries) {
+                        // 重试还不行：换别的接口预设各试一次
+                        if (S.ctl.signal.aborted || S.opt.apiFallback === false || /已取消/.test(e?.message || '')) throw e;
+                        const others = apisOf(eng).filter(x => x.id !== cfg.apiId && x.key);
+                        for (const a2 of others) {
+                            const c2 = { ...c }; for (const kk of API_KEYS[eng]) if (a2[kk] !== undefined && a2[kk] !== '') c2[kk] = a2[kk];
+                            S.retryMsg = `原接口失败，换「${a2.name}」再试`; if (S.tab === 'gen') renderGen();
+                            try { const out = await ENGINES[eng].gen(job, c2, S.ctl.signal); S.retryMsg = ''; S.switchedTo = a2.name; return out; }
+                            catch (e2) { if (S.ctl.signal.aborted) throw e2; }
+                        }
+                        throw e;
+                    }
                     S.retryMsg = `${e.message}，${S.opt.retryWait} 秒后第 ${k + 1} 次重试`;
                     if (S.tab === 'gen') renderGen();
                     try { await sleep((+S.opt.retryWait || 0) * 1000, S.ctl.signal); } catch (x) { throw new GenError('已取消', '', true); }
@@ -562,7 +574,7 @@ async function generate(override) {
         if (!S.last.recs.length) throw lastErr || new GenError('生成失败', '', true);
         if (S.last.fail) S.last.failMsg = lastErr?.message || '';
         askPersist();
-        toast(`已保存 ${S.last.recs.length} 张到 ${MODE[mode]} 相册`);
+        toast(S.switchedTo ? `原接口不行，已用「${S.switchedTo}」生成并保存` : `已保存 ${S.last.recs.length} 张到 ${MODE[mode]} 相册`, S.switchedTo ? 4000 : undefined); S.switchedTo = '';
     } catch (e) {
         const err = e instanceof GenError ? e : new GenError('生成失败', e?.message || String(e), true);
         S.last = { engine: eng, error: err };
@@ -857,6 +869,7 @@ async function openViewer(id) {
         <button data-va="fav" class="${rec.fav ? 'on' : ''}"><i>${rec.fav ? '★' : '☆'}</i><span>${rec.fav ? '已收藏' : '收藏'}</span></button>
         <button data-va="regen"><i>↻</i><span>重新生成</span></button>
         <button data-va="edit"><i>✎</i><span>改图</span></button>
+        <button data-va="pl"><i><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="2.5" width="13" height="15" rx="1.5"/><rect x="6" y="5" width="8" height="7.5" rx=".5"/></svg></i><span>拍立得</span></button>
         <button data-va="del" class="dng"><i>✕</i><span>删除</span></button>
       </div>`;
     v.hidden = false;
@@ -878,6 +891,15 @@ async function openViewer(id) {
             const li = S.images.find(x => x.id === rec.id); if (li) li.fav = rec.fav;
             b.classList.toggle('on', rec.fav); b.innerHTML = `<i>${rec.fav ? '★' : '☆'}</i><span>${rec.fav ? '已收藏' : '收藏'}</span>`;
             if (S.tab === 'album') renderAlbum();
+        } else if (a === 'pl') {
+            openPlMaker(rec, {
+                toast, saveBlob,
+                toAlbum: async blob => {
+                    const { thumb, w, h } = await makeThumb(blob);
+                    const nr = { id: uid(), time: Date.now(), engine: rec.engine, mode: rec.mode, model: '拍立得', pos: rec.pos, neg: rec.neg, params: { polaroid: true, from: rec.id }, w, h, fav: false, input: rec.input, refs: rec.refs, charTag: rec.charTag, blob, thumb };
+                    await DB.put('images', nr); S.images.push(stripBlob(nr)); if (S.tab === 'album') renderAlbum();
+                },
+            });
         } else if (a === 'edit') {
             openRetouch(rec);
         } else if (a === 'regen') {
@@ -1293,6 +1315,8 @@ function moreBlock() {
         ${o.retry ? `<div class="grid2"><div><div class="lbl">最多重试</div><select class="sel" data-o="retryN">${[1, 2, 3, 5].map(n => `<option value="${n}" ${+o.retryN === n ? 'selected' : ''}>${n} 次</option>`).join('')}</select></div>
           <div><div class="lbl">每次间隔</div><select class="sel" data-o="retryWait">${[2, 5, 10, 20].map(n => `<option value="${n}" ${+o.retryWait === n ? 'selected' : ''}>${n} 秒</option>`).join('')}</select></div></div>
         <div class="hint">Key 不对、余额不足、参数被拒、你自己点了取消，这些不会重试。</div>` : ''}
+        <div class="line" style="margin-top:10px"><span>还不行就换别的接口预设试</span><label class="sw"><input type="checkbox" data-o="apiFallback" ${o.apiFallback !== false ? 'checked' : ''}><i></i></label></div>
+        <div class="hint">要先在 ${'「设置」'}里存两个以上同类接口预设才有用。这次换了接口不会改你选的默认接口。</div>
       </div>`;
 }
 
