@@ -587,6 +587,10 @@ async function generate(override) {
             const ok = !!S.last?.recs?.length;
             if (ok || S.opt.sndFail) playSound(S.opt.sndKey, S.opt.vol, !ok);
         }
+        if (!aborted && S.last) {
+            const n = S.last.recs?.length || 0;
+            notifyGen(n ? `出好了 ${n} 张` : '生成失败', n ? (S.last.fail ? `还有 ${S.last.fail} 张失败了` : '点开去看看') : (S.last.error?.message || '点开看看原因'));
+        }
         setTimeout(() => keepAudioAlive(false), 2500);
         if (S.tab === 'gen') renderGen();
         else if (S.tab === 'album') renderAlbum();
@@ -1013,7 +1017,14 @@ function bindSet() {
         if (t.dataset.bkkey !== undefined) { S.bkKey = t.checked; DB.kvSet('bkKey', t.checked); return; }
         if (t.dataset.o) {
             const k = t.dataset.o; if (k === 'vol') { saveOpt(); playSound(S.opt.sndKey, S.opt.vol); return; }
+            if (k === 'notify' && t.checked) {
+                if (!('Notification' in window) || !('serviceWorker' in navigator)) { t.checked = false; return toast('这个浏览器不支持通知', 3000); }
+                let perm = Notification.permission;
+                if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch (er) { } }
+                if (perm !== 'granted') { t.checked = false; S.opt.notify = false; saveOpt(); return toast('通知被拒了：去手机 设置 → 应用 → 浏览器 → 通知 里打开', 4500); }
+            }
             S.opt[k] = t.type === 'checkbox' ? t.checked : (k === 'theme' ? t.value : +t.value); saveOpt(); toast('已保存');
+            if (k === 'notify' && t.checked) notifyGen('通知已打开', '以后切去别的 App 时，出图了会在这里提醒你', true);
             if (k === 'theme') applyTheme();
             if (t.type === 'checkbox') renderSet();
             return;
@@ -1237,6 +1248,14 @@ function switchApi(eng) {
     });
 }
 
+// 出图后通知栏提醒（只在切去别的 App、页面看不见时发）
+function notifyGen(title, body, force) {
+    try {
+        if (!S.opt.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+        if (!force && !document.hidden) return;
+        navigator.serviceWorker.ready.then(r => r.showNotification('Pictoria · ' + title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'pt-gen', renotify: true })).catch(() => { });
+    } catch (e) { }
+}
 function pushHist(eng, pos, neg, t, silent) {
     pos = String(pos || '').trim(); neg = String(neg || '').trim();
     if (!pos && !neg) return;
@@ -1307,6 +1326,9 @@ function moreBlock() {
         <div class="rng" style="margin-top:10px"><span>音量</span><input type="range" min="0.05" max="1" step="0.05" value="${o.vol}" data-o="vol"><em>${Math.round(o.vol * 100)}</em></div>
         <div class="line" style="margin-top:6px"><span>失败时也响（低一点的声音）</span><label class="sw"><input type="checkbox" data-o="sndFail" ${o.sndFail ? 'checked' : ''}><i></i></label></div>
         <div class="hint">手机要先在页面上点过一下才能出声。生成中切去别的 App 也会尽量响，但有的手机会把后台网页的声音掐掉。</div>` : ''}
+        <div class="sub">出图通知</div>
+        <div class="line"><span>切去别的 App 时，出好了在通知栏提醒</span><label class="sw"><input type="checkbox" data-o="notify" ${o.notify ? 'checked' : ''}><i></i></label></div>
+        <div class="hint">第一次打开会问你要通知权限，点「允许」。最好先把 Pictoria 添加到主屏幕再用，提醒更稳。</div>
         <div class="sub">生成时不息屏</div>
         <div class="line"><span>生成期间屏幕保持常亮</span><label class="sw"><input type="checkbox" data-o="wake" ${o.wake ? 'checked' : ''}><i></i></label></div>
         <div class="hint">${wakeSupported() ? '出完图或取消后自动恢复正常息屏。' : '这个浏览器不支持保持常亮，开着也没效果。'}</div>
