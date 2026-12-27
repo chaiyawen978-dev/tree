@@ -553,3 +553,16 @@ html:not([data-theme=dark]) #genbar .gn{background:#fff!important;color:#111!imp
 .page[data-page=album] .ait:nth-child(4n+3){transform:rotate(.6deg)}
 .page[data-page=album] .ait:nth-child(4n){transform:rotate(-.8deg)}
 html[data-theme=dark] .page[data-page=album] .ait{background:#1c1c1e;border-color:#2c2c30}
+/* v58 全部纯白：去掉所有浅灰底，用细边区分；藏掉旧缓存留下的顶栏 */
+#camtop{display:none!important}
+html:not([data-theme=dark]){--fill:#fff;--track:#ececec}
+html:not([data-theme=dark]) .seg:not(.sec){background:#fff!important;border:1px solid #ececec}
+html:not([data-theme=dark]) .seg:not(.sec) button.on{box-shadow:0 1px 4px rgba(0,0,0,.08),0 0 0 1px #e2e2e2!important}
+html:not([data-theme=dark]) .inp,html:not([data-theme=dark]) .ta,html:not([data-theme=dark]) .sel{background:#fff!important;border:1px solid #ececec!important}
+html:not([data-theme=dark]) .inp:focus,html:not([data-theme=dark]) .ta:focus,html:not([data-theme=dark]) .sel:focus{border-color:#cfcfcf!important}
+html:not([data-theme=dark]) .refbox{background:#fff!important;border:1px dashed #dcdcdc!important}
+html:not([data-theme=dark]) .pact button,html:not([data-theme=dark]) .card.pcard,html:not([data-theme=dark]) .opt,html:not([data-theme=dark]) .tres,html:not([data-theme=dark]) .xbtn{background:#fff!important;border:1px solid #ececec}
+html:not([data-theme=dark]) .pact button.dng{border:0}
+html:not([data-theme=dark]) #sheet,html:not([data-theme=dark]) #viewer,html:not([data-theme=dark]) #retouch,html:not([data-theme=dark]) #plm{background:#fff!important}
+html:not([data-theme=dark]) .page[data-page=album] .ait{box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.05)}
+html:not([data-theme=dark]) .ait img,html:not([data-theme=dark]) .rs .ri img{background:#fff}
