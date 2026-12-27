@@ -743,8 +743,7 @@ function renderAlbum() {
     pg.innerHTML = `
       <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 生成后自动保存</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
       <div class="seg" data-seg="aMode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
-      <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}</div>
-      ${names.length ? `<div class="chips charrow"><button class="chip ${!S.aChar ? 'on' : ''}" data-ch="">全部角色</button>${names.map(n => `<button class="chip ${S.aChar === n ? 'on' : ''}" data-ch="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+      <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}${names.length ? `<button class="chip chpick ${S.aChar ? 'on' : ''}" data-chpick>${esc(S.aChar || '角色')}<svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}</div>
       ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map(i => `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt=""><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
       ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost tagb" data-aact="tag">归到</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
     S.aList = list;
@@ -754,7 +753,13 @@ function bindAlbum() {
     pg.addEventListener('click', e => {
         const sb = e.target.closest('[data-seg] button'); if (sb) { S.aMode = sb.dataset.v; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
         const c = e.target.closest('[data-src]'); if (c) { S.aSrc = c.dataset.src; renderAlbum(); return; }
-        const ch = e.target.closest('[data-ch]'); if (ch) { S.aChar = ch.dataset.ch; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
+        if (e.target.closest('[data-chpick]')) {
+            const names = charNames();
+            openSheet('只看哪个 char', [['', '全部角色'], ...names.map(n => [n, n])].map(([v, t]) => `<div class="opt" data-ch="${esc(v)}"><div class="ot"><b>${esc(t)}</b></div>${(S.aChar || '') === v ? '<span class="tag dark">✓</span>' : ''}</div>`).join(''), sh => {
+                sh.querySelector('.sh-b').addEventListener('click', ev => { const o = ev.target.closest('[data-ch]'); if (!o) return; S.aChar = o.dataset.ch; if (S.aSel) S.aSel.clear(); closeSheet(); renderAlbum(); });
+            });
+            return;
+        }
         const aa = e.target.closest('[data-aact]'); if (aa) { albumAct(aa.dataset.aact); return; }
         const o = e.target.closest('[data-open]'); if (!o) return;
         if (S.aSel) {

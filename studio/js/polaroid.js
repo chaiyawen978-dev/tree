@@ -34,12 +34,12 @@
             var b = document.createElement('button');
             b.className = 'chip pl-tg pl-chip' + (on() ? ' on' : '');
             b.type = 'button';
-            b.textContent = on() ? '网格' : '拍立得';
+            b.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="2.5" width="13" height="15" rx="1.5"/><rect x="6" y="5" width="8" height="7.5" rx=".5"/></svg>'; b.setAttribute('aria-label', on() ? '网格' : '拍立得');
             b.addEventListener('click', function (e) {
                 e.stopPropagation();
                 try { localStorage.setItem(MKEY, on() ? '0' : '1'); } catch (er) { }
                 b.className = 'chip pl-tg pl-chip' + (on() ? ' on' : '');
-                b.textContent = on() ? '网格' : '拍立得';
+                b.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="2.5" width="13" height="15" rx="1.5"/><rect x="6" y="5" width="8" height="7.5" rx=".5"/></svg>'; b.setAttribute('aria-label', on() ? '网格' : '拍立得');
                 apply();
             });
             row.appendChild(b);
