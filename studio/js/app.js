@@ -226,7 +226,6 @@ function renderGen() {
     pg.innerHTML = `
       <div class="hd"><div><h1>生图</h1><button class="hd-sub hd-api" data-act="apiSwitch">${esc(apiLabel(eng))} ⌄</button></div>
       <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
-      <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}${extraBtn(d)}</div>
       ${secTabs('gsec', secs, S.gsec)}
       ${res}
       ${people}
@@ -242,7 +241,7 @@ function renderGen() {
         <textarea class="ta sm" placeholder="${eng === 'gpt' ? '不想出现的东西（会写成「避免…」发给 GPT）' : 'lowres, bad anatomy, …'}" data-f="neg">${esc(d.neg)}</textarea>
         <div class="pact"><button data-act="savePreset">存为预设</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
-      <div id="genbar">${S.busy ? '' : `<button class="gn" data-act="cnt">×${d.count || 1}</button><button class="gn gs" data-act="size">${esc(sizeShort())}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}`}</button></div>`;
+      <div id="genbar">${S.busy ? '' : `<button class="gn gs" data-act="opts">${esc(optsLabel(d))}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}`}</button></div>`;
     applySec(pg, S.gsec);
     pg.querySelectorAll('[data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg); });
 }
@@ -258,6 +257,36 @@ function extraOn(d) {
 function extraBtn(d) {
     const on = extraOn(d);
     return `<button class="xtra ${on.length ? 'on' : ''}" data-act="extra">${on.length ? esc(on.join(' ')) : '更多'} ⌄</button>`;
+}
+// 生成前再选：画什么（char / user / 双人 / 美食物品）、张数、尺寸、画风、脸，全在一个弹层里
+function optsLabel(d) {
+    const m = d.mode === 'duo' ? '双人' : MODE[d.mode] || d.mode;
+    const ex = extraOn(d).filter(x => x !== '美食物品');
+    return [m, sizeShort(), (d.count || 1) > 1 ? `×${d.count}` : '', ...ex].filter(Boolean).join('  ') + ' ⌄';
+}
+function openOpts() {
+    const row = (title, key, opts, cur) => `<div class="lbl">${title}</div><div class="seg xopt" data-o2="${key}">${opts.map(([k, t]) => `<button class="${String(cur) === String(k) ? 'on' : ''}" data-v="${esc(k)}">${esc(t)}</button>`).join('')}</div>`;
+    const body = () => {
+        const d = D();
+        return row('画什么', 'mode', [['char', 'char'], ['user', 'user'], ['duo', 'char + user'], ['obj', '美食物品']], d.mode)
+            + row('张数', 'count', [[1, '1 张'], [2, '2 张'], [3, '3 张'], [4, '4 张']], d.count || 1)
+            + row('尺寸', 'size', sizeOpts().map(([v, t]) => [v, t.replace(/\s*\d+×\d+$/, '')]), sizeCur())
+            + row('画风', 'style', Object.entries(STYLE), d.style || 'normal')
+            + (d.mode === 'obj' ? '' : row('脸', 'frame', Object.entries(FRAME), d.frame || 'normal'));
+    };
+    openSheet('生成什么', `<div id="o2-body">${body()}</div><button class="gb" data-o2go style="width:100%;margin-top:18px">好了</button>`, sh => {
+        sh.querySelector('.sh-b').onclick = e => {
+            if (e.target.closest('[data-o2go]')) { closeSheet(); return; }
+            const b = e.target.closest('[data-o2] button'); if (!b) return;
+            const k = b.closest('[data-o2]').dataset.o2, v = b.dataset.v, d = D();
+            if (k === 'mode') { d.mode = v; if (v !== 'obj') d.lastMode = v; }
+            else if (k === 'count') d.count = +v;
+            else if (k === 'size') { if (S.engine === 'nai') { const [w, h] = v.split('x').map(Number); S.cfg.nai.width = w; S.cfg.nai.height = h; } else S.cfg.gpt.size = v; saveCfg(); }
+            else d[k] = v;
+            saveDraft(); renderGen();
+            sh.querySelector('#o2-body').innerHTML = body();
+        };
+    });
 }
 function openExtra() {
     const row = (title, key, opts, cur) => `<div class="lbl">${title}</div><div class="seg mini xopt" data-x="${key}">${opts.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>`;
@@ -377,6 +406,7 @@ function bindGen() {
         if (act === 'gen') generate();
         else if (act === 'cnt') { D().count = ((D().count || 1) % 4) + 1; saveDraft(); renderGen(); }
         else if (act === 'size') pickSize();
+        else if (act === 'opts') openOpts();
         else if (act === 'refpick') openRefLib(role);
         else if (act === 'refsave') saveRefToLib(M()[role].refId);
         else if (act === 'dropRes') {
