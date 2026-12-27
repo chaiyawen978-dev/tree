@@ -706,10 +706,37 @@ function pickPreset() {
 /* =================================================================
    相册页
    ================================================================= */
+// 按角色分：char / 双人 自动认名字，user 照片和没名字的可以手动「归到」某个 char
+const charOf = i => ((i.charTag !== undefined && i.charTag !== null) ? i.charTag : ((i.mode === 'char' || i.mode === 'duo') ? (i.input?.m?.char?.name || '') : '')).trim();
+const charNames = () => { const c = {}; S.images.forEach(i => { const n = charOf(i); if (n) c[n] = (c[n] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a]); };
+function pickChar(title, cur) {
+    return new Promise(res => {
+        let done = false; const fin = v => { if (done) return; done = true; res(v); closeSheet(); };
+        const names = charNames();
+        openSheet(title, `${names.map(n => `<div class="opt" data-cn="${esc(n)}"><div class="ot"><b>${esc(n)}</b></div>${n === cur ? '<span class="tag dark">✓</span>' : ''}</div>`).join('')}
+          <input class="inp" data-cnew placeholder="新的 char 名字" style="margin-top:12px"><div class="grid2" style="margin-top:12px"><button class="rb" data-cclr style="height:44px">不归任何人</button><button class="rb dark" data-cok style="height:44px">用新名字</button></div>`, sh => {
+            sh.querySelector('[data-x]').onclick = () => fin(null); $('#sheet-mask').onclick = () => fin(null);
+            sh.querySelector('.sh-b').addEventListener('click', e => {
+                const o = e.target.closest('[data-cn]'); if (o) return fin(o.dataset.cn);
+                if (e.target.closest('[data-cclr]')) return fin('');
+                if (e.target.closest('[data-cok]')) { const v = sh.querySelector('[data-cnew]').value.trim(); if (!v) return toast('先写名字'); return fin(v); }
+            });
+        });
+    });
+}
+async function setCharTag(ids, name) {
+    for (const id of ids) {
+        const r = await DB.get('images', id); if (!r) continue;
+        r.charTag = name; await DB.put('images', r);
+        const li = S.images.find(x => x.id === id); if (li) li.charTag = name;
+    }
+}
 function renderAlbum() {
     const pg = $('.page[data-page=album]');
-    const count = k => S.images.filter(i => i.mode === k).length;
-    let list = S.images.filter(i => i.mode === S.aMode);
+    const names = charNames(); if (S.aChar && !names.includes(S.aChar)) S.aChar = '';
+    const base = S.aChar ? S.images.filter(i => charOf(i) === S.aChar) : S.images;
+    const count = k => base.filter(i => i.mode === k).length;
+    let list = base.filter(i => i.mode === S.aMode);
     if (S.aSrc === 'gpt' || S.aSrc === 'nai') list = list.filter(i => i.engine === S.aSrc);
     if (S.aSrc === 'fav') list = list.filter(i => i.fav);
     list.sort((a, b) => b.time - a.time);
@@ -717,8 +744,9 @@ function renderAlbum() {
       <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 生成后自动保存</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
       <div class="seg" data-seg="aMode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
       <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}</div>
+      ${names.length ? `<div class="chips charrow"><button class="chip ${!S.aChar ? 'on' : ''}" data-ch="">全部角色</button>${names.map(n => `<button class="chip ${S.aChar === n ? 'on' : ''}" data-ch="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
       ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map(i => `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt=""><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
-      ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
+      ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost tagb" data-aact="tag">归到</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
     S.aList = list;
 }
 function bindAlbum() {
@@ -726,6 +754,7 @@ function bindAlbum() {
     pg.addEventListener('click', e => {
         const sb = e.target.closest('[data-seg] button'); if (sb) { S.aMode = sb.dataset.v; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
         const c = e.target.closest('[data-src]'); if (c) { S.aSrc = c.dataset.src; renderAlbum(); return; }
+        const ch = e.target.closest('[data-ch]'); if (ch) { S.aChar = ch.dataset.ch; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
         const aa = e.target.closest('[data-aact]'); if (aa) { albumAct(aa.dataset.aact); return; }
         const o = e.target.closest('[data-open]'); if (!o) return;
         if (S.aSel) {
@@ -755,6 +784,9 @@ async function albumAct(a) {
             else saveBlob(await makeZip(files), `Pictoria_${files.length}张_${stamp(Date.now())}.zip`);
             toast(files.length === 1 ? '已开始下载' : `已打包 ${files.length} 张，开始下载`);
         } catch (e) { toast('打包失败：' + e.message, 4000); }
+    } else if (a === 'tag') {
+        const n = await pickChar(`把 ${ids.length} 张归到哪个 char`, S.aChar); if (n === null) return;
+        await setCharTag(ids, n); S.aSel = new Set(); toast(n ? `已归到「${n}」` : '已取消归类'); renderAlbum();
     } else if (a === 'del') {
         if (!(await confirmBox(`删除选中的 ${ids.length} 张？删除后找不回来。`, '删除'))) return;
         for (const id of ids) { await DB.del('images', id); if (urlCache.has('t' + id)) { URL.revokeObjectURL(urlCache.get('t' + id)); urlCache.delete('t' + id); } }
@@ -785,6 +817,7 @@ async function openViewer(id) {
           <div class="mr"><span>模型</span><div>${esc(rec.model)}</div></div>
           <div class="mr"><span>尺寸</span><div>${rec.w} × ${rec.h}</div></div>
           <div class="mr"><span>${rec.mode === 'obj' ? '内容' : '人物'}</span><div>${esc(ppl)}</div></div>
+          ${rec.mode !== 'obj' ? `<div class="mr"><span>角色</span><div>${esc(charOf(rec) || '（没归）')}　<button data-va="ctag" style="color:var(--ink);font-weight:600">改</button></div></div>` : ''}
           ${m.scene ? `<div class="mr"><span>场景</span><div>${esc(m.scene)}</div></div>` : ''}
           <div class="mr"><span>正面</span><div>${esc(rec.pos)}</div></div>
           <div class="mr"><span>负面</span><div>${esc(rec.neg || '（无）')}</div></div>
@@ -808,6 +841,7 @@ async function openViewer(id) {
         if (c) { const txt = c.dataset.vc === 'scene' ? (m.scene || '') : (rec[c.dataset.vc] || ''); try { await navigator.clipboard.writeText(txt); toast('已复制'); } catch (er) { toast('复制失败，长按文字手动复制'); } return; }
         const b = e.target.closest('[data-va]'); if (!b) return;
         const a = b.dataset.va;
+        if (a === 'ctag') { const n = await pickChar('这张归到哪个 char', charOf(rec)); if (n === null) return; await setCharTag([rec.id], n); toast(n ? `已归到「${n}」` : '已取消归类'); openViewer(rec.id); if (S.tab === 'album') renderAlbum(); return; }
         if (a === 'dl') {
             const ext = (rec.blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
             const d = new Date(rec.time), p = n => String(n).padStart(2, '0');
