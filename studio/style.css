@@ -304,3 +304,19 @@ input[type=range]::-webkit-slider-thumb{width:18px;height:18px;border:0;backgrou
 .pcard .pact button.pri{background:var(--ink)}
 .pact button.dng,.pcard .pact button.dng{background:none}
 #app:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(150px + var(--safe-b));background:linear-gradient(rgba(255,255,255,0),#fff 55%);pointer-events:none;z-index:19}
+/* 2026-12-27 v6：生图/设置分区切换，一屏放下 */
+.hd .seg.eng{margin:0 0 4px}
+.seg.sec{gap:20px;margin:4px 0 18px;flex-wrap:nowrap;overflow-x:auto}
+.seg.sec button{height:30px;padding:0;border-radius:0;background:none;color:#a4a4a8;font-size:15px;font-weight:600}
+.seg.sec button.on{background:none;color:var(--ink);font-weight:800}
+.seg.sec button.on:after{display:block;content:"";position:absolute;left:50%;width:5px;height:5px;margin-left:-2.5px;bottom:-3px;border-radius:50%;background:var(--ink)}
+.card[data-sec] .card-t{display:none}
+.card[data-sec] .card-t:has(.lnk),.card[data-sec] .card-t:has([data-test]){display:flex}
+.card[data-sec] .card-t:has(.lnk) b{visibility:hidden}
+.card[data-sec] .ta{min-height:120px}
+.card[data-sec] .ta.sm{min-height:96px}
+.card[data-sec]{position:relative}
+.card[data-sec] .card-t:has(.lnk),.card[data-sec] .card-t:has([data-test]){position:absolute;right:0;top:-44px;height:30px;margin:0}
+.page[data-page=set] .lbl{margin:10px 0 5px}
+.page[data-page=set] .inp,.page[data-page=set] .sel{padding-top:9px;padding-bottom:9px;border-radius:14px}
+.page[data-page=set] .hd{margin-bottom:14px}
