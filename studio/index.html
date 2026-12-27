@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pictoria">
 <meta name="application-name" content="Pictoria">
-<link rel="stylesheet" href="style.css?v=15">
+<script>try{var t=localStorage.getItem("pt-theme")||"auto";document.documentElement.dataset.theme=(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light"}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div id="app">
@@ -33,7 +34,7 @@
   <div id="viewer" hidden></div>
   <div id="toast"></div>
 </div>
-<script type="module" src="js/app.js?v=10"></script>
+<script type="module" src="js/app.js?v=11"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});</script>
 </body>
 </html>
