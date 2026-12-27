@@ -214,9 +214,7 @@ function renderGen() {
     pg.innerHTML = `
       <div class="hd"><div><h1>生图</h1><button class="hd-sub hd-api" data-act="apiSwitch">${esc(apiLabel(eng))} ⌄</button></div>
       <div class="seg eng" data-seg="engine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div></div>
-      <div class="seg" data-seg="mode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}</div>
-      <div class="gopt"><span>画风</span><div class="seg mini" data-seg="style">${Object.entries(STYLE).map(([k, t]) => `<button class="${(d.style || 'normal') === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>
-      ${mode === 'obj' ? '' : `<span>脸</span><div class="seg mini" data-seg="frame">${Object.entries(FRAME).map(([k, t]) => `<button class="${(d.frame || 'normal') === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>`}</div>
+      <div class="seg" data-seg="mode">${['char', 'user', 'duo'].map(k => `<button class="${mode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? 'char + user' : MODE[k]}</button>`).join('')}${extraBtn(d)}</div>
       ${secTabs('gsec', secs, S.gsec)}
       ${res}
       ${people}
@@ -237,14 +235,47 @@ function renderGen() {
     pg.querySelectorAll('[data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg); });
 }
 
+// 「更多」：美食物品、Q版、不露脸这些不常用的放一起，点开再选；以后加的也放这里
+function extraOn(d) {
+    const on = [];
+    if (d.mode === 'obj') on.push('美食物品');
+    if ((d.style || 'normal') !== 'normal') on.push(STYLE[d.style]);
+    if (d.mode !== 'obj' && (d.frame || 'normal') !== 'normal') on.push(FRAME[d.frame]);
+    return on;
+}
+function extraBtn(d) {
+    const on = extraOn(d);
+    return `<button class="xtra ${on.length ? 'on' : ''}" data-act="extra">${on.length ? esc(on.join(' ')) : '更多'} ⌄</button>`;
+}
+function openExtra() {
+    const row = (title, key, opts, cur) => `<div class="lbl">${title}</div><div class="seg mini xopt" data-x="${key}">${opts.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>`;
+    const body = () => {
+        const d = D();
+        return row('画什么', 'kind', [['person', '人物'], ['obj', '美食物品']], d.mode === 'obj' ? 'obj' : 'person')
+            + row('画风', 'style', Object.entries(STYLE), d.style || 'normal')
+            + (d.mode === 'obj' ? '' : row('脸', 'frame', Object.entries(FRAME), d.frame || 'normal'))
+            + '<div class="hint" style="margin-top:14px">选完直接生效，关掉就行。</div>';
+    };
+    openSheet('更多', `<div id="x-body">${body()}</div>`, sh => {
+        sh.querySelector('.sh-b').onclick = e => {
+            const b = e.target.closest('[data-x] button'); if (!b) return;
+            const k = b.closest('[data-x]').dataset.x, v = b.dataset.v, d = D();
+            if (k === 'kind') d.mode = v === 'obj' ? 'obj' : (d.lastMode && d.lastMode !== 'obj' ? d.lastMode : 'char');
+            else d[k] = v;
+            saveDraft(); renderGen();
+            sh.querySelector('#x-body').innerHTML = body();
+        };
+    });
+}
+
 function bindGen() {
     const pg = $('.page[data-page=gen]');
     pg.addEventListener('click', async e => {
-        const sb = e.target.closest('[data-seg] button');
+        const sb = e.target.closest('[data-seg] button:not([data-act])');
         if (sb) {
             const k = sb.closest('[data-seg]').dataset.seg, v = sb.dataset.v;
             if (k === 'engine') { S.engine = v; DB.kvSet('engine', v); }
-            else if (k === 'mode') { D().mode = v; saveDraft(); }
+            else if (k === 'mode') { D().mode = v; D().lastMode = v; saveDraft(); }
             else if (k === 'naiLock') { M().naiLock = v; saveDraft(); }
             else if (k === 'style') { D().style = v; saveDraft(); }
             else if (k === 'frame') { D().frame = v; saveDraft(); }
@@ -271,6 +302,7 @@ function bindGen() {
         }
         else if (act === 'pickPreset') pickPreset();
         else if (act === 'hist') pickHist();
+        else if (act === 'extra') openExtra();
         else if (act === 'apiSwitch') switchApi(S.engine);
         else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: d.neg, cat: '其他', name: '' }); }
         else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？`, '清空')) { D().pos = ''; D().neg = ''; saveDraft(); renderGen(); } }
