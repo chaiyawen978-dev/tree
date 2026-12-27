@@ -538,3 +538,10 @@ html[data-theme=dark] .ta:focus{box-shadow:0 0 0 1.5px #3a3a3e!important;outline
 /* v32 选中的小圆框：阴影会被裁掉一块，改成细边，不要投影 */
 html:not([data-theme=dark]) .seg:not(.eng):not(.mini) button.on,html:not([data-theme=dark]) .chip.on,html:not([data-theme=dark]) .seg .xtra.on{box-shadow:0 0 0 1px #e3e5e8!important}
 html:not([data-theme=dark]) .seg.eng button.on,html:not([data-theme=dark]) .seg.mini button.on{box-shadow:0 1px 3px rgba(20,22,28,.08)!important}
+/* v33 跟书摘本一样：每个标签都是白色圆框（不只是选中那个），选中的字更深更粗；留出阴影的位置不被切 */
+html:not([data-theme=dark]) .seg:not(.eng):not(.mini){padding:4px 6px 8px!important;margin:-4px -6px 8px!important;gap:8px!important}
+html:not([data-theme=dark]) .seg:not(.eng):not(.mini) button{background:#fff!important;color:#7a7d84!important;font-weight:500!important;box-shadow:0 1px 2px rgba(20,22,28,.05),0 3px 10px rgba(20,22,28,.07)!important;padding:0 16px!important}
+html:not([data-theme=dark]) .seg:not(.eng):not(.mini) button.on{color:#222!important;font-weight:700!important;box-shadow:0 0 0 1.2px #c9ccd1,0 3px 10px rgba(20,22,28,.08)!important}
+html[data-theme=dark] .seg:not(.eng):not(.mini){padding:4px 6px 8px!important;margin:-4px -6px 8px!important;gap:8px!important}
+html[data-theme=dark] .seg:not(.eng):not(.mini) button{background:#1c1c1e!important;color:#8e8e93!important;padding:0 16px!important}
+html[data-theme=dark] .seg:not(.eng):not(.mini) button.on{background:#2c2c2e!important;color:#fff!important;font-weight:700!important}
