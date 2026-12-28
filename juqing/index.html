@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="application-name" content="Afterglow">
 <title>Afterglow</title>
-<meta name="jq-ver" content="9">
+<meta name="jq-ver" content="10">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -620,11 +620,13 @@ function renderFolders(tab) {
     const pg = $(`.page[data-page=${tab}]`); const st = pg.scrollTop;
     const all = freeItems(tab), gs = groupsOf(tab), unit = tab === 'texts' ? '条' : '张';
     const cover = g => { if (tab !== 'avatars') return `<span class="ini">${esc((g || '无').slice(0, 1))}</span>`; const x = all.filter(o => (o.grp || '') === g).sort((a, b) => b.time - a.time)[0]; return x ? `<img src="${thumbURL(x)}" alt="">` : `<span class="ini">${esc((g || '无').slice(0, 1))}</span>`; };
-    const tile = (g, name) => `<div class="cc" data-gf="g:${esc(g)}"><div class="fr fr-rounded"><div class="fi">${cover(g)}</div></div><div class="cn">${esc(name)}</div><div class="cs">${all.filter(o => (o.grp || '') === g).length} ${unit}</div></div>`;
+    const tile = (g, name) => `<div class="cc" data-gf="g:${esc(g)}"${g ? ` data-sid="${esc(g)}"` : ''}><div class="fr fr-rounded"><div class="fi">${cover(g)}</div></div><div class="cn">${esc(name)}</div><div class="cs">${all.filter(o => (o.grp || '') === g).length} ${unit}</div></div>`;
     let h = `<div class="hd"><h1>${TITLE[tab]}</h1><div class="acts">${gs.length ? '<button class="tb" data-a="mgrp">管理</button>' : ''}<button class="ib" data-a="newgrp" style="background:var(--ink);color:var(--bg)">${ICON.plus}</button></div></div>`;
-    h += `<div class="cgrid">${gs.map(g => tile(g, g)).join('')}${all.some(o => !o.grp) ? tile('', '不分类') : ''}<div class="cc" data-a="newgrp"><div class="fr fr-rounded plus"><div class="fi"><span class="ini">＋</span></div></div><div class="cn">新建分类</div><div class="cs">&nbsp;</div></div></div>`;
+    h += `<div class="cgrid" data-fgrid>${gs.map(g => tile(g, g)).join('')}${all.some(o => !o.grp) ? tile('', '不分类') : ''}<div class="cc" data-a="newgrp"><div class="fr fr-rounded plus"><div class="fi"><span class="ini">＋</span></div></div><div class="cn">新建分类</div><div class="cs">&nbsp;</div></div></div>`;
+    if (gs.length > 1) h += `<div class="hint" style="padding:12px 20px;text-align:center">长按分类可以拖动排序</div>`;
     if (!all.length && !gs.length) h += `<div class="hint" style="padding:14px 20px;text-align:center">先新建一个分类${tab === 'texts' ? '，比如：开心的、伤感的' : '，比如：女头、男头、情头'}</div>`;
     pg.innerHTML = h; pg.classList.remove('sel', 'sorting'); pg.scrollTop = st;
+    longPressSort(pg.querySelector('[data-fgrid]'), ids => { saveGroups(tab, ids); toast('顺序已保存'); });
 }
 function enterGroup(g) { S.cur[S.tab] = g; S.sel = null; S.sortMode = false; S.filt[S.tab] = 'all'; history.pushState({ grp: g }, ''); $(`.page[data-page=${S.tab}]`).scrollTop = 0; render(); }
 /* ---- 角色格子 ---- */
@@ -872,9 +874,8 @@ async function addShots(files) {
     toast('正在保存…', 20000);
     const hashes = new Map(live(D.shots).map(x => [x.hash, x])); let dup = [], ok = 0, fail = 0;
     const items = [];
-    for (const f of files) { try { const h = await hashBlob(f); if (hashes.has(h)) dup.push(f); items.push({ f, h }); } catch (e) { fail++; } }
-    let skipDup = false;
-    if (dup.length) { const v = await choose('已经存过了', [['skip', `跳过这 ${dup.length} 张`, 'pri'], ['keep', '还是都保存']], `有 ${dup.length} 张一模一样的图已经存过了。`); skipDup = v !== 'keep'; }
+    for (const f of files) { try { const h = await hashBlob(f); if (hashes.has(h) || items.some(x => x.h === h)) dup.push(f); items.push({ f, h }); } catch (e) { fail++; } }
+    const skipDup = true;   // 重复的截图直接不导入
     toast('正在保存…', 20000);
     let t = Date.now();
     for (const { f, h } of items) {
@@ -959,7 +960,7 @@ document.getElementById('pages').addEventListener('click', async e => {
     const cc = e.target.closest('[data-cc]'); if (cc) { if (S._justDragged || S.gridSort) return; return enterChar(cc.dataset.cc); }
     const pr = e.target.closest('[data-prof]'); if (pr) return openProfile(pr.dataset.prof);
     const mo = e.target.closest('[data-more]'); if (mo && !S.sel) { const o = D.texts.find(x => x.id === mo.dataset.more); if (o) openText(o); return; }
-    const gf = e.target.closest('[data-gf]'); if (gf) return enterGroup(gf.dataset.gf);
+    const gf = e.target.closest('[data-gf]'); if (gf) { if (S._justDragged) return; return enterGroup(gf.dataset.gf); }
     const cpb = e.target.closest('[data-cp]'); if (cpb) { e.stopPropagation(); const o = D.texts.find(x => x.id === cpb.dataset.cp); if (o) await copyText((o.title ? o.title + '\n\n' : '') + o.body); return; }
     const f = e.target.closest('[data-f]'); if (f) { S.filt[tab] = f.dataset.f; render(); return; }
     const bx = e.target.closest('[data-bx]'); if (bx) { S.bannerOff[bx.dataset.bx] = 1; render(); return; }
