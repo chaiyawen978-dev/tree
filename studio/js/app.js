@@ -591,6 +591,8 @@ async function generate(override) {
             const n = S.last.recs?.length || 0;
             notifyGen(n ? `出好了 ${n} 张` : '生成失败', n ? (S.last.fail ? `还有 ${S.last.fail} 张失败了` : '点开去看看') : (S.last.error?.message || '点开看看原因'));
         }
+        S._doneSeq = (S._doneSeq || 0) + 1;
+        if (!aborted) toParent({ type: 'done', ok: S.last?.recs?.length || 0, fail: S.last?.fail || 0, error: S.last?.error?.message || '' });
         setTimeout(() => keepAudioAlive(false), 2500);
         if (S.tab === 'gen') renderGen();
         else if (S.tab === 'album') renderAlbum();
@@ -1454,3 +1456,27 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#v
 window.addEventListener('popstate', () => { if (!$('#viewer').hidden) closeViewer(); });
 boot();
 window.__studio = { S, DB };
+
+/* ---------------- 酒馆插件小窗：接收剧情画面，按它生成 ---------------- */
+const IN_ST = window.parent !== window;
+function toParent(msg) { if (IN_ST) try { window.parent.postMessage({ src: 'pictoria', ...msg }, '*'); } catch (e) { } }
+window.addEventListener('message', async e => {
+    const d = e.data; if (!d || d.src !== 'pictoria-st') return;
+    if (d.type === 'ping') return toParent({ type: 'ready', busy: !!S.busy });
+    if (d.type === 'scene') {
+        const eng = S.engine, dr = S.draft[eng], m = dr.modes[dr.mode];
+        const text = String(d.scene || '').trim(); if (!text) return;
+        if (m.scene && m.scene.trim() && m.scene.trim() !== text) thPush('scene', m.scene, eng, dr.mode);   // 原来写的场景先留底
+        if (dr.mode === 'obj') m.subject = text; else m.scene = text;
+        saveDraft();
+        if (S.tab !== 'gen') go('gen'); else renderGen();
+        if (d.generate) {
+            if (S.busy) { toast('上一张还在生成，这次只填好了场景'); return toParent({ type: 'busy' }); }
+            toast('按剧情生成中…');
+            const seq = S._doneSeq || 0;
+            await generate();
+            if ((S._doneSeq || 0) === seq) toParent({ type: 'done', ok: 0, fail: 0, error: S.last?.error?.message || '没开始生成（比如没填 Key 或没写人物），去小窗里看' });
+        } else toast('已按剧情填好场景');
+    }
+});
+if (IN_ST) { document.documentElement.classList.add('in-st'); setTimeout(() => toParent({ type: 'ready' }), 1500); }
