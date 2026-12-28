@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="application-name" content="Afterglow">
 <title>Afterglow</title>
-<meta name="jq-ver" content="11">
+<meta name="jq-ver" content="12">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -643,6 +643,13 @@ function renderLines() {
     pg.innerHTML = h; pg.classList.remove('sel', 'sorting'); pg.scrollTop = st;
     longPressSort(pg.querySelector('[data-lgrid]'), async ids => { c.cats = ids; await save('chars', c); toast('顺序已保存'); });
 }
+async function pickLine(c, cur) {   // 选一条线（返回 '' 表示未分线，null 表示取消）
+    if (!c) return null;
+    const opts = [...(c.cats || []).filter(x => x !== cur).map(x => [x, x]), ...(cur ? [['', '未分线']] : []), ['_new', '＋ 新建分线']];
+    let v = await choose('移到哪条线', opts); if (v == null) return null;
+    if (v === '_new') { await sleep(280); const n = await ask('新建分线', '', '比如：现代线、古代线、if线'); if (!n || !n.trim()) return null; v = n.trim(); c.cats = [...new Set([...(c.cats || []), v])]; await save('chars', c); }
+    return v;
+}
 function enterLine(l) { S.line = l; S.sel = null; S.sortMode = false; S.filt.shots = 'all'; history.pushState({ line: l }, ''); $('.page[data-page=shots]').scrollTop = 0; render(); }
 async function newLine() {
     const c = charOf(S.cur.shots); if (!c) return;
@@ -805,7 +812,7 @@ function renderSelbar() {
     nav.hidden = true; bar.hidden = false;
     const n = S.sel.size, k = S.tab;
     const b = (a, ic, t, c = '') => `<button data-sa="${a}" class="${c}">${ic}<span>${t}</span></button>`;
-    bar.innerHTML = (k === 'shots' ? [b('fav', ICON.star, '收藏'), b('tag', ICON.tag, '标签'), b('move', ICON.move, '改绑'), b('dl', ICON.dl, '下载'), b('long', ICON.long, '拼长图'), b('story', ICON.book, '剧情集'), b('del', ICON.del, `删除${n ? n : ''}`, 'dng')]
+    bar.innerHTML = (k === 'shots' ? [b('fav', ICON.star, '收藏'), ...(charOf(S.cur.shots) ? [b('line', ICON.move, '移到线')] : []), b('move', ICON.move, '改绑'), b('dl', ICON.dl, '下载'), b('long', ICON.long, '拼长图'), b('story', ICON.book, '剧情集'), b('del', ICON.del, `删除${n ? n : ''}`, 'dng')]
         : k === 'texts' ? [b('fav', ICON.star, '收藏'), b('tag', ICON.tag, '标签'), b('grp', ICON.move, '改分类'), b('txt', ICON.dl, '导出'), b('story', ICON.book, '剧情集'), b('del', ICON.del, `删除${n ? n : ''}`, 'dng')]
             : [b('fav', ICON.star, '收藏'), b('grp', ICON.move, '改分类'), b('dl', ICON.dl, '下载'), b('del', ICON.del, `删除${n ? n : ''}`, 'dng')]).join('');
 }
@@ -817,6 +824,7 @@ $('#selbar').addEventListener('click', async e => {
     else if (a === 'tag') { const t = await askTags(); if (t === null) return; for (const o of objs) { o.tags = [...new Set([...(o.tags || []), ...t])]; await save(STORE[k], o); } toast('已加标签'); }
     else if (a === 'move') { const r = await bindPicker({ title: `把 ${ids.length} 项改绑到`, kind: k, charId: objs[0].charId, cat: objs[0].cat, noTags: true }); if (!r) return; for (const o of objs) { o.charId = r.charId; o.cat = r.cat; await save(STORE[k], o); } toast('已改绑到 ' + charName(r.charId)); }
     else if (a === 'grp') { const r = await groupPicker(k, objs[0].grp || '', `把 ${ids.length} 项放进`); if (!r) return; for (const o of objs) { o.grp = r.grp; await save(STORE[k], o); } toast(r.grp ? `已放进「${r.grp}」` : '已改成不分类'); }
+    else if (a === 'line') { const l = await pickLine(charOf(objs[0].charId) || charOf(S.cur.shots), S.line); if (l === null) return; for (const o of objs) { o.cat = l; await save('shots', o); } toast(`已移到「${l || '未分线'}」`); }
     else if (a === 'dl') await downloadItems(k, objs);
     else if (a === 'txt') exportTexts(objs, `文案_${objs.length}条`);
     else if (a === 'long') return stitchLong(objs);
@@ -1061,7 +1069,7 @@ function openViewer(kind, list, idx) {
           ${kind === 'shots' ? `<div class="vnote"><input data-note placeholder="给这张写一句备注…" value="${esc(o.note || '')}"></div>` : ''}
           <div class="ff">
             <button data-v="fav">${o.fav ? ICON.starf : ICON.star}<span>${o.fav ? '已收藏' : '收藏'}</span></button>
-            ${kind === 'shots' ? `<button data-v="tag">${ICON.tag}<span>标签</span></button>` : ''}
+            ${kind === 'shots' && charOf(o.charId) ? `<button data-v="line">${ICON.move}<span>移到线</span></button>` : ''}${kind === 'shots' ? `<button data-v="tag">${ICON.tag}<span>标签</span></button>` : ''}
             <button data-v="move">${ICON.move}<span>${kind === 'avatars' ? '改分类' : '改绑'}</span></button><button data-v="dl">${ICON.dl}<span>下载</span></button><button data-v="del" class="dng">${ICON.del}<span>删除</span></button></div>`;
         for (const d of [-1, 0, 1]) { const im = v.querySelector(`[data-k="${d}"]`); if (im) getURL(list[i + d]).then(u => { im.src = u; }); }
         const st = v.querySelector('.stage'), tr = v.querySelector('.track'); let x0 = null, y0 = 0, dx = 0;
@@ -1098,6 +1106,7 @@ function openViewer(kind, list, idx) {
         const a = e.target.closest('[data-v]')?.dataset.v; if (!a) return; const o = list[i];
         if (a === 'fav') { o.fav = !o.fav; await save(STORE[kind], o); toast(o.fav ? '已收藏' : '已取消收藏'); }
         else if (a === 'tag') { const t = await ask('标签', (o.tags || []).join(' '), '空格隔开，比如：甜 虐 名场面'); if (t === null) return; o.tags = splitTags(t); await save(STORE[kind], o); toast('标签已保存'); }
+        else if (a === 'line') { const l = await pickLine(charOf(o.charId), o.cat || ''); if (l === null) return; o.cat = l; await save('shots', o); toast(`已移到「${l || '未分线'}」`); }
         else if (a === 'move' && kind === 'avatars') { const r = await groupPicker('avatars', o.grp || '', '改分类'); if (!r) return; o.grp = r.grp; await save('avatars', o); toast(r.grp ? `已放进「${r.grp}」` : '已改成不分类'); }
         else if (a === 'move') { const r = await bindPicker({ title: '改绑到', kind, charId: o.charId, cat: o.cat, noTags: true }); if (!r) return; o.charId = r.charId; o.cat = r.cat; await save(STORE[kind], o); toast('已改绑到 ' + charName(r.charId)); }
         else if (a === 'dl') { const b = await blobOf(o.id); if (b) { saveBlob(b, `${kind === 'avatars' ? (o.grp || '头像') : charName(o.charId)}_${ymd(o.time)}_${o.id.slice(-4)}.${extOf(b)}`); toast('已开始下载原图'); } }
