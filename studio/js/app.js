@@ -790,6 +790,16 @@ async function setCharTag(ids, name) {
         const li = S.images.find(x => x.id === id); if (li) li.charTag = name;
     }
 }
+// 相册按日期分组：每天一个小标题
+function dayKey(t) { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+function dayHead(i, prev) {
+    if (prev && dayKey(prev.time) === dayKey(i.time)) return '';
+    const d = new Date(i.time), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    const wk = '日一二三四五六'[d.getDay()];
+    const lab = diff === 0 ? '今天' : diff === 1 ? '昨天' : `${d.getFullYear() !== t0.getFullYear() ? d.getFullYear() + '年' : ''}${d.getMonth() + 1}月${d.getDate()}日 · 周${wk}`;
+    return `<div class="adate">${lab}</div>`;
+}
 function renderAlbum() {
     const pg = $('.page[data-page=album]');
     const names = charNames(); if (S.aChar && !names.includes(S.aChar)) S.aChar = '';
@@ -807,7 +817,7 @@ function renderAlbum() {
       <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 今天 ${today} 张</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
       <div class="seg" data-seg="aMode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
       <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}${names.length ? `<button class="chip chpick ${S.aChar ? 'on' : ''}" data-chpick>${esc(S.aChar || '角色')}<svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}<button class="chip asearch ${q ? 'on' : ''}" data-asearch aria-label="搜索">${q ? esc(S.aQ.slice(0, 6)) + ' ✕' : '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>'}</button></div>
-      ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map(i => `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt=""><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
+      ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map((i, n) => dayHead(i, list[n - 1]) + `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt=""><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
       ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost tagb" data-aact="tag">归到</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
     S.aList = list;
 }
