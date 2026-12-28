@@ -748,3 +748,8 @@ html[data-skin=system] .seg button.on,html[data-skin=system] .seg:not(.sec) butt
 #upd-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-80px);z-index:95;display:flex;align-items:center;gap:10px;background:#111;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;transition:transform .3s;white-space:nowrap}
 #upd-bar.show{transform:translate(-50%,0)}
 #upd-bar b{font-weight:600;background:#fff;color:#111;border-radius:999px;padding:3px 10px}
+
+/* 相册按日期分组 */
+.agrid .adate{grid-column:1/-1;font-size:12.5px;font-weight:600;color:var(--mute);padding:14px 2px 6px}
+.agrid .adate:first-child{padding-top:2px}
+html[data-skin=system] .page[data-page=album] .agrid .adate{padding-left:20px;padding-right:20px}
