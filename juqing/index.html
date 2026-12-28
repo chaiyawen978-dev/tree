@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="application-name" content="Afterglow">
 <title>Afterglow</title>
-<meta name="jq-ver" content="3">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<meta name="jq-ver" content="4">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem('jq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
@@ -209,8 +209,13 @@ details.box[open] summary:after{content:"收起"}
 .hd2 .acts{display:flex;gap:4px;align-items:center}
 .hdsub{font-size:13px;color:var(--sub);white-space:nowrap;padding-bottom:6px}
 .cell img{object-position:center top}
-.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px;padding:8px 16px 4px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-@media (min-width:560px){.cgrid{grid-template-columns:repeat(4,1fr)}}
+.cgrid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:calc(72px / var(--cols,4)) calc(48px / var(--cols,4));padding:8px 16px 4px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media (min-width:560px){.cgrid{grid-template-columns:repeat(calc(var(--cols,4) + 1),minmax(0,1fr))}}
+.cols5 .cc .cn,.cols6 .cc .cn{font-size:12px}.cols5 .cc .cs,.cols6 .cc .cs{font-size:10.5px}.cols6 .fr .ini{font-size:20px}
+.avsz{width:100%;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);padding-top:8px}.avsz input{flex:1;accent-color:var(--ink)}
+#viewer .fh,#viewer .vinfo,#viewer .vnote,#viewer .ff{transition:opacity .2s}
+#viewer.bare .fh,#viewer.bare .vinfo,#viewer.bare .vnote,#viewer.bare .ff{display:none}
+#viewer.bare .stage{padding-top:var(--safe-t)}
 .cc{position:relative;text-align:center;min-width:0;cursor:pointer}
 .cc img{-webkit-user-drag:none;pointer-events:none}
 .cc .cn{font-size:14px;font-weight:700;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -939,7 +944,7 @@ $('#nav').addEventListener('click', e => {
 'use strict';
 /* ========== 大图（截图 / 头像） ========== */
 function openViewer(kind, list, idx) {
-    const v = fullLayer('viewer'); let i = idx; const urls = new Map();
+    const v = fullLayer('viewer'); let i = idx; const urls = new Map(); let tapT = 0;
     const getURL = async o => { if (urls.has(o.id)) return urls.get(o.id); const b = await blobOf(o.id); const u = b ? URL.createObjectURL(b) : thumbURL(o); urls.set(o.id, u); return u; };
     v._onClose = () => urls.forEach(u => u.startsWith('blob:') && !urlCache.has(u) && URL.revokeObjectURL(u));
     const close = () => { v._onClose(); v.remove(); popBack(); };
@@ -965,7 +970,7 @@ function openViewer(kind, list, idx) {
         st.ontouchstart = e => {
             if (e.touches.length === 2) { const [a, b] = e.touches; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: scale }; x0 = null; return; }
             if (e.touches.length > 2) { x0 = null; return; }
-            const now = Date.now(); if (now - lastTap < 280 && cur) { const t = e.touches[0]; setScale(scale > 1.01 ? 1 : 2.5, t.clientX, t.clientY); lastTap = 0; x0 = null; return; } lastTap = now;
+            clearTimeout(tapT); const now = Date.now(); if (now - lastTap < 280 && cur) { const t = e.touches[0]; setScale(scale > 1.01 ? 1 : 2.5, t.clientX, t.clientY); lastTap = 0; x0 = null; return; } lastTap = now;
             x0 = scale > 1.01 ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; dir = null; tr.style.transition = 'none';
         };
         st.ontouchmove = e => {
@@ -977,6 +982,7 @@ function openViewer(kind, list, idx) {
         st.ontouchend = e => {
             if (pinch) { if (e.touches.length < 2) pinch = null; return; }
             if (x0 === null) return; x0 = null; tr.style.transition = '';
+            if (!dir && !e.target.closest('input,button')) tapT = setTimeout(() => v.classList.toggle('bare'), 290);   // 点一下：隐藏/显示上下栏
             const go = dir === 'h' ? (dx < -60 && list[i + 1] ? 1 : dx > 60 && list[i - 1] ? -1 : 0) : 0;
             tr.style.transform = `translateX(${-100 - go * 100}%)`;
             if (go) setTimeout(() => { i += go; draw(); }, 230);
@@ -1481,6 +1487,7 @@ async function renderSet() {
     pg.innerHTML = `<div class="hd"><h1>设置</h1><div class="acts">${S.charSort ? '<button class="tb on" data-s="sortdone">完成排序</button>' : ''}</div></div>
       <div class="sec" style="margin-top:6px"><h2>外观</h2><div class="box">${sw('dark', document.documentElement.dataset.theme === 'dark', '夜间模式')}${sw('memo', !S.memoOff, '今日回忆', '打开时在截图页顶部随机放一张以前的截图')}
         <div class="row" style="flex-wrap:wrap"><span class="t">头像框<small>角色格子和档案里的头像</small></span><div class="opts" style="width:100%">${[['circle', '圆形'], ['rounded', '圆角方形'], ['square', '正方形'], ['polaroid', '拍立得']].map(([k, t]) => `<button class="opt ${S.avFrame === k ? 'on' : ''}" data-fr="${k}">${t}</button>`).join('')}</div></div>
+        <div class="row" style="flex-wrap:wrap"><span class="t">头像大小<small>角色格子里的头像，一行放几个</small></span><span class="v" id="avszv">一行 ${+localStorage.getItem('jq-cols') || 4} 个</span><div class="avsz"><span>小</span><input type="range" min="2" max="6" step="1" data-avsz value="${8 - (+localStorage.getItem('jq-cols') || 4)}"><span>大</span></div></div>
         ${sw('avborder', S.avBorder, '头像加细边框')}</div></div>
       <div class="sec"><h2>char</h2><div class="box"><button class="row" data-s="import"><span class="t" style="font-weight:700">导入酒馆角色卡<small>PNG 卡或 json，可以一次选多张</small></span></button><button class="row" data-s="newchar"><span class="t" style="font-weight:700">手动新建 char</span></button></div>
         <div class="box ${S.charSort ? 'sorting' : ''}" style="margin-top:8px" data-sortbox>${sortedChars().map(c => `<button class="row" data-sid="${c.id}" data-c="${c.id}">${avHTML(c)}<span class="t">${esc(c.name)}${c.locked ? ' 🔒' : ''}<small>${live(D.shots).filter(x => x.charId === c.id).length} 截图 · ${live(D.texts).filter(x => x.charId === c.id).length} 文案 · ${live(D.avatars).filter(x => x.charId === c.id).length} 头像${(c.cats || []).length ? ` · ${c.cats.length} 个小分类` : ''}</small></span><span class="v">›</span></button>`).join('') || '<div class="row"><span class="t" style="color:var(--sub)">还没有 char</span></div>'}</div>
@@ -1498,10 +1505,12 @@ async function renderSet() {
         <button class="row" data-s="checkupd"><span class="t">检查更新<small>现在是第 ${document.querySelector('meta[name=jq-ver]').content} 版</small></span></button></div></div>
       <div class="hint" style="padding:18px 20px;text-align:center">Afterglow · 数据只存在这台手机的浏览器里</div>`;
     pg.scrollTop = st;
+    const az = pg.querySelector('[data-avsz]'); if (az) az.oninput = () => { const n = 8 - +az.value; localStorage.setItem('jq-cols', n); applyCols(); $('#avszv').textContent = `一行 ${n} 个`; };
     if (S.charSort) enableSort(pg.querySelector('[data-sortbox]'), async ids => { ids.forEach((id, i) => { const c = charOf(id); if (c) c.ord = i; }); for (const c of D.chars) await save('chars', c); });
     try { const e = await navigator.storage?.estimate?.(); if (e) $('#quota').textContent = `占用 ${fmtSize(e.usage || 0)}`; const p = await navigator.storage?.persisted?.(); if (p) $('#pst').textContent = '已经是永久保存了'; } catch (e) { }
 }
 $('.page[data-page=set]').addEventListener('click', async e => {
+    if (e.target.matches?.('[data-avsz]')) return;
     const fr = e.target.closest('[data-fr]'); if (fr) { S.avFrame = fr.dataset.fr; localStorage.setItem('jq-avframe', S.avFrame); toast('头像框已换'); renderSet(); return; }
     const c = e.target.closest('[data-c]'); if (c && !S.charSort) return openProfile(c.dataset.c);
     const a = e.target.closest('[data-s]')?.dataset.s; if (!a) return;
@@ -1626,6 +1635,15 @@ async function importBackup() {
 })();
 
 /* ========== 启动 ========== */
+function applyCols() { const n = +localStorage.getItem('jq-cols') || 4; document.documentElement.style.setProperty('--cols', n); document.documentElement.classList.remove('cols2', 'cols3', 'cols4', 'cols5', 'cols6'); document.documentElement.classList.add('cols' + n); }
+applyCols();
+// 全屏：藏掉顶上的时间栏。装到桌面的直接全屏；旧方式装的，第一次点屏幕时进全屏
+(function () {
+    const inApp = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches;
+    if (!inApp) return;
+    const go = () => { const d = document.documentElement; if (document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches || !d.requestFullscreen) return; d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); };
+    document.addEventListener('click', go, true); document.addEventListener('visibilitychange', () => { if (!document.hidden) document.addEventListener('click', go, { capture: true, once: true }); });
+})();
 (async function init() {
     if (document.documentElement.dataset.theme === 'dark') $('meta[name=theme-color]').content = '#000000';
     try { await DB.open(); } catch (e) { document.body.innerHTML = '<div class="empty"><b>打不开本地存储</b>浏览器可能开了无痕模式，换普通模式再打开。</div>'; return; }
