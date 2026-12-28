@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="application-name" content="Afterglow">
 <title>Afterglow</title>
-<meta name="jq-ver" content="6">
+<meta name="jq-ver" content="7">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -1697,6 +1697,25 @@ async function importBackup() {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 
+// 切去别的 App 再回来时，安卓有时顶上空出一条：让浏览器重新铺满屏幕
+(function () {
+    const vp = document.querySelector('meta[name=viewport]'); if (!vp) return;
+    const orig = vp.getAttribute('content');
+    let t = 0;
+    function refit() {
+        clearTimeout(t);
+        t = setTimeout(() => {
+            vp.setAttribute('content', orig.replace(/,?\s*viewport-fit=cover/, ''));
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                vp.setAttribute('content', orig);
+                const r = document.documentElement; r.style.height = window.innerHeight + 'px'; void r.offsetHeight; r.style.height = '';
+                window.scrollTo(0, 0);
+            }));
+        }, 60);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { refit(); setTimeout(refit, 500); } });
+    window.addEventListener('pageshow', refit); window.addEventListener('focus', refit);
+})();
 /* ========== 启动 ========== */
 function applyCols() { const n = +localStorage.getItem('jq-cols') || 4; document.documentElement.style.setProperty('--cols', n); document.documentElement.classList.remove('cols2', 'cols3', 'cols4', 'cols5', 'cols6'); document.documentElement.classList.add('cols' + n); }
 applyCols();
