@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="application-name" content="Afterglow">
 <title>Afterglow</title>
-<meta name="jq-ver" content="5">
+<meta name="jq-ver" content="6">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -540,9 +540,10 @@ function inChar(o) {
     if (S.char === '_none') return !o.charId || !charOf(o.charId) || charOf(o.charId).del;
     return o.charId === S.char;
 }
-const FREE = k => k === 'texts' || k === 'avatars';   // 文案、头像：不按 char 分，用自己的分类
+const FREE = k => k === 'texts' || k === 'avatars';
+const freeItems = k => live(D[k]).filter(x => !x.charId);   // 角色卡的卡图不放进来   // 文案、头像：不按 char 分，用自己的分类
 const GKEY = { texts: 'jq-tgroups', avatars: 'jq-agroups' };
-function groupsOf(k) { let g = []; try { g = JSON.parse(localStorage.getItem(GKEY[k]) || '[]'); } catch (e) { } live(D[k]).forEach(x => { if (x.grp && !g.includes(x.grp)) g.push(x.grp); }); return g; }
+function groupsOf(k) { let g = []; try { g = JSON.parse(localStorage.getItem(GKEY[k]) || '[]'); } catch (e) { } freeItems(k).forEach(x => { if (x.grp && !g.includes(x.grp)) g.push(x.grp); }); return g; }
 const saveGroups = (k, g) => localStorage.setItem(GKEY[k], JSON.stringify(g));
 function groupPicker(k, cur, title) {   // 选一个分类（可不分）
     return new Promise(res => {
@@ -560,15 +561,16 @@ function groupPicker(k, cur, title) {   // 选一个分类（可不分）
     });
 }
 async function manageGroups(k) {
-    const gs = groupsOf(k); if (!gs.length) return toast('还没有分类，点「＋ 分类」建一个');
+    const gs = groupsOf(k); if (!gs.length) return toast('还没有分类，点「新建分类」建一个');
     const g = await choose('管理分类', gs.map(x => [x, x])); if (!g) return;
     const v = await choose(`「${g}」`, [['ren', '改名', 'pri'], ['del', '删除这个分类', 'dng']], '删除分类不会删掉里面的东西，它们会变成不分类。'); if (!v) return;
-    if (v === 'ren') { const n = await ask('改名', g); if (!n || !n.trim() || n.trim() === g) return; for (const o of live(D[k]).filter(x => x.grp === g)) { o.grp = n.trim(); await save(STORE[k], o); } saveGroups(k, groupsOf(k).filter(x => x !== g).concat(gs.includes(n.trim()) ? [] : [n.trim()]).filter((x, i, a) => a.indexOf(x) === i)); if (S.filt[k] === 'g:' + g) S.filt[k] = 'g:' + n.trim(); toast('已改名'); }
-    else { for (const o of live(D[k]).filter(x => x.grp === g)) { o.grp = ''; await save(STORE[k], o); } saveGroups(k, groupsOf(k).filter(x => x !== g)); if (S.filt[k] === 'g:' + g) S.filt[k] = 'all'; toast('分类已删除'); }
+    if (v === 'ren') { const n = await ask('改名', g); if (!n || !n.trim() || n.trim() === g) return; for (const o of live(D[k]).filter(x => x.grp === g)) { o.grp = n.trim(); await save(STORE[k], o); } saveGroups(k, groupsOf(k).filter(x => x !== g).concat(gs.includes(n.trim()) ? [] : [n.trim()]).filter((x, i, a) => a.indexOf(x) === i)); if (S.cur[k] === 'g:' + g) S.cur[k] = 'g:' + n.trim(); toast('已改名'); }
+    else { for (const o of live(D[k]).filter(x => x.grp === g)) { o.grp = ''; await save(STORE[k], o); } saveGroups(k, groupsOf(k).filter(x => x !== g)); if (S.cur[k] === 'g:' + g) S.cur[k] = 'g:'; toast('分类已删除'); }
     render();
 }
 function itemsOf(kind, opt = {}) {
-    let a = FREE(kind) ? live(D[kind]) : live(D[kind]).filter(inChar);
+    let a = FREE(kind) ? freeItems(kind) : live(D[kind]).filter(inChar);
+    if (FREE(kind) && S.cur[kind]) a = a.filter(x => (x.grp || '') === S.cur[kind].slice(2));
     const f = opt.ignoreFilt ? 'all' : S.filt[kind];
     if (f === 'fav') a = a.filter(x => x.fav);
     else if (f.startsWith('c:')) a = a.filter(x => x.cat === f.slice(2));
@@ -584,7 +586,7 @@ function itemsOf(kind, opt = {}) {
     else a.sort((x, y) => (y.ord ?? y.time) - (x.ord ?? x.time));
     return a;
 }
-function allTags(kind) { const s = new Set(); (FREE(kind) ? live(D[kind]) : live(D[kind]).filter(inChar)).forEach(x => (x.tags || []).forEach(t => s.add(t))); return [...s]; }
+function allTags(kind) { const s = new Set(); (FREE(kind) ? itemsOf(kind, { ignoreFilt: true }) : live(D[kind]).filter(inChar)).forEach(x => (x.tags || []).forEach(t => s.add(t))); return [...s]; }
 const unboundCount = () => ['shots', 'texts', 'avatars'].reduce((n, k) => n + live(D[k]).filter(x => !x.charId || !charOf(x.charId) || charOf(x.charId).del).length, 0);
 
 /* ========== 页面骨架 ========== */
@@ -592,14 +594,14 @@ const TITLE = { shots: '截图', texts: '文案', avatars: '头像', set: '设�
 function render() { renderPage(S.tab); renderSelbar(); }
 function renderPage(tab) {
     if (tab === 'set') return renderSet();
-    if (!FREE(tab) && !S.cur[tab]) return renderGrid(tab);
+    if (!S.cur[tab]) return FREE(tab) ? renderFolders(tab) : renderGrid(tab);
     const pg = $(`.page[data-page=${tab}]`); const st = pg.scrollTop;
     const sel = S.sel;
     const acts = sel ? `<button class="tb" data-a="selall">全选</button><button class="tb on" data-a="seldone">完成</button>`
         : S.sortMode ? `<button class="tb on" data-a="sortdone">完成排序</button>`
             : `<button class="ib" data-a="search">${ICON.search}</button>${tab === 'texts' ? '<button class="tb" data-a="paste">粘贴新建</button>' : ''}${(tab !== 'shots' || S.shotSort === 'custom') ? '<button class="tb" data-a="sort">排序</button>' : ''}<button class="tb" data-a="sel">选择</button><button class="ib" data-a="add" style="background:var(--ink);color:var(--bg)">${ICON.plus}</button>`;
     const cc = charOf(S.cur[tab]);
-    let html = FREE(tab) ? `<div class="hd"><h1>${TITLE[tab]}</h1><div class="acts">${acts}</div></div>` + chipsHTML(tab)
+    let html = FREE(tab) ? `<div class="hd2"><button class="ib" data-a="back">${ICON.back}</button><div class="acts">${acts}</div></div><div class="hd" style="padding-top:2px"><h1 style="overflow:hidden;text-overflow:ellipsis">${esc(S.cur[tab].slice(2) || '不分类')}</h1><span class="hdsub">${TITLE[tab]} · ${itemsOf(tab, { ignoreFilt: true }).length}</span></div>` + chipsHTML(tab)
         : `<div class="hd2"><button class="ib" data-a="back">${ICON.back}</button><div class="acts">${acts}</div></div><div class="hd" style="padding-top:2px"><h1 style="overflow:hidden;text-overflow:ellipsis">${esc(cc ? cc.name : '未分类')}</h1><span class="hdsub">${TITLE[tab]} · ${itemsOf(tab, { ignoreFilt: true }).length}</span></div>` + chipsHTML(tab);
     if (S.searchOn[tab]) html += `<div class="search"><input data-q placeholder="搜${tab === 'shots' ? '备注和 char 名' : tab === 'texts' ? '标题、正文、分类' : '分类'}" value="${esc(S.q[tab])}"></div>`;
     html += tab === 'shots' ? shotsHTML() : tab === 'texts' ? textsHTML() : avatarsHTML();
@@ -609,6 +611,18 @@ function renderPage(tab) {
     if (S.searchOn[tab] && S._focusQ) { S._focusQ = false; const i = pg.querySelector('[data-q]'); i.focus(); }
     if (S.sortMode) enableSort(pg.querySelector('[data-sortbox]'), ids => reorder(tab, ids));
 }
+/* ---- 文案 / 头像：分类文件夹 ---- */
+function renderFolders(tab) {
+    const pg = $(`.page[data-page=${tab}]`); const st = pg.scrollTop;
+    const all = freeItems(tab), gs = groupsOf(tab), unit = tab === 'texts' ? '条' : '张';
+    const cover = g => { if (tab !== 'avatars') return `<span class="ini">${esc((g || '无').slice(0, 1))}</span>`; const x = all.filter(o => (o.grp || '') === g).sort((a, b) => b.time - a.time)[0]; return x ? `<img src="${thumbURL(x)}" alt="">` : `<span class="ini">${esc((g || '无').slice(0, 1))}</span>`; };
+    const tile = (g, name) => `<div class="cc" data-gf="g:${esc(g)}"><div class="fr fr-rounded"><div class="fi">${cover(g)}</div></div><div class="cn">${esc(name)}</div><div class="cs">${all.filter(o => (o.grp || '') === g).length} ${unit}</div></div>`;
+    let h = `<div class="hd"><h1>${TITLE[tab]}</h1><div class="acts">${tab === 'texts' ? '<button class="tb" data-a="paste">粘贴新建</button>' : ''}${gs.length ? '<button class="tb" data-a="mgrp">管理</button>' : ''}<button class="ib" data-a="add" style="background:var(--ink);color:var(--bg)">${ICON.plus}</button></div></div>`;
+    h += `<div class="cgrid">${gs.map(g => tile(g, g)).join('')}${all.some(o => !o.grp) ? tile('', '不分类') : ''}<div class="cc" data-a="newgrp"><div class="fr fr-rounded plus"><div class="fi"><span class="ini">＋</span></div></div><div class="cn">新建分类</div><div class="cs">&nbsp;</div></div></div>`;
+    if (!all.length && !gs.length) h += `<div class="hint" style="padding:14px 20px;text-align:center">先点「＋」新建一个分类${tab === 'texts' ? '，比如：台词、情话' : '，比如：男头、情头'}</div>`;
+    pg.innerHTML = h; pg.classList.remove('sel', 'sorting'); pg.scrollTop = st;
+}
+function enterGroup(g) { S.cur[S.tab] = g; S.sel = null; S.sortMode = false; S.filt[S.tab] = 'all'; history.pushState({ grp: g }, ''); $(`.page[data-page=${S.tab}]`).scrollTop = 0; render(); }
 /* ---- 角色格子 ---- */
 const UNIT = { shots: '张', texts: '条', avatars: '张' };
 function frameHTML(c, big) {   // 按「头像框」设置画头像
@@ -684,10 +698,7 @@ function chipsHTML(tab) {
     let h = '<div class="chips">';
     if (FREE(tab)) {
         h += `<button class="${f === 'all' ? 'on' : ''}" data-f="all">全部</button><button class="${f === 'fav' ? 'on' : ''}" data-f="fav">收藏</button>`;
-        h += groupsOf(tab).map(x => `<button class="${f === 'g:' + x ? 'on' : ''}" data-f="g:${esc(x)}">${esc(x)}</button>`).join('');
-        if (live(D[tab]).some(x => !x.grp)) h += `<button class="${f === 'g:' ? 'on' : ''}" data-f="g:">不分类</button>`;
         h += allTags(tab).map(t => `<button class="${f === 't:' + t ? 'on' : ''}" data-f="t:${esc(t)}">#${esc(t)}</button>`).join('');
-        h += `<button data-a="newgrp" style="color:var(--ink)">＋ 分类</button>${groupsOf(tab).length ? '<button data-a="mgrp" style="color:var(--ink)">管理</button>' : ''}`;
         if (tab === 'avatars') h += `<button data-a="avshape" style="color:var(--ink)">${S.avShape === 'round' ? '圆形' : '圆角方'} ▾</button>`;
         return h + '</div>';
     }
@@ -739,10 +750,10 @@ function shotsHTML() {
 /* ---- 文案页 ---- */
 function textsHTML() {
     const a = itemsOf('texts'); if (!a.length) return emptyHTML('texts');
-    return `<div class="tlist" data-sortbox>${a.map(x => `<div class="tcard ${S.sel?.has(x.id) ? 'picked' : ''}" data-sid="${x.id}" data-open="texts">
+    return (S.sel || S.sortMode ? '' : '<div class="hint" style="padding:0 20px 8px">点一下就复制，右下角 ⋯ 可以编辑、收藏、删除</div>') + `<div class="tlist" data-sortbox>${a.map(x => `<div class="tcard ${S.sel?.has(x.id) ? 'picked' : ''}" data-sid="${x.id}" data-open="texts">
       ${x.pinned && !S.sel ? '<span class="pin">置顶</span>' : ''}
       ${x.title ? `<h3>${esc(x.title)}</h3>` : ''}<p>${esc(x.body)}</p>
-      <button class="cp" data-cp="${x.id}">复制</button>
+      <button class="cp" data-more="${x.id}">⋯</button>
       <div class="meta">${x.grp ? `<span>${esc(x.grp)}</span>` : ''}${(x.tags || []).map(t => `<span>#${esc(t)}</span>`).join('')}<span>${fmtT(x.time)}</span><span>${(x.body || '').length} 字</span>${x.fav ? '<span>★</span>' : ''}</div></div>`).join('')}</div>`;
 }
 /* ---- 头像页 ---- */
@@ -874,8 +885,7 @@ async function addShots(files) {
 }
 async function addAvatars() {
     const files = await pickFiles('image/*', true); if (!files.length) return;
-    const cg = S.filt.avatars?.startsWith('g:') ? S.filt.avatars.slice(2) : '';
-    const r = await groupPicker('avatars', cg, `保存 ${files.length} 张头像`); if (!r) return;
+    const r = S.cur.avatars ? { grp: S.cur.avatars.slice(2) } : await groupPicker('avatars', '', `保存 ${files.length} 张头像`); if (!r) return;
     let ok = 0;
     for (let i = 0; i < files.length; i++) {
         const out = await cropImage(files[i], `裁剪头像 ${files.length > 1 ? `${i + 1}/${files.length}` : ''}`); if (!out) continue;
@@ -940,6 +950,8 @@ document.getElementById('pages').addEventListener('click', async e => {
     }
     const cc = e.target.closest('[data-cc]'); if (cc) { if (S._justDragged || S.gridSort) return; return enterChar(cc.dataset.cc); }
     const pr = e.target.closest('[data-prof]'); if (pr) return openProfile(pr.dataset.prof);
+    const mo = e.target.closest('[data-more]'); if (mo && !S.sel) { const o = D.texts.find(x => x.id === mo.dataset.more); if (o) openText(o); return; }
+    const gf = e.target.closest('[data-gf]'); if (gf) return enterGroup(gf.dataset.gf);
     const cpb = e.target.closest('[data-cp]'); if (cpb) { e.stopPropagation(); const o = D.texts.find(x => x.id === cpb.dataset.cp); if (o) await copyText((o.title ? o.title + '\n\n' : '') + o.body); return; }
     const f = e.target.closest('[data-f]'); if (f) { S.filt[tab] = f.dataset.f; render(); return; }
     const bx = e.target.closest('[data-bx]'); if (bx) { S.bannerOff[bx.dataset.bx] = 1; render(); return; }
@@ -958,7 +970,7 @@ document.getElementById('pages').addEventListener('click', async e => {
         else if (a === 'sortdone') { S.sortMode = false; toast('顺序已保存'); render(); }
         else if (a === 'add') { if (tab === 'shots') addShots(); else if (tab === 'texts') editText(null); else addAvatars(); }
         else if (a === 'paste') pasteNew();
-        else if (a === 'newgrp') { const n = await ask('新分类', '', tab === 'texts' ? '比如：台词、情话、设定' : '比如：男头、情头、喜欢的'); if (!n || !n.trim()) return; const gs = groupsOf(tab); if (!gs.includes(n.trim())) { gs.push(n.trim()); saveGroups(tab, gs); } S.filt[tab] = 'g:' + n.trim(); render(); }
+        else if (a === 'newgrp') { const n = await ask('新分类', '', tab === 'texts' ? '比如：台词、情话、设定' : '比如：男头、情头、喜欢的'); if (!n || !n.trim()) return; const gs = groupsOf(tab); if (!gs.includes(n.trim())) { gs.push(n.trim()); saveGroups(tab, gs); } if (S.cur[tab]) render(); else enterGroup('g:' + n.trim()); }
         else if (a === 'mgrp') manageGroups(tab);
         else if (a === 'shotsort') { const v = await choose('截图排序', [['new', '新到旧'], ['old', '旧到新'], ['custom', '自定义顺序（可拖动）']]); if (v) { S.shotSort = v; localStorage.setItem('jq-sort', v); render(); } }
         else if (a === 'avshape') { S.avShape = S.avShape === 'round' ? 'square' : 'round'; localStorage.setItem('jq-avshape', S.avShape); render(); }
@@ -971,7 +983,8 @@ document.getElementById('pages').addEventListener('click', async e => {
     const id = it.dataset.sid;
     if (S.sel) { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); it.classList.toggle('picked'); renderSelbar(); return; }
     const list = itemsOf(tab), idx = list.findIndex(x => x.id === id);
-    if (tab === 'texts') openText(list[idx]); else openViewer(tab, list, idx);
+    if (tab === 'texts') { const o = list[idx]; return copyText((o.title ? o.title + '\n\n' : '') + o.body); }
+    openViewer(tab, list, idx);
 });
 document.getElementById('pages').addEventListener('input', e => {
     if (!e.target.matches('[data-q]')) return;
@@ -1057,7 +1070,7 @@ function editText(o, preset) {
     const isNew = !o; o = o || { title: '', body: preset || '' };
     openSheet(isNew ? '新建文案' : '编辑文案', `<div class="lbl">标题（可不填）</div><input id="te-t" value="${esc(o.title)}" placeholder="比如：雨夜那段">
       <div class="lbl">正文 <span id="te-n" style="font-weight:400"></span></div><textarea id="te-b" style="min-height:42dvh" placeholder="剧情片段、台词、设定…">${esc(o.body)}</textarea>
-      <div class="btns"><button class="btn pri" data-ok>${isNew ? '下一步：选分类' : '保存'}</button></div>`, b => {
+      <div class="btns"><button class="btn pri" data-ok>${isNew && !S.cur.texts ? '下一步：选分类' : '保存'}</button></div>`, b => {
         const n = b.querySelector('#te-n'), ta = b.querySelector('#te-b'); const cnt = () => n.textContent = `${ta.value.length} 字`; cnt(); ta.oninput = cnt;
         if (isNew) setTimeout(() => ta.focus(), 280);
         b.querySelector('[data-ok]').onclick = async () => {
@@ -1065,8 +1078,7 @@ function editText(o, preset) {
             if (!body) return toast('正文不能空着');
             if (isNew) {
                 closeSheet(); await sleep(270);
-                const cg = S.filt.texts?.startsWith('g:') ? S.filt.texts.slice(2) : '';
-                const r = await groupPicker('texts', cg, '保存文案'); if (!r) { toast('没保存'); return; }
+                const r = S.cur.texts ? { grp: S.cur.texts.slice(2) } : await groupPicker('texts', '', '保存文案'); if (!r) { toast('没保存'); return; }
                 const t = Date.now(); const x = { id: uid(), title, body, charId: '', cat: '', grp: r.grp, tags: [], fav: false, pinned: false, time: t, ord: t };
                 await save('texts', x); D.texts.push(x); toast('已保存'); render();
             } else { o.title = title; o.body = body; o.edited = Date.now(); await save('texts', o); toast('已保存'); closeSheet(); render(); const l = $('#tdetail'); if (l) openText(o, true); }
