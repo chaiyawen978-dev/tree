@@ -49,8 +49,10 @@ export function buildNaiPrompt(job) {
     if (mode === 'obj') {
         // 美食 / 物品：没有角色段，主体直接进 base
     } else if (mode === 'duo') {
-        const L = { x: 0.3, y: 0.5 }, R = { x: 0.7, y: 0.5 };
+        const three = !!job.char2;
+        const L = { x: three ? 0.2 : 0.3, y: 0.5 }, R = { x: three ? 0.8 : 0.7, y: 0.5 };
         chars.push({ role: 'char', caption: joinTags(char.desc), center: swap ? R : L });
+        if (three) chars.push({ role: 'char2', caption: joinTags(job.char2.desc), center: { x: 0.5, y: 0.5 } });
         chars.push({ role: 'user', caption: joinTags(user.desc), center: swap ? L : R });
     } else {
         const p = mode === 'char' ? char : user;

@@ -52,6 +52,15 @@ export function buildGptPrompt(job) {
         // 美食 / 物品：不画人
         L.push(`An image of: ${(job.subject || '').trim() || 'the subject described below'}.`);
         L.push('Do not include any people, faces or hands unless the description asks for them.');
+    } else if (mode === 'duo' && job.char2) {
+        // 三人：两个 char + 一个 user
+        const c2 = job.char2, a = nm(char, 'CHAR'), a2 = nm(c2, 'CHAR 2'), b = nm(user, 'USER');
+        L.push(`An illustration of exactly three people together: ${a} (CHAR), ${a2} (CHAR 2) and ${b} (USER).`);
+        L.push(person(char, 'CHAR', 'CHAR'));
+        L.push(person(c2, 'CHAR 2', 'CHAR 2'));
+        L.push(person(user, 'USER', 'USER'));
+        L.push(`${a}, ${a2} and ${b} are three different people. Each one's face comes only from their own description and reference; never blend, average or swap facial features between them.`);
+        if (interaction?.trim()) L.push(`Interaction: ${interaction.trim()}`);
     } else if (mode === 'duo') {
         const a = nm(char, 'CHAR'), b = nm(user, 'USER');
         L.push(`An illustration of exactly two people together: ${a} (CHAR) and ${b} (USER).`);

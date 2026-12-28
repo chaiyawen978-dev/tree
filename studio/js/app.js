@@ -2,12 +2,12 @@
 // GPT 和 NAI 各自独立：配置(cfg.gpt / cfg.nai)、草稿(draft.gpt / draft.nai)、预设(engine 字段)、生成记录(engine 字段)
 import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
-import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=12';
+import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=13';
 import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
 import { makeZip, readZip, saveBlob } from './zip.js?v=2';
 import { SOUNDS, playSound, setCustomSound, hasCustomSound, keepAudioAlive, keepAwake, wakeSupported, sleep } from './more.js?v=1';
 import { openPlMaker } from './plmaker.js?v=1';
-import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=9';
+import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=10';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ENG = { gpt: 'gpt', nai: 'nai' };
@@ -195,7 +195,7 @@ function personCard(role, p, mode) {
     }
     const noRef = p.lock && !p.refId && !(eng === 'nai' && duo);
     return `<div class="card" data-person="${role}" data-sec="${role}">
-      <div class="card-t"><b><span class="tag dark">${role}</span><span class="tag">${role === 'char' ? '角色' : '我'}</span></b>${duo ? `<button class="lnk" data-act="pull" data-role="${role}">从单人模式带入</button>` : ''}</div>
+      <div class="card-t"><b><span class="tag dark">${role}</span><span class="tag">${role === 'char' ? '角色' : role === 'char2' ? '角色2' : '我'}</span></b>${role === 'char2' ? `<button class="lnk" data-act="delChar2">去掉这个人</button>` : duo ? `<span>${role === 'char' && !M().char2 ? `<button class="lnk" data-act="addChar2">＋ 再加一个 char</button>　` : ''}<button class="lnk" data-act="pull" data-role="${role}">从单人模式带入</button></span>` : ''}</div>
       <div class="person">
         <div class="refbox ${p.refId ? 'has' : ''}" data-refbox="${role}">
           ${p.refId ? `<img data-refimg="${p.refId}" alt=""><button class="refx" data-act="unref" data-role="${role}">✕</button>` : `<div class="plus">＋</div>参考图<input type="file" accept="image/*" data-upload="${role}">`}
@@ -234,12 +234,12 @@ function renderGen() {
     else if (mode === 'char') people = personCard('char', m.char, mode);
     else if (mode === 'user') people = personCard('user', m.user, mode);
     else {
-        people = personCard('char', m.char, mode) + personCard('user', m.user, mode);
+        people = personCard('char', m.char, mode) + (m.char2 ? personCard('char2', m.char2, mode) : '') + personCard('user', m.user, mode);
         if (eng === 'nai') people += `<div class="card" data-sec="scene"><div class="card-t"><b>双人设置</b></div>
           ${eng === 'nai' ? `<div class="lbl">锁脸对象</div>
-            <div class="seg" data-seg="naiLock">${['char', 'user', 'none'].map(k => `<button class="${m.naiLock === k ? 'on' : ''}" data-v="${k}">${{ char: '锁 char', user: '锁 user', none: '都不锁' }[k]}</button>`).join('')}</div>
+            <div class="seg" data-seg="naiLock">${['char', ...(m.char2 ? ['char2'] : []), 'user', 'none'].map(k => `<button class="${m.naiLock === k ? 'on' : ''}" data-v="${k}">${{ char: '锁 char', char2: '锁 char2', user: '锁 user', none: '都不锁' }[k]}</button>`).join('')}</div>
             <div class="hint">NAI 同时用两张角色参考会把两个人的脸混在一起，所以双人一次只锁一个人的脸，另一个人靠各自的描述分开（每人单独一段提示词、单独一个位置）。</div>
-            <div class="line" style="margin-top:8px"><span>位置</span><button class="chip" data-act="swap">${m.swap ? 'user 左 · char 右' : 'char 左 · user 右'} ⇄</button></div>`
+            <div class="line" style="margin-top:8px"><span>位置</span><button class="chip" data-act="swap">${m.char2 ? (m.swap ? 'user 左 · char2 中 · char 右' : 'char 左 · char2 中 · user 右') : (m.swap ? 'user 左 · char 右' : 'char 左 · user 右')} ⇄</button></div>`
                 : `<div class="hint">两张参考图会按「图1 = char、图2 = user」发给 GPT，并写明每个人的脸只能来自自己的参考图。</div>`}
         </div>`;
     }
@@ -252,7 +252,7 @@ function renderGen() {
         <div class="ok"><span>已存 ${last.recs.length} 张到 ${MODE[last.recs[0].mode]} 相册${last.recs.length > 1 ? ' · 左右滑，✕ 掉不要的' : ''}</span>${last.recs.length === 1 ? `<button class="lnk" data-open="${last.recs[0].id}">查看大图</button>` : ''}</div>
         ${last.fail ? `<div class="hint warn">有 ${last.fail} 张没出来：${esc(last.failMsg || '')}</div>` : ''}</div>`;
 
-    const secs = (mode === 'duo' ? [['char', 'char'], ['user', 'user']] : mode === 'obj' ? [['obj', '画什么']] : [[mode, '人物']]).concat([['scene', mode === 'duo' ? '互动场景' : '场景'], ['prompt', '提示词']]);
+    const secs = (mode === 'duo' ? [['char', 'char'], ...(m.char2 ? [['char2', 'char2']] : []), ['user', 'user']] : mode === 'obj' ? [['obj', '画什么']] : [[mode, '人物']]).concat([['scene', mode === 'duo' ? '互动场景' : '场景'], ['prompt', '提示词']]);
     if (res) secs.push(['res', '结果']);
     if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
@@ -294,7 +294,7 @@ function extraBtn(d) {
 }
 // 生成前再选：画什么（char / user / 双人 / 美食物品）、张数、尺寸、画风、脸，全在一个弹层里
 function optsLabel(d) {
-    const m = d.mode === 'duo' ? '双人' : MODE[d.mode] || d.mode;
+    const m = d.mode === 'duo' ? (d.modes.duo.char2 ? '三人' : '双人') : MODE[d.mode] || d.mode;
     const ex = extraOn(d).filter(x => x !== '美食物品');
     return [m, sizeShort(), (d.count || 1) > 1 ? `×${d.count}` : '', ...ex].filter(Boolean).join('  ') + ' ⌄';
 }
@@ -391,7 +391,7 @@ async function saveRefToLib(id, role) {
     const name = await askRefName(`存入 ${role} 图库`, r.name || ''); if (name === null) return;
     r.saved = true; if (role) r.role = role; r.name = name || '未命名'; await DB.put('refs', r); toast(`已存入 ${role || ''} 图库`);
 }
-async function openRefLib(role) {
+async function openRefLib(role, target = role) {
     const draw = async () => {
         const list = await libRefs(role);
         return (list.length ? `<div class="rlib">${list.map(r => `<div class="rli" data-use="${r.id}"><img data-refimg="${r.id}" alt=""><b>${esc(r.name || '未命名')}</b><span><button data-ren="${r.id}">改名</button>${role === 'char' || role === 'user' ? `<button data-mv="${r.id}">${r.role ? '移到' : '归到'} ${r.role ? (role === 'char' ? 'user' : 'char') : role}</button>` : ''}<button data-rdel="${r.id}">移除</button></span></div>`).join('')}</div>`
@@ -406,9 +406,9 @@ async function openRefLib(role) {
             const mv = e.target.closest('[data-mv]');
             if (mv) { e.stopPropagation(); const r = await DB.get('refs', mv.dataset.mv); r.role = r.role ? (role === 'char' ? 'user' : 'char') : role; await DB.put('refs', r); paint(sh); toast(`已放进 ${r.role} 图库`); return; }
             const rn = e.target.closest('[data-ren]'), rd = e.target.closest('[data-rdel]'), u = e.target.closest('[data-use]');
-            if (rn) { e.stopPropagation(); const r = await DB.get('refs', rn.dataset.ren); const n = await askRefName('改名字', r.name || ''); if (n !== null) { r.name = n || '未命名'; await DB.put('refs', r); } openRefLib(role); return; }
+            if (rn) { e.stopPropagation(); const r = await DB.get('refs', rn.dataset.ren); const n = await askRefName('改名字', r.name || ''); if (n !== null) { r.name = n || '未命名'; await DB.put('refs', r); } openRefLib(role, target); return; }
             if (rd) { e.stopPropagation(); const r = await DB.get('refs', rd.dataset.rdel); r.saved = false; await DB.put('refs', r); paint(sh); toast('已从图库移除'); return; }
-            if (u) { const pp = M()[role]; pp.refId = u.dataset.use; const rr = await DB.get('refs', u.dataset.use); if (rr && rr.name && rr.name !== '未命名' && !(pp.name || '').trim()) pp.name = rr.name; saveDraft(); closeSheet(); renderGen(); toast('已换上参考图'); }
+            if (u) { const pp = M()[target]; pp.refId = u.dataset.use; const rr = await DB.get('refs', u.dataset.use); if (rr && rr.name && rr.name !== '未命名' && !(pp.name || '').trim()) pp.name = rr.name; saveDraft(); closeSheet(); renderGen(); toast('已换上参考图'); }
         };
         b.onchange = async e => {
             const t = e.target; if (t.dataset.libup === undefined) return;
@@ -417,7 +417,7 @@ async function openRefLib(role) {
             const blob = await shrinkImage(f), id = uid();
             const name = await askRefName('给这张参考图起个名字', ''); 
             await DB.put('refs', { id, blob, time: Date.now(), saved: true, role, name: name || '未命名' });
-            openRefLib(role);
+            openRefLib(role, target);
         };
     });
 }
@@ -444,8 +444,10 @@ function bindGen() {
         else if (act === 'size') pickSize();
         else if (act === 'opts') openOpts();
         else if (act === 'theme') { S.opt.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveOpt(); applyTheme(); renderGen(); }
-        else if (act === 'refpick') openRefLib(role);
-        else if (act === 'refsave') saveRefToLib(M()[role].refId, role);
+        else if (act === 'refpick') openRefLib(role === 'char2' ? 'char' : role, role);
+        else if (act === 'refsave') saveRefToLib(M()[role].refId, role === 'char2' ? 'char' : role);
+        else if (act === 'addChar2') { M().char2 = slot(); S.gsec = 'char2'; saveDraft(); renderGen(); }
+        else if (act === 'delChar2') { if (!(await confirmBox('去掉第二个 char？', '去掉'))) return; M().char2 = null; if (M().naiLock === 'char2') M().naiLock = 'char'; S.gsec = 'char'; saveDraft(); renderGen(); }
         else if (act === 'dropRes') {
             const id = a.dataset.id;
             await DB.del('images', id); S.images = S.images.filter(x => x.id !== id);
@@ -456,7 +458,7 @@ function bindGen() {
         else if (act === 'unref') { e.preventDefault(); M()[role].refId = null; saveDraft(); renderGen(); }
         else if (act === 'swap') { M().swap = !M().swap; saveDraft(); renderGen(); }
         else if (act === 'pull') {
-            const src = D().modes[role][role];
+            const src = role === 'char2' ? D().modes.char.char : D().modes[role][role];
             M()[role] = { ...JSON.parse(JSON.stringify(src)) }; saveDraft(); renderGen(); toast(`已带入单人 ${role} 的参考图和描述`);
         }
         else if (act === 'pickPreset') pickPreset();
@@ -502,7 +504,8 @@ async function generate(override) {
     const mode = d.mode, m = d.modes[mode];
     const blank = slot();
     const char = (mode === 'user' || mode === 'obj') ? blank : m.char, user = (mode === 'char' || mode === 'obj') ? blank : m.user;
-    const people = mode === 'obj' ? [] : mode === 'duo' ? [['char', char], ['user', user]] : [[mode, mode === 'char' ? char : user]];
+    const char2 = mode === 'duo' && m.char2 ? m.char2 : null;
+    const people = mode === 'obj' ? [] : mode === 'duo' ? [['char', char], ...(char2 ? [['char2', char2]] : []), ['user', user]] : [[mode, mode === 'char' ? char : user]];
     const hasText = people.some(([, p]) => p.desc.trim()) || (m.scene || '').trim() || d.pos.trim() || (mode === 'duo' && m.interaction.trim()) || (mode === 'obj' && (m.subject || '').trim());
     if (!hasText) { toast('至少写一点人物描述、场景或提示词'); return; }
     const cfg = { ...S.cfg[eng] };
@@ -523,6 +526,7 @@ async function generate(override) {
             subject: mode === 'obj' ? (m.subject || '') : '', style: d.style || 'normal', frame: mode === 'obj' ? 'normal' : (d.frame || 'normal'),
             pos: d.pos, neg: d.neg,
             char: { ...char, hasRef: !!blobs.char }, user: { ...user, hasRef: !!blobs.user },
+            char2: char2 ? { ...char2, hasRef: !!blobs.char2 } : null,
         };
         let refsUsed = [];
         if (eng === 'gpt') {
@@ -530,9 +534,9 @@ async function generate(override) {
             for (const [role, p] of people) if (p.lock && blobs[role]) { job.refBlobs.push(blobs[role]); refsUsed.push(role); }
         } else {
             const lockRoles = mode === 'obj' ? [] : mode === 'duo' ? (m.naiLock === 'none' ? [] : [m.naiLock]) : (people[0][1].lock ? [mode] : []);
-            job.naiLock = lockRoles.filter(r => blobs[r]).map(r => ({ role: r, blob: blobs[r], strength: (r === 'char' ? char : user).strength, fidelity: (r === 'char' ? char : user).fidelity }));
+            job.naiLock = lockRoles.filter(r => blobs[r]).map(r => ({ role: r, blob: blobs[r], strength: ({ char, char2, user }[r] || char).strength, fidelity: ({ char, char2, user }[r] || char).fidelity }));
             refsUsed = job.naiLock.map(x => x.role);
-            if (mode === 'duo' && m.naiLock !== 'none' && !blobs[m.naiLock]) throw new GenError(`选了锁 ${m.naiLock} 的脸，但还没传 ${m.naiLock} 的参考图`, '', false);
+            if (mode === 'duo' && m.naiLock !== 'none' && (m.naiLock !== 'char2' || char2) && !blobs[m.naiLock]) throw new GenError(`选了锁 ${m.naiLock} 的脸，但还没传 ${m.naiLock} 的参考图`, '', false);
         }
         const need = Math.max(1, Math.min(4, +(override?.count || d.count || 1)));
         S.need = need; S.got = 0;
@@ -868,7 +872,7 @@ async function openViewer(id) {
     viewerURL = URL.createObjectURL(rec.blob);
     const inp = rec.input || {}, m = inp.m || {};
     const desc = r => m[r] ? `${m[r].name ? m[r].name + '：' : ''}${m[r].desc || '（无描述）'}` : '';
-    const ppl = rec.mode === 'obj' ? (m.subject || '') : rec.mode === 'duo' ? `char  ${desc('char')}\nuser  ${desc('user')}${m.interaction ? '\n互动 ' + m.interaction : ''}` : desc(rec.mode);
+    const ppl = rec.mode === 'obj' ? (m.subject || '') : rec.mode === 'duo' ? `char  ${desc('char')}${m.char2 ? `\nchar2  ${desc('char2')}` : ''}\nuser  ${desc('user')}${m.interaction ? '\n互动 ' + m.interaction : ''}` : desc(rec.mode);
     v.innerHTML = `
       <div class="vw-h"><button class="xbtn" data-vx>✕</button><b style="font-size:15px">${MODE[rec.mode]} · ${ENG[rec.engine]}</b><span style="width:34px"></span></div>
       <div class="vw-b">
