@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="application-name" content="Afterglow">
 <title>Afterglow</title>
-<meta name="jq-ver" content="10">
+<meta name="jq-ver" content="11">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -531,6 +531,7 @@ window.addEventListener('popstate', () => {   // 安卓返回键：先关弹层
     const ls = layers(); if (ls.length) { const top = ls[ls.length - 1]; top._onClose?.(); top.remove(); return; }
     if (S.sel) { S.sel = null; render(); history.pushState({}, ''); return; }
     if (S.sortMode) { S.sortMode = false; render(); history.pushState({}, ''); return; }
+    if (S.tab === 'shots' && S.line != null) { S.line = null; S.sel = null; render(); return; }
     if (S.cur[S.tab]) { S.cur[S.tab] = null; S.searchOn[S.tab] = false; S.q[S.tab] = ''; render(); }
 });
 </script>
@@ -575,6 +576,7 @@ async function manageGroups(k) {
 function itemsOf(kind, opt = {}) {
     let a = FREE(kind) ? freeItems(kind) : live(D[kind]).filter(inChar);
     if (FREE(kind) && S.cur[kind]) a = a.filter(x => (x.grp || '') === S.cur[kind].slice(2));
+    if (kind === 'shots' && S.line != null) a = a.filter(x => (x.cat || '') === S.line);
     const f = opt.ignoreFilt ? 'all' : S.filt[kind];
     if (f === 'fav') a = a.filter(x => x.fav);
     else if (f.startsWith('c:')) a = a.filter(x => x.cat === f.slice(2));
@@ -599,6 +601,7 @@ function render() { renderPage(S.tab); renderSelbar(); }
 function renderPage(tab) {
     if (tab === 'set') return renderSet();
     if (!S.cur[tab]) return FREE(tab) ? renderFolders(tab) : renderGrid(tab);
+    if (tab === 'shots' && S.line == null && (charOf(S.cur.shots)?.cats || []).length && !S.sel) return renderLines();
     const pg = $(`.page[data-page=${tab}]`); const st = pg.scrollTop;
     const sel = S.sel;
     const acts = sel ? `<button class="tb" data-a="selall">全选</button><button class="tb on" data-a="seldone">完成</button>`
@@ -606,7 +609,7 @@ function renderPage(tab) {
             : `<button class="ib" data-a="search">${ICON.search}</button>${tab === 'texts' && !FREE(tab) ? '<button class="tb" data-a="paste">粘贴新建</button>' : ''}${(tab !== 'shots' || S.shotSort === 'custom') ? '<button class="tb" data-a="sort">排序</button>' : ''}<button class="tb" data-a="sel">选择</button>${tab === 'texts' ? '' : `<button class="ib" data-a="add" style="background:var(--ink);color:var(--bg)">${ICON.plus}</button>`}`;
     const cc = charOf(S.cur[tab]);
     let html = FREE(tab) ? `<div class="hd2"><button class="ib" data-a="back">${ICON.back}</button><div class="acts">${acts}</div></div><div class="hd" style="padding-top:2px"><h1 style="overflow:hidden;text-overflow:ellipsis">${esc(S.cur[tab].slice(2) || '不分类')}</h1><span class="hdsub">${TITLE[tab]} · ${itemsOf(tab, { ignoreFilt: true }).length}</span></div>` + chipsHTML(tab)
-        : `<div class="hd2"><button class="ib" data-a="back">${ICON.back}</button><div class="acts">${acts}</div></div><div class="hd" style="padding-top:2px"><h1 style="overflow:hidden;text-overflow:ellipsis">${esc(cc ? cc.name : '未分类')}</h1><span class="hdsub">${TITLE[tab]} · ${itemsOf(tab, { ignoreFilt: true }).length}</span></div>` + chipsHTML(tab);
+        : `<div class="hd2"><button class="ib" data-a="back">${ICON.back}</button><div class="acts">${acts}</div></div><div class="hd" style="padding-top:2px"><h1 style="overflow:hidden;text-overflow:ellipsis">${esc(cc ? cc.name : '未分类')}</h1><span class="hdsub">${tab === 'shots' && S.line != null ? esc(S.line || '未分线') : TITLE[tab]} · ${itemsOf(tab, { ignoreFilt: true }).length}</span></div>` + chipsHTML(tab);
     if (S.searchOn[tab]) html += `<div class="search"><input data-q placeholder="搜${tab === 'shots' ? '备注和 char 名' : tab === 'texts' ? '标题、正文、分类' : '分类'}" value="${esc(S.q[tab])}"></div>`;
     html += tab === 'shots' ? shotsHTML() : tab === 'texts' ? textsHTML() : avatarsHTML();
     pg.innerHTML = html;
@@ -627,6 +630,25 @@ function renderFolders(tab) {
     if (!all.length && !gs.length) h += `<div class="hint" style="padding:14px 20px;text-align:center">先新建一个分类${tab === 'texts' ? '，比如：开心的、伤感的' : '，比如：女头、男头、情头'}</div>`;
     pg.innerHTML = h; pg.classList.remove('sel', 'sorting'); pg.scrollTop = st;
     longPressSort(pg.querySelector('[data-fgrid]'), ids => { saveGroups(tab, ids); toast('顺序已保存'); });
+}
+function renderLines() {
+    const pg = $('.page[data-page=shots]'); const st = pg.scrollTop; const c = charOf(S.cur.shots);
+    const all = live(D.shots).filter(x => x.charId === c.id);
+    const cover = l => { const x = all.filter(o => (o.cat || '') === l).sort((a, b) => b.time - a.time)[0]; return x ? `<img src="${thumbURL(x)}" alt="">` : `<span class="ini">${esc((l || '未').slice(0, 1))}</span>`; };
+    const tile = (l, name) => `<div class="cc" data-line="${esc(l)}"${l ? ` data-sid="${esc(l)}"` : ''}><div class="fr fr-rounded"><div class="fi">${cover(l)}</div></div><div class="cn">${esc(name)}</div><div class="cs">${all.filter(o => (o.cat || '') === l).length} 张</div></div>`;
+    let h = `<div class="hd2"><button class="ib" data-a="back">${ICON.back}</button><div class="acts"><button class="tb" data-a="mline">管理</button><button class="ib" data-a="newline" style="background:var(--ink);color:var(--bg)">${ICON.plus}</button></div></div><div class="hd" style="padding-top:2px"><h1 style="overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</h1><span class="hdsub">分线 · ${(c.cats || []).length}</span></div>`;
+    h += `<div class="chips"><button data-prof="${c.id}" style="color:var(--ink)">档案 ›</button></div>`;
+    h += `<div class="cgrid" data-lgrid>${(c.cats || []).map(l => tile(l, l)).join('')}${all.some(o => !o.cat) ? tile('', '未分线') : ''}<div class="cc" data-a="newline"><div class="fr fr-rounded plus"><div class="fi"><span class="ini">＋</span></div></div><div class="cn">新建分线</div><div class="cs">&nbsp;</div></div></div>`;
+    if ((c.cats || []).length > 1) h += `<div class="hint" style="padding:12px 20px;text-align:center">长按分线可以拖动排序</div>`;
+    pg.innerHTML = h; pg.classList.remove('sel', 'sorting'); pg.scrollTop = st;
+    longPressSort(pg.querySelector('[data-lgrid]'), async ids => { c.cats = ids; await save('chars', c); toast('顺序已保存'); });
+}
+function enterLine(l) { S.line = l; S.sel = null; S.sortMode = false; S.filt.shots = 'all'; history.pushState({ line: l }, ''); $('.page[data-page=shots]').scrollTop = 0; render(); }
+async function newLine() {
+    const c = charOf(S.cur.shots); if (!c) return;
+    const n = await ask('新建分线', '', '比如：现代线、古代线、if线'); if (!n || !n.trim()) return;
+    c.cats = [...new Set([...(c.cats || []), n.trim()])]; await save('chars', c);
+    if (S.line == null) enterLine(n.trim()); else render();
 }
 function enterGroup(g) { S.cur[S.tab] = g; S.sel = null; S.sortMode = false; S.filt[S.tab] = 'all'; history.pushState({ grp: g }, ''); $(`.page[data-page=${S.tab}]`).scrollTop = 0; render(); }
 /* ---- 角色格子 ---- */
@@ -652,7 +674,7 @@ function renderGrid(tab) {
 }
 async function enterChar(id) {
     if (charOf(id) && isLockedChar(id)) { if (!(await verifyPin(`「${charName(id)}」已上锁`))) return; S.unlocked.add(id); }
-    S.cur[S.tab] = id; S.sel = null; S.sortMode = false;
+    S.cur[S.tab] = id; S.sel = null; S.sortMode = false; if (S.tab === 'shots') S.line = null;
     if (S.filt[S.tab].startsWith('c:')) S.filt[S.tab] = 'all';
     history.pushState({ char: id }, ''); $(`.page[data-page=${S.tab}]`).scrollTop = 0; render();
 }
@@ -710,7 +732,8 @@ function chipsHTML(tab) {
     }
     if (c) h += `<button data-prof="${c.id}" style="color:var(--ink)">档案 ›</button>`;
     h += `<button class="${f === 'all' ? 'on' : ''}" data-f="all">全部</button><button class="${f === 'fav' ? 'on' : ''}" data-f="fav">收藏</button>`;
-    if (c) h += (c.cats || []).map(x => `<button class="${f === 'c:' + x ? 'on' : ''}" data-f="c:${esc(x)}">${esc(x)}</button>`).join('');
+    if (c && tab !== 'shots') h += (c.cats || []).map(x => `<button class="${f === 'c:' + x ? 'on' : ''}" data-f="c:${esc(x)}">${esc(x)}</button>`).join('');
+    if (c && tab === 'shots' && !(c.cats || []).length) h += `<button data-a="newline" style="color:var(--ink)">＋ 新建分线</button>`;
     h += allTags(tab).map(t => `<button class="${f === 't:' + t ? 'on' : ''}" data-f="t:${esc(t)}">#${esc(t)}</button>`).join('');
     if (tab === 'shots') h += `<button data-a="shotsort" style="color:var(--ink)">${{ new: '新→旧', old: '旧→新', custom: '自定义顺序' }[S.shotSort]} ▾</button>`;
     if (tab === 'avatars') h += `<button data-a="avshape" style="color:var(--ink)">${S.avShape === 'round' ? '圆形' : '圆角方'} ▾</button>`;
@@ -839,7 +862,7 @@ function bindPicker({ title = '保存到', kind, charId, cat = '', tags = [], no
         const draw = b => {
             const c = charOf(cid);
             b.innerHTML = (showChars ? `<div class="lbl">绑定哪个 char</div><div class="opts">${sortedChars().map(x => `<button class="opt ${x.id === cid ? 'on' : ''}" data-cid="${x.id}">${avHTML(x)}${esc(x.name)}</button>`).join('')}<button class="opt ${!cid ? 'on' : ''}" data-cid="">未分类</button></div>` : `<div class="lbl">绑定到</div><div class="opts"><button class="opt on">${c ? avHTML(c) + esc(c.name) : '未分类'}</button><button class="opt" data-a="chg">换一个</button></div>`) + `
-              ${c ? `<div class="lbl">小分类</div><div class="opts"><button class="opt ${!ccat ? 'on' : ''}" data-cat="">不分</button>${(c.cats || []).map(x => `<button class="opt ${x === ccat ? 'on' : ''}" data-cat="${esc(x)}">${esc(x)}</button>`).join('')}<button class="opt" data-a="newcat">＋ 新分类</button></div>` : ''}
+              ${c ? `<div class="lbl">分线</div><div class="opts"><button class="opt ${!ccat ? 'on' : ''}" data-cat="">不分</button>${(c.cats || []).map(x => `<button class="opt ${x === ccat ? 'on' : ''}" data-cat="${esc(x)}">${esc(x)}</button>`).join('')}<button class="opt" data-a="newcat">＋ 新分线</button></div>` : ''}
               ${noTags ? '' : `<div class="lbl">标签（可不填，空格隔开，比如：甜 名场面）</div><input id="bp-tags" value="${esc(tags.join(' '))}" placeholder="甜 虐 名场面">`}
               <div class="btns"><button class="btn pri" data-ok>${esc(okText)}</button></div>`;
         };
@@ -850,7 +873,7 @@ function bindPicker({ title = '保存到', kind, charId, cat = '', tags = [], no
                 const x = e.target.closest('[data-cid]'); if (x) { const t = $('#bp-tags')?.value; cid = x.dataset.cid; ccat = ''; draw(b); if (t !== undefined) $('#bp-tags').value = t; return; }
                 const y = e.target.closest('[data-cat]'); if (y) { ccat = y.dataset.cat; b.querySelectorAll('[data-cat]').forEach(z => z.classList.toggle('on', z === y)); return; }
                 if (e.target.closest('[data-a=newcat]')) {
-                    const n = prompt('新分类名字（比如：初遇、告白、日常）'); if (!n || !n.trim()) return;
+                    const n = prompt('新分线名字（比如：现代线、古代线、if线）'); if (!n || !n.trim()) return;
                     const c = charOf(cid); c.cats = [...new Set([...(c.cats || []), n.trim()])]; await save('chars', c); ccat = n.trim();
                     const t = $('#bp-tags')?.value; draw(b); if (t !== undefined) $('#bp-tags').value = t; return;
                 }
@@ -870,7 +893,8 @@ async function askTags() { const v = await ask('加标签', '', '空格隔开，
 async function addShots(files) {
     if (!(await needChar())) return;
     files = files || await pickFiles('image/*', true); if (!files.length) return;
-    const r = await bindPicker({ title: `保存 ${files.length} 张截图`, kind: 'shots', lockHere: true }); if (!r) return;
+    const inLine = S.cur.shots && S.line != null && charOf(S.cur.shots);
+    const r = inLine ? { charId: S.cur.shots, cat: S.line, tags: [] } : await bindPicker({ title: `保存 ${files.length} 张截图`, kind: 'shots', lockHere: true, cat: S.cur.shots ? '' : undefined }); if (!r) return;
     toast('正在保存…', 20000);
     const hashes = new Map(live(D.shots).map(x => [x.hash, x])); let dup = [], ok = 0, fail = 0;
     const items = [];
@@ -960,6 +984,7 @@ document.getElementById('pages').addEventListener('click', async e => {
     const cc = e.target.closest('[data-cc]'); if (cc) { if (S._justDragged || S.gridSort) return; return enterChar(cc.dataset.cc); }
     const pr = e.target.closest('[data-prof]'); if (pr) return openProfile(pr.dataset.prof);
     const mo = e.target.closest('[data-more]'); if (mo && !S.sel) { const o = D.texts.find(x => x.id === mo.dataset.more); if (o) openText(o); return; }
+    const ln = e.target.closest('[data-line]'); if (ln) { if (S._justDragged) return; return enterLine(ln.dataset.line); }
     const gf = e.target.closest('[data-gf]'); if (gf) { if (S._justDragged) return; return enterGroup(gf.dataset.gf); }
     const cpb = e.target.closest('[data-cp]'); if (cpb) { e.stopPropagation(); const o = D.texts.find(x => x.id === cpb.dataset.cp); if (o) await copyText((o.title ? o.title + '\n\n' : '') + o.body); return; }
     const f = e.target.closest('[data-f]'); if (f) { S.filt[tab] = f.dataset.f; render(); return; }
@@ -968,7 +993,8 @@ document.getElementById('pages').addEventListener('click', async e => {
     if (a === 'memooff') { e.stopPropagation(); S.memoOff = true; localStorage.setItem('jq-memo-off', '1'); toast('今日回忆已关，设置里能再打开'); render(); return; }
     const memo = e.target.closest('[data-memo]'); if (memo) { const o = D.shots.find(x => x.id === memo.dataset.memo); if (o) openViewer('shots', [o], 0); return; }
     if (a) {
-        if (a === 'back') { S.cur[tab] = null; S.sel = null; S.sortMode = false; S.searchOn[tab] = false; S.q[tab] = ''; render(); popBack(); }
+        if (a === 'back' && tab === 'shots' && S.line != null) { S.line = null; S.sel = null; S.sortMode = false; render(); popBack(); }
+        else if (a === 'back') { S.cur[tab] = null; S.sel = null; S.sortMode = false; S.searchOn[tab] = false; S.q[tab] = ''; render(); popBack(); }
         else if (a === 'addchar') { if (S._justDragged) return; const v = await choose('添加角色', [['import', '导入酒馆角色卡', 'pri'], ['new', '手动新建']]); if (v === 'import') await importCards(); else if (v === 'new') await newChar(); }
         else if (a === 'gsortdone') { S.gridSort = false; render(); }
         else if (a === 'search') { S.searchOn[tab] = !S.searchOn[tab]; if (!S.searchOn[tab]) S.q[tab] = ''; else S._focusQ = true; render(); }
@@ -986,6 +1012,8 @@ document.getElementById('pages').addEventListener('click', async e => {
         }
         else if (a === 'newgrp') { const n = await ask('新分类', '', tab === 'texts' ? '比如：开心的、伤感的' : '比如：女头、男头、情头'); if (!n || !n.trim()) return; const gs = groupsOf(tab); if (!gs.includes(n.trim())) { gs.push(n.trim()); saveGroups(tab, gs); } if (S.cur[tab]) render(); else enterGroup('g:' + n.trim()); }
         else if (a === 'mgrp') manageGroups(tab);
+        else if (a === 'newline') newLine();
+        else if (a === 'mline') { const c = charOf(S.cur.shots); if (c) { await manageCats(c); render(); } }
         else if (a === 'shotsort') { const v = await choose('截图排序', [['new', '新到旧'], ['old', '旧到新'], ['custom', '自定义顺序（可拖动）']]); if (v) { S.shotSort = v; localStorage.setItem('jq-sort', v); render(); } }
         else if (a === 'avshape') { S.avShape = S.avShape === 'round' ? 'square' : 'round'; localStorage.setItem('jq-avshape', S.avShape); render(); }
         else if (a === 'importcard') importCards();
@@ -1508,15 +1536,15 @@ function manageCats(c) {
         let done = false; const fin = () => { if (done) return; done = true; res(); }; sheetClose = fin;
         const draw = b => {
             b.innerHTML = `<div class="hint" style="padding-top:0">按住拖动排顺序</div><div data-sortbox class="tlist sorting" style="padding:0;margin-top:6px">${(c.cats || []).map(x => `<div class="trow" data-sid="${esc(x)}" style="touch-action:none"><div class="t">${esc(x)}</div><button data-ren="${esc(x)}" style="padding:4px 6px">改名</button><button data-rm="${esc(x)}" style="color:var(--red);padding:4px 6px">删除</button></div>`).join('') || '<div class="hint">还没有小分类</div>'}</div>
-              <div class="btns"><button class="btn pri" data-add>＋ 新分类</button></div>`;
+              <div class="btns"><button class="btn pri" data-add>＋ 新分线</button></div>`;
             enableSort(b.querySelector('[data-sortbox]'), async ids => { c.cats = ids; await save('chars', c); });
         };
-        openSheet(`${c.name} 的小分类`, '', b => {
+        openSheet(`${c.name} 的分线`, '', b => {
             draw(b);
             b.onclick = async e => {
-                if (e.target.closest('[data-add]')) { const n = prompt('新分类名字（比如：初遇、告白、日常）'); if (n && n.trim()) { c.cats = [...new Set([...(c.cats || []), n.trim()])]; await save('chars', c); draw(b); } return; }
+                if (e.target.closest('[data-add]')) { const n = prompt('新分线名字（比如：现代线、古代线、if线）'); if (n && n.trim()) { c.cats = [...new Set([...(c.cats || []), n.trim()])]; await save('chars', c); draw(b); } return; }
                 const rn = e.target.closest('[data-ren]'); if (rn) { const o = rn.dataset.ren, n = prompt('改名', o); if (!n || !n.trim() || n === o) return; c.cats = c.cats.map(x => x === o ? n.trim() : x); for (const k of ['shots', 'texts', 'avatars']) for (const x of D[k].filter(x => x.charId === c.id && x.cat === o)) { x.cat = n.trim(); await save(STORE[k], x); } await save('chars', c); draw(b); return; }
-                const rm = e.target.closest('[data-rm]'); if (rm) { const o = rm.dataset.rm; if (!confirm(`删除小分类「${o}」？里面的东西不会删，只是不再分到这类。`)) return; c.cats = c.cats.filter(x => x !== o); for (const k of ['shots', 'texts', 'avatars']) for (const x of D[k].filter(x => x.charId === c.id && x.cat === o)) { x.cat = ''; await save(STORE[k], x); } await save('chars', c); draw(b); }
+                const rm = e.target.closest('[data-rm]'); if (rm) { const o = rm.dataset.rm; if (!confirm(`删除分线「${o}」？里面的截图不会删，会移到「未分线」。`)) return; c.cats = c.cats.filter(x => x !== o); for (const k of ['shots', 'texts', 'avatars']) for (const x of D[k].filter(x => x.charId === c.id && x.cat === o)) { x.cat = ''; await save(STORE[k], x); } await save('chars', c); draw(b); }
             };
         });
     });
