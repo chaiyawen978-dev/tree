@@ -82,6 +82,25 @@ function applyTheme() {
     try { localStorage.setItem('pt-theme', t); } catch (e) { }
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#ffffff';
 }
+// 切去别的 App 再回来时，安卓有时顶上空出一条：让浏览器重新铺满屏幕
+(function () {
+    const vp = document.querySelector('meta[name=viewport]'); if (!vp) return;
+    const orig = vp.getAttribute('content');
+    let t = 0;
+    function refit() {
+        clearTimeout(t);
+        t = setTimeout(() => {
+            vp.setAttribute('content', orig.replace(/,?\s*viewport-fit=cover/, ''));
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                vp.setAttribute('content', orig);
+                const r = document.documentElement; r.style.height = window.innerHeight + 'px'; void r.offsetHeight; r.style.height = '';
+                window.scrollTo(0, 0);
+            }));
+        }, 60);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { refit(); setTimeout(refit, 500); } });
+    window.addEventListener('pageshow', refit); window.addEventListener('focus', refit);
+})();
 // 全屏：装到桌面的会直接全屏；在浏览器里第一次点屏幕时也进全屏（藏掉顶上的时间栏）
 function goFull() {
     const d = document.documentElement;
