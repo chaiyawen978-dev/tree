@@ -7,13 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="剧情收藏本">
-<meta name="application-name" content="剧情收藏本">
-<title>剧情收藏本</title>
-<meta name="jq-ver" content="2">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Afterglow">
+<meta name="application-name" content="Afterglow">
+<title>Afterglow</title>
+<meta name="jq-ver" content="3">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <script>try{if(localStorage.getItem('jq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <style>
 :root{--bg:#fff;--ink:#111;--sub:#8e8e93;--faint:#c7c7cc;--fill:#f2f2f4;--fill2:#e9e9ec;--red:#d33b2f;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--nav:56px}
@@ -736,7 +736,7 @@ async function downloadItems(k, objs) {
     const files = [];
     for (const o of objs) { const b = await blobOf(o.id); if (b) files.push({ name: `${charName(o.charId)}_${k === 'shots' ? '截图' : '头像'}_${ymd(o.time)}_${o.id.slice(-4)}.${extOf(b)}`, data: b }); }
     if (files.length === 1) saveBlob(files[0].data, files[0].name);
-    else if (files.length) saveBlob(await makeZip(files), `剧情收藏本_${files.length}张_${stamp()}.zip`);
+    else if (files.length) saveBlob(await makeZip(files), `Afterglow_${files.length}张_${stamp()}.zip`);
     toast(files.length > 1 ? `已打包 ${files.length} 张，开始下载` : '已开始下载');
 }
 function exportTexts(objs, name) {
@@ -1466,7 +1466,7 @@ async function appLock() {   // 打开应用时要密码，不能取消
     const h = localStorage.getItem('jq-pin'); if (!h) return;
     $('#app').style.visibility = 'hidden';
     let sub = '';
-    while (true) { const s = await pinPad('剧情收藏本', sub || '输入 4 位密码'); if (s !== null && pinHash(s) === h) break; sub = s === null ? '要输入密码才能打开' : '密码不对，再试一次'; }
+    while (true) { const s = await pinPad('Afterglow', sub || '输入 4 位密码'); if (s !== null && pinHash(s) === h) break; sub = s === null ? '要输入密码才能打开' : '密码不对，再试一次'; }
     $('#app').style.visibility = '';
 }
 
@@ -1493,7 +1493,10 @@ async function renderSet() {
         <button class="row" data-s="persist"><span class="t">申请永久保存<small id="pst">防止浏览器空间不够时自动清理</small></span></button>
         <button class="row" data-s="trash"><span class="t">最近删除<small>30 天内能恢复</small></span><span class="v">${nDel} 项 ›</span></button></div></div>
       <div class="sec"><h2>隐私</h2><div class="box">${sw('pin', !!localStorage.getItem('jq-pin'), '密码锁', '打开应用时要输 4 位密码；也能在 char 管理里单独锁住某个 char')}</div></div>
-      <div class="hint" style="padding:18px 20px;text-align:center">剧情收藏本 · 数据只存在这台手机的浏览器里</div>`;
+      <div class="sec"><h2>应用</h2><div class="box">
+        <button class="row" data-s="install"><span class="t" style="font-weight:700">添加到手机桌面<small id="insth">${matchMedia('(display-mode: standalone)').matches ? '已经在桌面打开了' : '像普通 App 一样从桌面图标打开'}</small></span></button>
+        <button class="row" data-s="checkupd"><span class="t">检查更新<small>现在是第 ${document.querySelector('meta[name=jq-ver]').content} 版</small></span></button></div></div>
+      <div class="hint" style="padding:18px 20px;text-align:center">Afterglow · 数据只存在这台手机的浏览器里</div>`;
     pg.scrollTop = st;
     if (S.charSort) enableSort(pg.querySelector('[data-sortbox]'), async ids => { ids.forEach((id, i) => { const c = charOf(id); if (c) c.ord = i; }); for (const c of D.chars) await save('chars', c); });
     try { const e = await navigator.storage?.estimate?.(); if (e) $('#quota').textContent = `占用 ${fmtSize(e.usage || 0)}`; const p = await navigator.storage?.persisted?.(); if (p) $('#pst').textContent = '已经是永久保存了'; } catch (e) { }
@@ -1509,6 +1512,12 @@ $('.page[data-page=set]').addEventListener('click', async e => {
     if (a === 'annis') allAnnis();
     if (a === 'export') await exportBackup();
     if (a === 'importbk') await importBackup();
+    if (a === 'install') {
+        if (matchMedia('(display-mode: standalone)').matches) return toast('已经是桌面 App 了');
+        if (window.__jqInstall) { const e = window.__jqInstall; window.__jqInstall = null; e.prompt(); const r = await e.userChoice.catch(() => ({})); toast(r.outcome === 'accepted' ? '已添加，去桌面找 Afterglow' : '没有添加'); return; }
+        return choose('添加到桌面', [['ok', '知道了', 'pri']], '点 Chrome 右上角 ⋮ → 「添加到主屏幕」或「安装应用」→ 安装。之后桌面上就有 Afterglow 图标了。');
+    }
+    if (a === 'checkupd') { const r = await window.__jqCheck?.(true); if (r === 'same') toast('已经是最新版'); else if (r === 'fail') toast('没连上网络，等下再试'); return; }
     if (a === 'persist') { try { const ok = await navigator.storage.persist(); toast(ok ? '已申请成功，浏览器不会自动清理' : '浏览器没同意。把它添加到主屏幕、常打开，之后再试一次', 3200); } catch (er) { toast('这个浏览器不支持'); } }
     if (a === 'trash') openTrash();
     renderSet();
@@ -1568,7 +1577,7 @@ async function exportBackup() {
         }
         meta.texts = live(D.texts).map(clean);
         files.unshift({ name: 'data.json', data: JSON.stringify(meta) });
-        const z = await makeZip(files); saveBlob(z, `剧情收藏本备份_${stamp()}.zip`);
+        const z = await makeZip(files); saveBlob(z, `Afterglow备份_${stamp()}.zip`);
         localStorage.setItem('jq-lastbk', Date.now()); S.bannerOff.bk = 1;
         toast(`备份好了（${fmtSize(z.size)}），在下载里`, 3000); render();
     } catch (e) { toast('备份失败：' + e.message, 3500); }
@@ -1577,7 +1586,7 @@ async function importBackup() {
     const [f] = await pickFiles('.zip,application/zip', false); if (!f) return;
     toast('正在导入…', 30000);
     try {
-        const z = await readZip(f); if (!z['data.json']) throw new Error('这不是剧情收藏本的备份');
+        const z = await readZip(f); if (!z['data.json']) throw new Error('这不是 Afterglow 的备份');
         const m = JSON.parse(new TextDecoder().decode(z['data.json']));
         const blob = (n, type) => z[n] ? new Blob([z[n]], { type: type || (/\.png$/.test(n) ? 'image/png' : /\.webp$/.test(n) ? 'image/webp' : /\.gif$/.test(n) ? 'image/gif' : 'image/jpeg') }) : null;
         let n = 0;
@@ -1598,16 +1607,20 @@ async function importBackup() {
 /* ========== 新版本提示：点一下就更新 ========== */
 (function () {
     const mine = document.querySelector('meta[name=jq-ver]')?.content || '0'; let shown = false;
-    async function check() {
-        if (shown || location.protocol === 'file:' || !navigator.onLine) return;
+    async function check(manual) {
+        if (shown) return 'new';
+        if (location.protocol === 'file:' || !navigator.onLine) return 'fail';
         try {
             const t = await (await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' })).text();
-            const m = t.match(/name="jq-ver" content="([^"]+)"/); if (!m || m[1] === mine) return;
+            const m = t.match(/name="jq-ver" content="([^"]+)"/); if (!m || m[1] === mine) return 'same';
             shown = true; const b = document.createElement('button'); b.id = 'upd'; b.innerHTML = '<span>有新版本</span><b>点一下更新</b>';
-            b.onclick = () => { b.innerHTML = '<span>正在更新…</span>'; location.replace(location.pathname + '?u=' + Date.now()); };
-            document.body.appendChild(b); requestAnimationFrame(() => b.classList.add('show'));
-        } catch (e) { }
+            b.onclick = async () => { b.innerHTML = '<span>正在更新…</span>'; try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch (e) { } location.replace(location.pathname + '?u=' + Date.now()); };
+            document.body.appendChild(b); requestAnimationFrame(() => b.classList.add('show')); return 'new';
+        } catch (e) { return 'fail'; }
     }
+    window.__jqCheck = check;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__jqInstall = e; });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
     setTimeout(check, 3000); setInterval(check, 3 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
