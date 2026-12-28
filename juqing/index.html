@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Afterglow">
 <meta name="application-name" content="Afterglow">
 <title>Afterglow</title>
-<meta name="jq-ver" content="8">
+<meta name="jq-ver" content="9">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -895,13 +895,15 @@ async function addAvatars() {
     let ok = 0;
     for (let i = 0; i < files.length; i++) {
         const out = files[i];
+        toast(`正在导入 ${i + 1} / ${files.length}`, 60000);
         const h = await hashBlob(out);
         if (freeItems('avatars').some(x => x.hash === h)) continue;
         const { thumb, w, h: hh } = await makeThumb(out, 300);
         const o = { id: uid(), charId: '', cat: '', grp: r.grp, tags: [], fav: false, time: Date.now(), ord: Date.now(), hash: h, w, h: hh, thumb, size: out.size };
         await DB.put('blobs', { id: o.id, blob: out }); await save('avatars', o); D.avatars.push(o); ok++;
+        render();   // 一张一张显示出来
     }
-    toast(ok ? `已存进 ${ok} 张${ok < files.length ? `，${files.length - ok} 张存过了` : ''}` : '这些都存过了'); render();
+    render(); toast(ok ? `导入完成，共 ${ok} 个头像${ok < files.length ? `（${files.length - ok} 个之前存过，跳过了）` : ''}` : '这些头像都存过了', 3200);
 }
 async function setMainAvatar(c, o, blob) {
     blob = blob || await blobOf(o.id); if (!blob) return;
