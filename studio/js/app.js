@@ -4,7 +4,7 @@ import { DB, uid, askPersist, storageInfo } from './db.js';
 import { GenError, makeThumb, shrinkImage, fmtTime, esc } from './util.js';
 import { GPT_DEFAULTS, GPT_SIZES, GPT_QUALITY, gptGenerate, gptTest, gptListModels } from './gpt.js?v=12';
 import { gptEdit, naiEdit, naiUpscale } from './edit.js?v=3';
-import { makeZip, readZip, saveBlob } from './zip.js?v=1';
+import { makeZip, readZip, saveBlob } from './zip.js?v=2';
 import { SOUNDS, playSound, setCustomSound, hasCustomSound, keepAudioAlive, keepAwake, wakeSupported, sleep } from './more.js?v=1';
 import { openPlMaker } from './plmaker.js?v=1';
 import { NAI_DEFAULTS, NAI_MODELS, NAI_SAMPLERS, NAI_NOISE, NAI_SIZES, naiGenerate, naiTest, naiListModels, naiFmt } from './nai.js?v=9';
@@ -890,8 +890,7 @@ async function openViewer(id) {
         if (a === 'dl') {
             const ext = (rec.blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
             const d = new Date(rec.time), p = n => String(n).padStart(2, '0');
-            const aEl = document.createElement('a'); aEl.href = viewerURL; aEl.download = `${rec.engine}_${rec.mode}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
-            document.body.appendChild(aEl); aEl.click(); aEl.remove(); toast('已开始下载原图');
+            saveBlob(rec.blob, `${rec.engine}_${rec.mode}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`); toast(IN_ST ? '已交给酒馆保存' : '已开始下载原图');
         } else if (a === 'fav') {
             rec.fav = !rec.fav; await DB.put('images', rec);
             const li = S.images.find(x => x.id === rec.id); if (li) li.fav = rec.fav;

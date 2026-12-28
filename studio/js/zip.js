@@ -62,6 +62,8 @@ export async function readZip(buf) {
 }
 
 export function saveBlob(blob, name) {
+    // 在酒馆小窗里：浮层里不能直接下载，交给酒馆那边保存
+    if (window.parent !== window) { try { window.parent.postMessage({ src: 'pictoria', type: 'save', blob, name }, '*'); return; } catch (e) { } }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
