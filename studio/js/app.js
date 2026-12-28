@@ -207,7 +207,7 @@ function personCard(role, p, mode) {
           ${noRef ? '<div class="hint warn">锁脸要先传参考图</div>' : ''}
         </div>
       </div>
-      <div class="lbl">人物描述</div>
+      <div class="lbl" style="margin-top:14px">${(eng === 'nai' && duo ? M().naiLock === 'none' || M().naiLock !== role : !p.lock) ? '外貌描述（不锁脸，就按这里画）' : '人物描述'}</div>
       <textarea class="ta sm" placeholder="${ph}" data-f="desc" data-role="${role}">${esc(p.desc)}</textarea>
     </div>`;
 }
@@ -296,7 +296,16 @@ function extraBtn(d) {
 function optsLabel(d) {
     const m = d.mode === 'duo' ? (d.modes.duo.char2 ? '三人' : '双人') : MODE[d.mode] || d.mode;
     const ex = extraOn(d).filter(x => x !== '美食物品');
-    return [m, sizeShort(), (d.count || 1) > 1 ? `×${d.count}` : '', ...ex].filter(Boolean).join('  ') + ' ⌄';
+    return [m, sizeShort(), (d.count || 1) > 1 ? `×${d.count}` : '', ...ex, d.mode !== 'obj' && !lockState(d) ? '不锁脸' : ''].filter(Boolean).join('  ') + ' ⌄';
+}
+// 一键锁脸 / 不锁脸：作用于当前模式里的每个人
+function peopleOf(d) { const m = d.modes[d.mode]; return d.mode === 'obj' ? [] : d.mode === 'duo' ? [m.char, m.char2, m.user].filter(Boolean) : [m[d.mode]]; }
+function lockState(d) { const m = d.modes[d.mode]; if (S.engine === 'nai' && d.mode === 'duo') return m.naiLock !== 'none'; return peopleOf(d).some(p => p.lock); }
+function setLockAll(d, on) {
+    const m = d.modes[d.mode];
+    peopleOf(d).forEach(p => { p.lock = on; });
+    if (d.mode === 'duo') m.naiLock = on ? (m._naiLockWas && m._naiLockWas !== 'none' ? m._naiLockWas : 'char') : (m.naiLock !== 'none' ? (m._naiLockWas = m.naiLock, 'none') : 'none');
+    toast(on ? '已锁脸（要传参考图）' : '不锁脸：按每个人写的外貌来画');
 }
 function openOpts() {
     const row = (title, key, opts, cur) => `<div class="lbl">${title}</div><div class="seg xopt" data-o2="${key}">${opts.map(([k, t]) => `<button class="${String(cur) === String(k) ? 'on' : ''}" data-v="${esc(k)}">${esc(t)}</button>`).join('')}</div>`;
@@ -306,7 +315,8 @@ function openOpts() {
             + row('张数', 'count', [[1, '1 张'], [2, '2 张'], [3, '3 张'], [4, '4 张']], d.count || 1)
             + row('尺寸', 'size', sizeOpts().map(([v, t]) => [v, t.replace(/\s*\d+×\d+$/, '')]), sizeCur())
             + row('画风', 'style', Object.entries(STYLE), d.style || 'normal')
-            + (d.mode === 'obj' ? '' : row('脸', 'frame', Object.entries(FRAME), d.frame || 'normal'));
+            + (d.mode === 'obj' ? '' : row('脸', 'frame', Object.entries(FRAME), d.frame || 'normal'))
+            + (d.mode === 'obj' ? '' : row('锁脸', 'lockAll', [['on', '锁脸'], ['off', '不锁脸，按外貌画']], lockState(d) ? 'on' : 'off'));
     };
     openSheet('生成什么', `<div id="o2-body">${body()}</div><button class="gb" data-o2go style="width:100%;margin-top:18px">好了</button>`, sh => {
         sh.querySelector('.sh-b').onclick = e => {
@@ -315,6 +325,7 @@ function openOpts() {
             const k = b.closest('[data-o2]').dataset.o2, v = b.dataset.v, d = D();
             if (k === 'mode') { d.mode = v; if (v !== 'obj') d.lastMode = v; }
             else if (k === 'count') d.count = +v;
+            else if (k === 'lockAll') setLockAll(d, v === 'on');
             else if (k === 'size') { if (S.engine === 'nai') { const [w, h] = v.split('x').map(Number); S.cfg.nai.width = w; S.cfg.nai.height = h; } else S.cfg.gpt.size = v; saveCfg(); }
             else d[k] = v;
             saveDraft(); renderGen();
