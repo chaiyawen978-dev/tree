@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="剧情收藏本">
 <meta name="application-name" content="剧情收藏本">
 <title>剧情收藏本</title>
+<meta name="jq-ver" content="2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -143,8 +144,9 @@ html:not([data-theme=dark]) #nav button{color:#a1a1a6}
 #viewer .ib{background:rgba(255,255,255,.14);color:#fff}
 #viewer .stage{flex:1;position:relative;overflow:hidden;touch-action:pan-y}
 #viewer .track{position:absolute;inset:0;display:flex;transition:transform .25s}
-#viewer .slide{flex:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-#viewer .slide img{max-width:100%;max-height:100%;object-fit:contain}
+#viewer .slide{flex:none;width:100%;height:100%;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#viewer .slide.zoom{touch-action:pan-x pan-y}
+#viewer .slide img{width:100%;height:auto;margin:auto;flex:none;max-width:none}
 #viewer .vnote{padding:6px 14px 2px}
 #viewer .vnote input{background:rgba(255,255,255,.12);color:#fff}
 #viewer .vnote input::placeholder{color:rgba(255,255,255,.5)}
@@ -201,6 +203,42 @@ details.box[open] summary:after{content:"收起"}
 @keyframes wig{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 .dragging{opacity:.35}
 .ghost{position:fixed;z-index:99;pointer-events:none;opacity:.9;transform:scale(1.05)}
+
+/* v2：角色格子、头像框、长图 */
+.hd2{display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 10px;gap:8px}
+.hd2 .acts{display:flex;gap:4px;align-items:center}
+.hdsub{font-size:13px;color:var(--sub);white-space:nowrap;padding-bottom:6px}
+.cell img{object-position:center top}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px;padding:8px 16px 4px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media (min-width:560px){.cgrid{grid-template-columns:repeat(4,1fr)}}
+.cc{position:relative;text-align:center;min-width:0;cursor:pointer}
+.cc img{-webkit-user-drag:none;pointer-events:none}
+.cc .cn{font-size:14px;font-weight:700;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .cs{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .cs em{font-style:normal;color:var(--red)}
+.cc .lk{position:absolute;right:4px;top:2px;font-size:13px}
+.cc .dot{position:absolute;left:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.fr{width:100%;margin:0 auto}
+.fr .fi{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:var(--fill)}
+.fr .fi img{width:100%;height:100%;object-fit:cover}
+.fr .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--sub)}
+.fr-circle .fi{border-radius:50%}
+.fr-rounded .fi{border-radius:22%}
+.fr-square .fi{border-radius:0}
+.fr-polaroid{background:var(--fill);padding:6% 6% 0;border-radius:4px}
+.fr-polaroid .fi{background:var(--fill2)}
+.fr-polaroid .fn{font-size:13.5px;font-weight:700;padding:7px 2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr.bd .fi{box-shadow:inset 0 0 0 1px var(--faint)}
+.fr-polaroid.bd{box-shadow:inset 0 0 0 1px var(--faint)}
+.fr.plus .fi{background:var(--fill)}
+.fr.plus .ini{font-weight:400;font-size:32px;color:var(--ink)}
+.fr.big{width:116px}
+.fr.big .ini{font-size:42px}
+.fr-polaroid.big .fn{display:none}
+.cgrid .ghost,.ghost.cc{opacity:.9}
+#upd{position:fixed;left:50%;top:calc(var(--safe-t) + 10px);transform:translate(-50%,-80px);z-index:96;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:20px;padding:8px 8px 8px 16px;font-size:13.5px;transition:transform .3s;white-space:nowrap}
+#upd.show{transform:translate(-50%,0)}
+#upd b{background:var(--bg);color:var(--ink);border-radius:14px;padding:4px 11px;font-weight:700}
 </style>
 </head>
 <body>
@@ -301,6 +339,9 @@ const S = {
     sel: null, sortMode: false, shotSort: localStorage.getItem('jq-sort') || 'new', avShape: localStorage.getItem('jq-avshape') || 'round',
     unlocked: new Set(), memoOff: localStorage.getItem('jq-memo-off') === '1', bannerOff: {},
 };
+S.cur = { shots: null, texts: null, avatars: null };   // 每页当前进入的角色，null = 角色格子
+Object.defineProperty(S, 'char', { get() { return S.cur[S.tab] || 'all'; }, set(v) { if (S.tab in S.cur) S.cur[S.tab] = v === 'all' ? null : v; } });
+S.avFrame = localStorage.getItem('jq-avframe') || 'circle'; S.avBorder = localStorage.getItem('jq-avborder') === '1';
 const live = a => a.filter(x => !x.del);
 const charOf = id => D.chars.find(c => c.id === id);
 const charName = id => charOf(id)?.name || '未分类';
@@ -474,7 +515,9 @@ window.addEventListener('popstate', () => {   // 安卓返回键：先关弹层
     if (S._skipPop) { S._skipPop--; return; }
     if (!$('#sheet').hidden) { closeSheet(); history.pushState({}, ''); return; }
     const ls = layers(); if (ls.length) { const top = ls[ls.length - 1]; top._onClose?.(); top.remove(); return; }
-    if (S.sel) { S.sel = null; render(); history.pushState({}, ''); }
+    if (S.sel) { S.sel = null; render(); history.pushState({}, ''); return; }
+    if (S.sortMode) { S.sortMode = false; render(); history.pushState({}, ''); return; }
+    if (S.cur[S.tab]) { S.cur[S.tab] = null; S.searchOn[S.tab] = false; S.q[S.tab] = ''; render(); }
 });
 </script>
 
@@ -511,20 +554,84 @@ const TITLE = { shots: '截图', texts: '文案', avatars: '头像', set: '设�
 function render() { renderPage(S.tab); renderSelbar(); }
 function renderPage(tab) {
     if (tab === 'set') return renderSet();
+    if (!S.cur[tab]) return renderGrid(tab);
     const pg = $(`.page[data-page=${tab}]`); const st = pg.scrollTop;
     const sel = S.sel;
     const acts = sel ? `<button class="tb" data-a="selall">全选</button><button class="tb on" data-a="seldone">完成</button>`
         : S.sortMode ? `<button class="tb on" data-a="sortdone">完成排序</button>`
             : `<button class="ib" data-a="search">${ICON.search}</button>${tab === 'texts' ? '<button class="tb" data-a="paste">粘贴新建</button>' : ''}${(tab !== 'shots' || S.shotSort === 'custom') ? '<button class="tb" data-a="sort">排序</button>' : ''}<button class="tb" data-a="sel">选择</button><button class="ib" data-a="add" style="background:var(--ink);color:var(--bg)">${ICON.plus}</button>`;
-    let html = `<div class="hd"><h1>${TITLE[tab]}</h1><div class="acts">${acts}</div></div>` + stripHTML() + chipsHTML(tab);
+    const cc = charOf(S.cur[tab]);
+    let html = `<div class="hd2"><button class="ib" data-a="back">${ICON.back}</button><div class="acts">${acts}</div></div><div class="hd" style="padding-top:2px"><h1 style="overflow:hidden;text-overflow:ellipsis">${esc(cc ? cc.name : '未分类')}</h1><span class="hdsub">${TITLE[tab]} · ${itemsOf(tab, { ignoreFilt: true }).length}</span></div>` + chipsHTML(tab);
     if (S.searchOn[tab]) html += `<div class="search"><input data-q placeholder="搜${tab === 'shots' ? '备注' : tab === 'texts' ? '标题、正文' : ''}和 char 名" value="${esc(S.q[tab])}"></div>`;
-    html += bannersHTML(tab);
     html += tab === 'shots' ? shotsHTML() : tab === 'texts' ? textsHTML() : avatarsHTML();
     pg.innerHTML = html;
     pg.classList.toggle('sel', !!sel); pg.classList.toggle('sorting', S.sortMode);
     pg.scrollTop = st;
     if (S.searchOn[tab] && S._focusQ) { S._focusQ = false; const i = pg.querySelector('[data-q]'); i.focus(); }
     if (S.sortMode) enableSort(pg.querySelector('[data-sortbox]'), ids => reorder(tab, ids));
+}
+/* ---- 角色格子 ---- */
+const UNIT = { shots: '张', texts: '条', avatars: '张' };
+function frameHTML(c, big) {   // 按「头像框」设置画头像
+    const f = S.avFrame, img = c && c.avatar ? `<img src="${avURL(c)}" alt="">` : `<span class="ini">${esc((c?.name || '?').slice(0, 1))}</span>`;
+    return `<div class="fr fr-${f}${S.avBorder ? ' bd' : ''}${big ? ' big' : ''}"><div class="fi">${img}</div>${f === 'polaroid' ? `<div class="fn">${esc(c?.name || '')}</div>` : ''}</div>`;
+}
+function anniSoon(cid) { const c = charOf(cid); for (const a of c?.annis || []) for (const e of nextEvents(a)) if (e.days <= 1) return e.days ? '明天纪念日' : '今天纪念日'; return ''; }
+function renderGrid(tab) {
+    const pg = $(`.page[data-page=${tab}]`); const st = pg.scrollTop;
+    const cs = sortedChars(), cnt = id => live(D[tab]).filter(x => x.charId === id).length;
+    const none = live(D[tab]).filter(x => !x.charId || !charOf(x.charId) || charOf(x.charId).del).length;
+    let h = `<div class="hd"><h1>${TITLE[tab]}</h1><div class="acts">${S.gridSort ? '<button class="tb on" data-a="gsortdone">完成</button>' : ''}</div></div>`;
+    if (tab === 'shots') h += bannersHTML(tab);
+    h += `<div class="cgrid ${S.gridSort ? 'sorting' : ''}" data-cgrid>${cs.map(c => { const soon = isLockedChar(c.id) ? '' : anniSoon(c.id); return `<div class="cc" data-sid="${c.id}" data-cc="${c.id}">${frameHTML(c)}${c.locked && localStorage.getItem('jq-pin') ? '<span class="lk">🔒</span>' : ''}${soon ? '<i class="dot"></i>' : ''}${S.avFrame === 'polaroid' ? '' : `<div class="cn">${esc(c.name)}</div>`}<div class="cs">${isLockedChar(c.id) ? '已上锁' : `${cnt(c.id)} ${UNIT[tab]}`}${soon ? ` · <em>${soon}</em>` : ''}</div></div>`; }).join('')}
+      ${none ? `<div class="cc" data-cc="_none"><div class="fr fr-${S.avFrame}${S.avBorder ? ' bd' : ''}"><div class="fi"><span class="ini">?</span></div>${S.avFrame === 'polaroid' ? '<div class="fn">未分类</div>' : ''}</div>${S.avFrame === 'polaroid' ? '' : '<div class="cn">未分类</div>'}<div class="cs">${none} ${UNIT[tab]}</div></div>` : ''}
+      <div class="cc" data-a="addchar"><div class="fr fr-${S.avFrame === 'polaroid' ? 'rounded' : S.avFrame} plus"><div class="fi"><span class="ini">＋</span></div></div><div class="cn">新建 / 导入</div><div class="cs">&nbsp;</div></div></div>`;
+    if (!cs.length) h += `<div class="hint" style="padding:14px 20px;text-align:center">先点「＋」导入一张酒馆角色卡，或者手动新建一个角色</div>`;
+    else h += `<div class="hint" style="padding:12px 20px;text-align:center">长按角色可以拖动排序</div>`;
+    pg.innerHTML = h; pg.classList.remove('sel', 'sorting'); pg.scrollTop = st;
+    longPressSort(pg.querySelector('[data-cgrid]'), async ids => { ids.forEach((id, i) => { const c = charOf(id); if (c) c.ord = i; }); for (const c of D.chars) await save('chars', c); });
+}
+async function enterChar(id) {
+    if (charOf(id) && isLockedChar(id)) { if (!(await verifyPin(`「${charName(id)}」已上锁`))) return; S.unlocked.add(id); }
+    S.cur[S.tab] = id; S.sel = null; S.sortMode = false;
+    if (S.filt[S.tab].startsWith('c:')) S.filt[S.tab] = 'all';
+    history.pushState({ char: id }, ''); $(`.page[data-page=${S.tab}]`).scrollTop = 0; render();
+}
+// 长按拖动（不用先点排序）
+function longPressSort(box, done) {
+    if (!box) return;
+    let timer = null, start = null, drag = null;
+    const cancel = () => { clearTimeout(timer); timer = null; };
+    box.addEventListener('contextmenu', e => e.preventDefault());
+    box.addEventListener('pointerdown', e => {
+        const it = e.target.closest('[data-sid]'); if (!it) return;
+        start = { x: e.clientX, y: e.clientY, it, id: e.pointerId };
+        timer = setTimeout(() => { timer = null; beginDrag(start); }, 450);
+    });
+    box.addEventListener('pointermove', e => { if (timer && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel(); });
+    box.addEventListener('pointerup', cancel); box.addEventListener('pointercancel', cancel);
+    box.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+    function beginDrag(st) {
+        const it = st.it, r = it.getBoundingClientRect(), g = it.cloneNode(true);
+        g.classList.add('ghost'); Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+        document.body.appendChild(g); it.classList.add('dragging'); drag = it; S._justDragged = true;
+        try { navigator.vibrate && navigator.vibrate(15); } catch (e) { }
+        const ox = st.x - r.left, oy = st.y - r.top;
+        const mv = ev => {
+            const p = ev.touches ? ev.touches[0] : ev; if (!p) return;
+            g.style.left = p.clientX - ox + 'px'; g.style.top = p.clientY - oy + 'px';
+            const t = document.elementFromPoint(p.clientX, p.clientY)?.closest('[data-sid]');
+            if (!t || t === it || !box.contains(t)) return;
+            const tr = t.getBoundingClientRect(); t.parentNode.insertBefore(it, p.clientX > tr.left + tr.width / 2 ? t.nextSibling : t);
+        };
+        const up = () => {
+            g.remove(); it.classList.remove('dragging'); drag = null;
+            removeEventListener('pointermove', mv); removeEventListener('touchmove', mv); removeEventListener('pointerup', up); removeEventListener('touchend', up); removeEventListener('pointercancel', up);
+            setTimeout(() => { S._justDragged = false; }, 50);
+            done([...box.querySelectorAll('[data-sid]')].map(x => x.dataset.sid));
+        };
+        addEventListener('pointermove', mv); addEventListener('touchmove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('touchend', up); addEventListener('pointercancel', up);
+    }
 }
 function stripHTML() {
     const cs = sortedChars();
@@ -545,12 +652,12 @@ function chipsHTML(tab) {
     return h + '</div>';
 }
 function bannersHTML(tab) {
-    if (tab !== 'shots' || S.sel || S.sortMode) return '';
+    if (tab !== 'shots' || S.cur.shots) return '';
     let h = '';
     for (const r of todayReminders()) if (!S.bannerOff[r.key]) h += `<div class="banner"><span>${r.html}</span><button class="x" data-bx="${esc(r.key)}">✕</button></div>`;
     const lastBk = +localStorage.getItem('jq-lastbk') || 0, has = live(D.shots).length + live(D.texts).length > 0;
     if (has && Date.now() - lastBk > 7 * DAY && !S.bannerOff.bk) h += `<div class="banner"><span>${lastBk ? '已经超过 7 天没备份了' : '还没备份过'}，<b data-a="backup">点这里导出备份</b></span><button class="x" data-bx="bk">✕</button></div>`;
-    if (!S.memoOff && S.char === 'all' && !S.q.shots) {
+    if (!S.memoOff) {
         const old = live(D.shots).filter(x => !isLockedChar(x.charId) && Date.now() - x.time > DAY);
         if (old.length) {
             if (!S.memo || !old.includes(S.memo)) S.memo = old[Math.floor(Math.random() * old.length)];
@@ -593,7 +700,7 @@ function avatarsHTML() {
     const a = itemsOf('avatars'); if (!a.length) return emptyHTML('avatars');
     const cell = x => { const c = charOf(x.charId); return `<div class="acell ${S.sel?.has(x.id) ? 'picked' : ''}" data-sid="${x.id}" data-open="avatars"><img loading="lazy" src="${thumbURL(x)}" alt="">${c && c.mainAv === x.id ? '<span class="main">主头像</span>' : ''}${x.fav ? '<span class="st">★</span>' : ''}</div>`; };
     const wrap = S.avShape === 'round' ? 'round' : '';
-    if (S.char !== 'all' || S.sortMode) return `<div class="agroup ${wrap}"><div class="agrid" data-sortbox>${a.map(cell).join('')}</div></div>`;
+    if (true) return `<div class="agroup ${wrap}"><div class="agrid" data-sortbox>${a.map(cell).join('')}</div></div>`;
     const by = new Map(); a.forEach(x => { const k = charOf(x.charId) && !charOf(x.charId).del ? x.charId : ''; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
     const order = [...sortedChars().map(c => c.id), ''];
     return order.filter(k => by.has(k)).map(k => `<div class="gh">${esc(k ? charName(k) : '未分类')} · ${by.get(k).length}</div><div class="agroup ${wrap}"><div class="agrid">${by.get(k).map(cell).join('')}</div></div>`).join('');
@@ -652,15 +759,16 @@ async function needChar() {
     if (v === 'import') await importCards(); else if (v === 'new') await newChar();
     return live(D.chars).length > 0;
 }
-function bindPicker({ title = '保存到', kind, charId, cat = '', tags = [], noTags = false, okText = '保存' }) {
+function bindPicker({ title = '保存到', kind, charId, cat = '', tags = [], noTags = false, okText = '保存', lockHere = false }) {
     return new Promise(res => {
-        let cid = charId && charOf(charId) && !charOf(charId).del ? charId : (S.char !== 'all' && S.char !== '_none' && charOf(S.char) ? S.char : lastChar());
+        let cid = charId && charOf(charId) && !charOf(charId).del ? charId : (S.char === '_none' && lockHere ? '' : S.char !== 'all' && S.char !== '_none' && charOf(S.char) ? S.char : lastChar());
         let ccat = cat || (S.filt[kind]?.startsWith('c:') ? S.filt[kind].slice(2) : '');
+        let showChars = !(lockHere && (cid || S.char === '_none'));
         let done = false; const fin = v => { if (done) return; done = true; res(v); };
         sheetClose = () => fin(null);
         const draw = b => {
             const c = charOf(cid);
-            b.innerHTML = `<div class="lbl">绑定哪个 char</div><div class="opts">${sortedChars().map(x => `<button class="opt ${x.id === cid ? 'on' : ''}" data-cid="${x.id}">${avHTML(x)}${esc(x.name)}</button>`).join('')}<button class="opt ${!cid ? 'on' : ''}" data-cid="">未分类</button></div>
+            b.innerHTML = (showChars ? `<div class="lbl">绑定哪个 char</div><div class="opts">${sortedChars().map(x => `<button class="opt ${x.id === cid ? 'on' : ''}" data-cid="${x.id}">${avHTML(x)}${esc(x.name)}</button>`).join('')}<button class="opt ${!cid ? 'on' : ''}" data-cid="">未分类</button></div>` : `<div class="lbl">绑定到</div><div class="opts"><button class="opt on">${c ? avHTML(c) + esc(c.name) : '未分类'}</button><button class="opt" data-a="chg">换一个</button></div>`) + `
               ${c ? `<div class="lbl">小分类</div><div class="opts"><button class="opt ${!ccat ? 'on' : ''}" data-cat="">不分</button>${(c.cats || []).map(x => `<button class="opt ${x === ccat ? 'on' : ''}" data-cat="${esc(x)}">${esc(x)}</button>`).join('')}<button class="opt" data-a="newcat">＋ 新分类</button></div>` : ''}
               ${noTags ? '' : `<div class="lbl">标签（可不填，空格隔开，比如：甜 名场面）</div><input id="bp-tags" value="${esc(tags.join(' '))}" placeholder="甜 虐 名场面">`}
               <div class="btns"><button class="btn pri" data-ok>${esc(okText)}</button></div>`;
@@ -668,6 +776,7 @@ function bindPicker({ title = '保存到', kind, charId, cat = '', tags = [], no
         openSheet(title, '', b => {
             draw(b);
             b.onclick = async e => {
+                if (e.target.closest('[data-a=chg]')) { const t = $('#bp-tags')?.value; showChars = true; draw(b); if (t !== undefined) $('#bp-tags').value = t; return; }
                 const x = e.target.closest('[data-cid]'); if (x) { const t = $('#bp-tags')?.value; cid = x.dataset.cid; ccat = ''; draw(b); if (t !== undefined) $('#bp-tags').value = t; return; }
                 const y = e.target.closest('[data-cat]'); if (y) { ccat = y.dataset.cat; b.querySelectorAll('[data-cat]').forEach(z => z.classList.toggle('on', z === y)); return; }
                 if (e.target.closest('[data-a=newcat]')) {
@@ -691,7 +800,7 @@ async function askTags() { const v = await ask('加标签', '', '空格隔开，
 async function addShots(files) {
     if (!(await needChar())) return;
     files = files || await pickFiles('image/*', true); if (!files.length) return;
-    const r = await bindPicker({ title: `保存 ${files.length} 张截图到`, kind: 'shots' }); if (!r) return;
+    const r = await bindPicker({ title: `保存 ${files.length} 张截图`, kind: 'shots', lockHere: true }); if (!r) return;
     toast('正在保存…', 20000);
     const hashes = new Map(live(D.shots).map(x => [x.hash, x])); let dup = [], ok = 0, fail = 0;
     const items = [];
@@ -715,7 +824,7 @@ async function addShots(files) {
 async function addAvatars() {
     if (!(await needChar())) return;
     const files = await pickFiles('image/*', true); if (!files.length) return;
-    const r = await bindPicker({ title: `保存 ${files.length} 张头像到`, kind: 'avatars', noTags: true }); if (!r) return;
+    const r = await bindPicker({ title: `保存 ${files.length} 张头像`, kind: 'avatars', noTags: true, lockHere: true }); if (!r) return;
     let ok = 0;
     for (let i = 0; i < files.length; i++) {
         const out = await cropImage(files[i], `裁剪头像 ${files.length > 1 ? `${i + 1}/${files.length}` : ''}`); if (!out) continue;
@@ -779,6 +888,7 @@ document.getElementById('pages').addEventListener('click', async e => {
         if (charOf(v) && isLockedChar(v)) { if (!(await verifyPin(`「${charName(v)}」已上锁`))) return; S.unlocked.add(v); }
         S.char = v; ['shots', 'texts', 'avatars'].forEach(k => { if (S.filt[k].startsWith('c:')) S.filt[k] = 'all'; }); S.sel = null; render(); return;
     }
+    const cc = e.target.closest('[data-cc]'); if (cc) { if (S._justDragged || S.gridSort) return; return enterChar(cc.dataset.cc); }
     const pr = e.target.closest('[data-prof]'); if (pr) return openProfile(pr.dataset.prof);
     const f = e.target.closest('[data-f]'); if (f) { S.filt[tab] = f.dataset.f; render(); return; }
     const bx = e.target.closest('[data-bx]'); if (bx) { S.bannerOff[bx.dataset.bx] = 1; render(); return; }
@@ -786,7 +896,10 @@ document.getElementById('pages').addEventListener('click', async e => {
     if (a === 'memooff') { e.stopPropagation(); S.memoOff = true; localStorage.setItem('jq-memo-off', '1'); toast('今日回忆已关，设置里能再打开'); render(); return; }
     const memo = e.target.closest('[data-memo]'); if (memo) { const o = D.shots.find(x => x.id === memo.dataset.memo); if (o) openViewer('shots', [o], 0); return; }
     if (a) {
-        if (a === 'search') { S.searchOn[tab] = !S.searchOn[tab]; if (!S.searchOn[tab]) S.q[tab] = ''; else S._focusQ = true; render(); }
+        if (a === 'back') { S.cur[tab] = null; S.sel = null; S.sortMode = false; S.searchOn[tab] = false; S.q[tab] = ''; render(); popBack(); }
+        else if (a === 'addchar') { if (S._justDragged) return; const v = await choose('添加角色', [['import', '导入酒馆角色卡', 'pri'], ['new', '手动新建']]); if (v === 'import') await importCards(); else if (v === 'new') await newChar(); }
+        else if (a === 'gsortdone') { S.gridSort = false; render(); }
+        else if (a === 'search') { S.searchOn[tab] = !S.searchOn[tab]; if (!S.searchOn[tab]) S.q[tab] = ''; else S._focusQ = true; render(); }
         else if (a === 'sel') { S.sel = new Set(); render(); }
         else if (a === 'seldone') { S.sel = null; render(); }
         else if (a === 'selall') { const all = itemsOf(tab); const every = all.every(x => S.sel.has(x.id)); all.forEach(x => every ? S.sel.delete(x.id) : S.sel.add(x.id)); render(); }
@@ -814,6 +927,7 @@ document.getElementById('pages').addEventListener('input', e => {
 });
 $('#nav').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]'); if (!b) return;
+    if (b.dataset.tab === S.tab && S.cur[S.tab]) { S.cur[S.tab] = null; S.sel = null; S.sortMode = false; render(); popBack(); return; }
     S.tab = b.dataset.tab; S.sel = null; S.sortMode = false;
     $$('#nav button').forEach(x => x.classList.toggle('on', x === b));
     $$('.page').forEach(p => p.hidden = p.dataset.page !== S.tab);
@@ -842,11 +956,28 @@ function openViewer(kind, list, idx) {
             <button data-v="move">${ICON.move}<span>改绑</span></button><button data-v="dl">${ICON.dl}<span>下载</span></button><button data-v="del" class="dng">${ICON.del}<span>删除</span></button></div>`;
         for (const d of [-1, 0, 1]) { const im = v.querySelector(`[data-k="${d}"]`); if (im) getURL(list[i + d]).then(u => { im.src = u; }); }
         const st = v.querySelector('.stage'), tr = v.querySelector('.track'); let x0 = null, y0 = 0, dx = 0;
-        st.ontouchstart = e => { if (e.touches.length > 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; tr.style.transition = 'none'; };
-        st.ontouchmove = e => { if (x0 === null) return; dx = e.touches[0].clientX - x0; if (Math.abs(dx) > Math.abs(e.touches[0].clientY - y0)) tr.style.transform = `translateX(calc(-100% + ${dx}px))`; };
-        st.ontouchend = () => {
+        const cur = v.querySelector('[data-k="0"]'), slide = cur?.parentNode; let scale = 1, pinch = null, lastTap = 0, dir = null;
+        const setScale = (ns, cx, cy) => {   // 双指缩放：以手指中点为中心
+            if (!cur) return; const r = slide.getBoundingClientRect(); const fx = (slide.scrollLeft + cx - r.left) / scale, fy = (slide.scrollTop + cy - r.top) / scale;
+            scale = Math.max(1, Math.min(5, ns)); cur.style.width = scale * 100 + '%'; slide.classList.toggle('zoom', scale > 1.01);
+            slide.scrollLeft = fx * scale - (cx - r.left); slide.scrollTop = fy * scale - (cy - r.top);
+        };
+        st.ontouchstart = e => {
+            if (e.touches.length === 2) { const [a, b] = e.touches; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: scale }; x0 = null; return; }
+            if (e.touches.length > 2) { x0 = null; return; }
+            const now = Date.now(); if (now - lastTap < 280 && cur) { const t = e.touches[0]; setScale(scale > 1.01 ? 1 : 2.5, t.clientX, t.clientY); lastTap = 0; x0 = null; return; } lastTap = now;
+            x0 = scale > 1.01 ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; dir = null; tr.style.transition = 'none';
+        };
+        st.ontouchmove = e => {
+            if (pinch && e.touches.length === 2) { e.preventDefault(); const [a, b] = e.touches; setScale(pinch.s * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); return; }
+            if (x0 === null) return; const tx = e.touches[0].clientX - x0, ty = e.touches[0].clientY - y0;
+            if (!dir && Math.hypot(tx, ty) > 8) dir = Math.abs(tx) > Math.abs(ty) ? 'h' : 'v';
+            if (dir === 'h') { e.preventDefault(); dx = tx; tr.style.transform = `translateX(calc(-100% + ${dx}px))`; }
+        };
+        st.ontouchend = e => {
+            if (pinch) { if (e.touches.length < 2) pinch = null; return; }
             if (x0 === null) return; x0 = null; tr.style.transition = '';
-            const go = dx < -60 && list[i + 1] ? 1 : dx > 60 && list[i - 1] ? -1 : 0;
+            const go = dir === 'h' ? (dx < -60 && list[i + 1] ? 1 : dx > 60 && list[i - 1] ? -1 : 0) : 0;
             tr.style.transform = `translateX(${-100 - go * 100}%)`;
             if (go) setTimeout(() => { i += go; draw(); }, 230);
         };
@@ -880,7 +1011,7 @@ function editText(o, preset) {
             if (isNew) {
                 closeSheet(); await sleep(270);
                 if (!(await needChar())) return;
-                const r = await bindPicker({ title: '保存到', kind: 'texts' }); if (!r) { toast('没保存'); return; }
+                const r = await bindPicker({ title: '保存文案', kind: 'texts', lockHere: true }); if (!r) { toast('没保存'); return; }
                 const t = Date.now(); const x = { id: uid(), title, body, charId: r.charId, cat: r.cat, tags: r.tags, fav: false, pinned: false, time: t, ord: t };
                 await save('texts', x); D.texts.push(x); toast('已保存'); render();
             } else { o.title = title; o.body = body; o.edited = Date.now(); await save('texts', o); toast('已保存'); closeSheet(); render(); const l = $('#tdetail'); if (l) openText(o, true); }
@@ -1128,7 +1259,7 @@ function openProfile(cid) {
                 : `<div class="grid">${live(D.shots).filter(x => x.charId === cid).sort((a, b) => b.time - a.time).map(x => `<div class="cell" data-os="${x.id}"><img loading="lazy" src="${thumbURL(x)}" alt=""></div>`).join('')}</div>${n('shots') ? '' : '<div class="hint" style="padding:6px 16px">还没有截图</div>'}`;
         v.innerHTML = `<div class="fh"><button class="ib" data-vx>${ICON.back}</button><b></b><button class="tb" data-p="manage">管理</button></div>
           <div class="fb" style="padding-bottom:30px">
-          <div class="prof-top"><button data-p="avatar">${c.avatar ? `<img class="big" src="${avURL(c)}" alt="">` : `<span class="big">${esc(c.name.slice(0, 1))}</span>`}</button>
+          <div class="prof-top"><button data-p="avatar" style="width:128px">${frameHTML(c, true)}</button>
             <h2>${esc(c.name)}</h2>
             ${main ? `<div class="days">已经在一起 <b>${dayNoOf(main)}</b> 天</div>` : `<div class="days" style="color:var(--sub);font-size:13px">加一个纪念日，就能显示在一起多少天</div>`}
             <div class="stats"><div><b>${n('shots')}</b>截图</div><div><b>${n('texts')}</b>文案</div><div><b>${n('avatars')}</b>头像</div><div><b>${stories.length}</b>剧情集</div></div></div>
@@ -1285,7 +1416,7 @@ async function manageChar(c) {
         for (const k of ['shots', 'texts', 'avatars']) for (const o of live(D[k]).filter(x => x.charId === c.id)) { if (w === 'move') { o.charId = ''; o.cat = ''; } else o.del = Date.now(); await save(STORE[k], o); }
         for (const s of D.stories.filter(x => x.charId === c.id)) await hardDelete('stories', s);
         await DB.del('chars', c.id); D.chars = D.chars.filter(x => x !== c);
-        if (S.char === c.id) S.char = 'all'; toast('已删除'); render();
+        for (const k in S.cur) if (S.cur[k] === c.id) S.cur[k] = null; toast('已删除'); render();
     }
     render();
 }
@@ -1348,7 +1479,9 @@ async function renderSet() {
     const lastBk = +localStorage.getItem('jq-lastbk') || 0;
     const sw = (k, on, t, sub = '') => `<div class="row"><span class="t">${t}${sub ? `<small>${sub}</small>` : ''}</span><label class="sw"><input type="checkbox" data-sw="${k}" ${on ? 'checked' : ''}><i></i></label></div>`;
     pg.innerHTML = `<div class="hd"><h1>设置</h1><div class="acts">${S.charSort ? '<button class="tb on" data-s="sortdone">完成排序</button>' : ''}</div></div>
-      <div class="sec" style="margin-top:6px"><h2>外观</h2><div class="box">${sw('dark', document.documentElement.dataset.theme === 'dark', '夜间模式')}${sw('memo', !S.memoOff, '今日回忆', '打开时在截图页顶部随机放一张以前的截图')}</div></div>
+      <div class="sec" style="margin-top:6px"><h2>外观</h2><div class="box">${sw('dark', document.documentElement.dataset.theme === 'dark', '夜间模式')}${sw('memo', !S.memoOff, '今日回忆', '打开时在截图页顶部随机放一张以前的截图')}
+        <div class="row" style="flex-wrap:wrap"><span class="t">头像框<small>角色格子和档案里的头像</small></span><div class="opts" style="width:100%">${[['circle', '圆形'], ['rounded', '圆角方形'], ['square', '正方形'], ['polaroid', '拍立得']].map(([k, t]) => `<button class="opt ${S.avFrame === k ? 'on' : ''}" data-fr="${k}">${t}</button>`).join('')}</div></div>
+        ${sw('avborder', S.avBorder, '头像加细边框')}</div></div>
       <div class="sec"><h2>char</h2><div class="box"><button class="row" data-s="import"><span class="t" style="font-weight:700">导入酒馆角色卡<small>PNG 卡或 json，可以一次选多张</small></span></button><button class="row" data-s="newchar"><span class="t" style="font-weight:700">手动新建 char</span></button></div>
         <div class="box ${S.charSort ? 'sorting' : ''}" style="margin-top:8px" data-sortbox>${sortedChars().map(c => `<button class="row" data-sid="${c.id}" data-c="${c.id}">${avHTML(c)}<span class="t">${esc(c.name)}${c.locked ? ' 🔒' : ''}<small>${live(D.shots).filter(x => x.charId === c.id).length} 截图 · ${live(D.texts).filter(x => x.charId === c.id).length} 文案 · ${live(D.avatars).filter(x => x.charId === c.id).length} 头像${(c.cats || []).length ? ` · ${c.cats.length} 个小分类` : ''}</small></span><span class="v">›</span></button>`).join('') || '<div class="row"><span class="t" style="color:var(--sub)">还没有 char</span></div>'}</div>
         ${live(D.chars).length > 1 && !S.charSort ? '<div class="hint"><b data-s="charsort" style="color:var(--ink)">调整顺序</b>　点 char 进档案，右上角「管理」能改名、换头像、管小分类、删除</div>' : '<div class="hint">点 char 进档案，右上角「管理」能改名、换头像、管小分类、删除</div>'}</div>
@@ -1366,6 +1499,7 @@ async function renderSet() {
     try { const e = await navigator.storage?.estimate?.(); if (e) $('#quota').textContent = `占用 ${fmtSize(e.usage || 0)}`; const p = await navigator.storage?.persisted?.(); if (p) $('#pst').textContent = '已经是永久保存了'; } catch (e) { }
 }
 $('.page[data-page=set]').addEventListener('click', async e => {
+    const fr = e.target.closest('[data-fr]'); if (fr) { S.avFrame = fr.dataset.fr; localStorage.setItem('jq-avframe', S.avFrame); toast('头像框已换'); renderSet(); return; }
     const c = e.target.closest('[data-c]'); if (c && !S.charSort) return openProfile(c.dataset.c);
     const a = e.target.closest('[data-s]')?.dataset.s; if (!a) return;
     if (a === 'import') await importCards();
@@ -1383,6 +1517,7 @@ $('.page[data-page=set]').addEventListener('change', async e => {
     const k = e.target.dataset.sw; if (!k) return; const on = e.target.checked;
     if (k === 'dark') { document.documentElement.dataset.theme = on ? 'dark' : ''; localStorage.setItem('jq-theme', on ? 'dark' : 'light'); $('meta[name=theme-color]').content = on ? '#000000' : '#ffffff'; }
     if (k === 'memo') { S.memoOff = !on; localStorage.setItem('jq-memo-off', on ? '0' : '1'); }
+    if (k === 'avborder') { S.avBorder = on; localStorage.setItem('jq-avborder', on ? '1' : '0'); }
     if (k === 'pin') {
         if (on) {
             const a = await pinPad('设一个 4 位密码'); if (a === null) return renderSet();
@@ -1459,6 +1594,23 @@ async function importBackup() {
         toast(n ? `已合并 ${n} 项` : '没有新内容（都已经有了）', 3000); render();
     } catch (e) { toast('导入失败：' + e.message, 3500); }
 }
+
+/* ========== 新版本提示：点一下就更新 ========== */
+(function () {
+    const mine = document.querySelector('meta[name=jq-ver]')?.content || '0'; let shown = false;
+    async function check() {
+        if (shown || location.protocol === 'file:' || !navigator.onLine) return;
+        try {
+            const t = await (await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' })).text();
+            const m = t.match(/name="jq-ver" content="([^"]+)"/); if (!m || m[1] === mine) return;
+            shown = true; const b = document.createElement('button'); b.id = 'upd'; b.innerHTML = '<span>有新版本</span><b>点一下更新</b>';
+            b.onclick = () => { b.innerHTML = '<span>正在更新…</span>'; location.replace(location.pathname + '?u=' + Date.now()); };
+            document.body.appendChild(b); requestAnimationFrame(() => b.classList.add('show'));
+        } catch (e) { }
+    }
+    setTimeout(check, 3000); setInterval(check, 3 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
 
 /* ========== 启动 ========== */
 (async function init() {
