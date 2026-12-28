@@ -12,9 +12,9 @@ export const GPT_DEFAULTS = {
     background: 'auto',
     timeout: 240,
 };
-export const GPT_SIZES = [['1024x1536', '竖 2:3'], ['1536x1024', '横 3:2'], ['1024x1024', '方 1:1'], ['9:16', '手机壁纸 9:16'], ['16:9', '横屏 16:9'], ['3:4', '竖 3:4'], ['4:3', '横 4:3'], ['auto', '自动']];
+export const GPT_SIZES = [['1024x1536', '竖 2:3'], ['1536x1024', '横 3:2'], ['1024x1024', '方 1:1'], ['9:16', '手机壁纸 9:16'], ['16:9', '横屏 16:9'], ['3:4', '竖 3:4'], ['4:3', '横 4:3'], ['4:5', '竖 4:5'], ['5:4', '横 5:4'], ['3:5', '竖 3:5'], ['1:2', '长竖图 1:2'], ['2:1', '长横图 2:1'], ['21:9', '电影宽屏 21:9'], ['9:21', '超长竖 9:21'], ['auto', '自动']];
 // 接口只出 3 种尺寸：壁纸、横屏这些先按最接近的尺寸出，再从中间裁成准确比例
-const GPT_RATIO = { '9:16': ['1024x1536', 9 / 16, 'a vertical 9:16 phone wallpaper'], '16:9': ['1536x1024', 16 / 9, 'a horizontal 16:9 widescreen image'], '3:4': ['1024x1536', 3 / 4, 'a vertical 3:4 image'], '4:3': ['1536x1024', 4 / 3, 'a horizontal 4:3 image'] };
+const GPT_RATIO = { '9:16': ['1024x1536', 9 / 16, 'a vertical 9:16 phone wallpaper'], '16:9': ['1536x1024', 16 / 9, 'a horizontal 16:9 widescreen image'], '3:4': ['1024x1536', 3 / 4, 'a vertical 3:4 image'], '4:3': ['1536x1024', 4 / 3, 'a horizontal 4:3 image'], '4:5': ['1024x1536', 4 / 5, 'a vertical 4:5 image'], '5:4': ['1536x1024', 5 / 4, 'a horizontal 5:4 image'], '3:5': ['1024x1536', 3 / 5, 'a vertical 3:5 image'], '1:2': ['1024x1536', 1 / 2, 'a tall vertical 1:2 image'], '2:1': ['1536x1024', 2 / 1, 'a wide horizontal 2:1 image'], '21:9': ['1536x1024', 21 / 9, 'a cinematic ultra-wide 21:9 image'], '9:21': ['1024x1536', 9 / 21, 'a very tall vertical 9:21 image'] };
 async function cropToRatio(blob, ratio) {
     const bmp = await createImageBitmap(blob);
     const w = bmp.width, h = bmp.height;
