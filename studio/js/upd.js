@@ -1,10 +1,12 @@
 /* 有新版本时在顶部提示「点一下更新」，不用再划掉重开 */
 (function () {
     var sig = function (list) { return list.map(function (u) { var m = String(u).match(/([\w.-]+\.(?:js|css))\?v=(\d+)/); return m ? m[1] + '=' + m[2] : ''; }).filter(Boolean).sort().join('|'); };
-    var mine = sig([].map.call(document.querySelectorAll('link[href*="?v="],script[src*="?v="]'), function (e) { return e.getAttribute('href') || e.getAttribute('src'); }));
+    var mine = '';
+    function mySig() { return sig([].map.call(document.querySelectorAll('link[href*="?v="],script[src*="?v="]'), function (e) { return e.getAttribute('href') || e.getAttribute('src'); })); }
     var shown = false, busy = false;
     function check() {
         if (shown || busy || !navigator.onLine) return; busy = true;
+        if (!mine) mine = mySig();
         fetch('index.html?chk=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
             busy = false; if (!t) return;
             var urls = []; t.replace(/(?:href|src)="([^"]*\?v=\d+)"/g, function (_, u) { urls.push(u); });
