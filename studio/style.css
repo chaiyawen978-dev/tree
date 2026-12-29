@@ -753,3 +753,12 @@ html[data-skin=system] .seg button.on,html[data-skin=system] .seg:not(.sec) butt
 .agrid .adate{grid-column:1/-1;font-size:12.5px;font-weight:600;color:var(--mute);padding:14px 2px 6px}
 .agrid .adate:first-child{padding-top:2px}
 html[data-skin=system] .page[data-page=album] .agrid .adate{padding-left:20px;padding-right:20px}
+/* v70 新功能 */
+.rhi{position:absolute;right:12px;bottom:10px;z-index:2;height:30px;padding:0 13px;border-radius:15px;background:rgba(255,255,255,.94);color:#111;font-size:12.5px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.cmpg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmpg figure{margin:0;cursor:pointer}
+.cmpg img{width:100%;border-radius:12px;display:block;background:var(--fill)}
+.cmpg figcaption{font-size:12.5px;text-align:center;margin-top:5px;color:var(--ink);font-weight:600;word-break:break-all}
+.mbox{background:var(--fill);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:170px;overflow:auto;-webkit-user-select:text;user-select:text;margin-top:6px}
+.mval{color:var(--sub);font-size:13px;text-align:right;max-width:65%;word-break:break-all}
+.afold .chip small{opacity:.55;margin-left:4px;font-size:11px}

@@ -39,7 +39,7 @@ const S = {
     opt: null, apis: [], hist: { gpt: [], nai: [] },       // 常用功能：提醒/重试、接口预设、最近提示词
 };
 // 常用功能的默认值：出图响铃、生成时不息屏、失败自动重试
-const OPT_DEFAULTS = { theme: 'light', snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5, apiFallback: true };
+const OPT_DEFAULTS = { theme: 'light', snd: true, sndKey: 'drop', vol: 0.7, sndFail: true, wake: true, retry: true, retryN: 2, retryWait: 5, apiFallback: true, wm: false, wmText: '', wmPos: 0, wmSize: 3, wmAlpha: 60, meta: true };
 S.opt = { ...OPT_DEFAULTS };
 const saveOpt = () => DB.kvSet('opt', S.opt).catch(e => toast('保存失败：' + e.message));
 const saveApis = () => DB.kvSet('apis', S.apis).catch(e => toast('保存失败：' + e.message));
@@ -245,10 +245,11 @@ function renderGen() {
     }
     const last = S.last && S.last.engine === eng ? S.last : null;
     let res = '';
-    if (S.busy && S.busyEngine === eng) res = `<div class="card result" data-sec="res"><div class="pending">正在生成${S.need > 1 ? ` 第 ${Math.min(S.got + 1, S.need)} / ${S.need} 张` : ''}${S.retryMsg ? `<br>${esc(S.retryMsg)}` : ''}，可以先去别的页面</div></div>`;
+    if (S.busy && S.busyEngine === eng) res = `<div class="card result" data-sec="res"><div class="pending">${S.queue ? `${esc(S.queue.title)} 第 ${S.queue.i + 1} / ${S.queue.n} 组${S.queue.cur ? '：' + esc(S.queue.cur) : ''}<br>` : ''}正在生成${S.need > 1 ? ` 第 ${Math.min(S.got + 1, S.need)} / ${S.need} 张` : ''}${S.retryMsg ? `<br>${esc(S.retryMsg)}` : ''}，可以先去别的页面</div></div>`;
     else if (last?.error) res = `<div class="card" data-sec="res"><div class="err"><b>${esc(last.error.message)}</b>${last.error.detail ? `<pre>${esc(last.error.detail)}</pre>` : ''}</div>${last.error.retry ? '<div class="pact"><button class="pri" data-act="gen">重试</button></div>' : ''}</div>`;
     else if (last?.recs?.length) res = `<div class="card result" data-sec="res">
-        <div class="rs">${last.recs.map((r, i) => `<div class="ri"><img src="${thumbURL(r)}" data-open="${r.id}" alt="">${last.recs.length > 1 ? `<button class="rx" data-act="dropRes" data-id="${r.id}">✕</button><span class="rn">${i + 1}/${last.recs.length}</span>` : ''}</div>`).join('')}</div>
+        <div class="rs">${last.recs.map((r, i) => `<div class="ri"><img src="${thumbURL(r)}" data-open="${r.id}" alt="">${last.recs.length > 1 ? `<button class="rx" data-act="dropRes" data-id="${r.id}">✕</button><span class="rn">${r.label ? esc(r.label) : `${i + 1}/${last.recs.length}`}</span>` : (r.label ? `<span class="rn">${esc(r.label)}</span>` : '')}${r.low ? `<button class="rhi" data-act="hires" data-id="${r.id}">满意，出大图</button>` : ''}</div>`).join('')}</div>
+        ${last.cmp ? '<div class="pact" style="border-top:0;padding-top:4px"><button class="pri" data-act="cmpView">并排对比</button></div>' : ''}${last.recs.some(r => r.low) ? '<div class="hint">这是低清预览，挑满意的点「出大图」。</div>' : ''}
         <div class="ok"><span>已存 ${last.recs.length} 张到 ${MODE[last.recs[0].mode]} 相册${last.recs.length > 1 ? ' · 左右滑，✕ 掉不要的' : ''}</span>${last.recs.length === 1 ? `<button class="lnk" data-open="${last.recs[0].id}">查看大图</button>` : ''}</div>
         ${last.fail ? `<div class="hint warn">有 ${last.fail} 张没出来：${esc(last.failMsg || '')}</div>` : ''}</div>`;
 
@@ -273,9 +274,9 @@ function renderGen() {
         <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
         <div class="lbl">负面提示词</div>
         <textarea class="ta sm" placeholder="${eng === 'gpt' ? '不想出现的东西（会写成「避免…」发给 GPT）' : 'lowres, bad anatomy, …'}" data-f="neg">${esc(d.neg)}</textarea>
-        <div class="pact"><button data-act="savePreset">存为预设</button><button data-act="promptHist">找回以前写的</button><button data-act="clearPrompt">清空提示词</button></div>
+        <div class="pact"><button data-act="queue">批量排队</button><button data-act="compare">对比模式</button><button data-act="savePreset">存为预设</button><button data-act="promptHist">找回以前写的</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
-      <div id="genbar">${S.busy ? '' : `<button class="gn gs" data-act="opts">${esc(optsLabel(d))}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}`}</button></div>`;
+      <div id="genbar">${S.busy ? '' : `<button class="gn gs" data-act="opts">${esc(optsLabel(d))}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}${d.lowres ? ' · 低清' : ''}`}</button></div>`;
     applySec(pg, S.gsec);
     pg.querySelectorAll('[data-refimg]').forEach(async im => { im.src = await refURL(im.dataset.refimg); });
 }
@@ -296,7 +297,7 @@ function extraBtn(d) {
 function optsLabel(d) {
     const m = d.mode === 'duo' ? (d.modes.duo.char2 ? '三人' : '双人') : MODE[d.mode] || d.mode;
     const ex = extraOn(d).filter(x => x !== '美食物品');
-    return [m, sizeShort(), (d.count || 1) > 1 ? `×${d.count}` : '', ...ex, d.mode !== 'obj' && !lockState(d) ? '不锁脸' : ''].filter(Boolean).join('  ') + ' ⌄';
+    return [m, sizeShort(), (d.count || 1) > 1 ? `×${d.count}` : '', ...ex, d.mode !== 'obj' && !lockState(d) ? '不锁脸' : '', d.lowres ? '低清预览' : ''].filter(Boolean).join('  ') + ' ⌄';
 }
 // 一键锁脸 / 不锁脸：作用于当前模式里的每个人
 function peopleOf(d) { const m = d.modes[d.mode]; return d.mode === 'obj' ? [] : d.mode === 'duo' ? [m.char, m.char2, m.user].filter(Boolean) : [m[d.mode]]; }
@@ -316,7 +317,9 @@ function openOpts() {
             + row('尺寸', 'size', sizeOpts().map(([v, t]) => [v, t.replace(/\s*\d+×\d+$/, '')]), sizeCur())
             + row('画风', 'style', Object.entries(STYLE), d.style || 'normal')
             + (d.mode === 'obj' ? '' : row('脸', 'frame', Object.entries(FRAME), d.frame || 'normal'))
-            + (d.mode === 'obj' ? '' : row('锁脸', 'lockAll', [['on', '锁脸'], ['off', '不锁脸，按外貌画']], lockState(d) ? 'on' : 'off'));
+            + (d.mode === 'obj' ? '' : row('锁脸', 'lockAll', [['on', '锁脸'], ['off', '不锁脸，按外貌画']], lockState(d) ? 'on' : 'off'))
+            + row('预览', 'lowres', [['off', '直接出大图'], ['on', '先出低清小图']], d.lowres ? 'on' : 'off')
+            + `<div class="hint">${S.engine === 'nai' ? '低清：先用一半左右的尺寸出图看构图，满意再点「出大图」，会按这张图放大重画，构图不变。' : '低清：先用 low 质量出图看构图，满意再点「出大图」，按这张图重画成高清，构图不变。'}</div>`;
     };
     openSheet('生成什么', `<div id="o2-body">${body()}</div><button class="gb" data-o2go style="width:100%;margin-top:18px">好了</button>`, sh => {
         sh.querySelector('.sh-b').onclick = e => {
@@ -326,6 +329,7 @@ function openOpts() {
             if (k === 'mode') { d.mode = v; if (v !== 'obj') d.lastMode = v; }
             else if (k === 'count') d.count = +v;
             else if (k === 'lockAll') setLockAll(d, v === 'on');
+            else if (k === 'lowres') d.lowres = v === 'on';
             else if (k === 'size') { if (S.engine === 'nai') { const [w, h] = v.split('x').map(Number); S.cfg.nai.width = w; S.cfg.nai.height = h; } else S.cfg.gpt.size = v; saveCfg(); }
             else d[k] = v;
             saveDraft(); renderGen();
@@ -465,7 +469,11 @@ function bindGen() {
             if (S.last?.recs) S.last.recs = S.last.recs.filter(x => x.id !== id);
             toast('这张不要了'); renderGen();
         }
-        else if (act === 'cancel') { S.ctl?.abort(); }
+        else if (act === 'cancel') { if (S.queue) S.queue.stop = true; S.ctl?.abort(); }
+        else if (act === 'queue') openQueue();
+        else if (act === 'compare') openCompare();
+        else if (act === 'cmpView') showCompare(S.last?.recs || []);
+        else if (act === 'hires') hires(a.dataset.id);
         else if (act === 'unref') { e.preventDefault(); M()[role].refId = null; saveDraft(); renderGen(); }
         else if (act === 'swap') { M().swap = !M().swap; saveDraft(); renderGen(); }
         else if (act === 'pull') {
@@ -479,7 +487,7 @@ function bindGen() {
         else if (act === 'extra') openExtra();
         else if (act === 'apiSwitch') switchApi(S.engine);
         else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: d.neg, cat: '其他', name: '' }); }
-        else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？（可以在「找回以前写的」里找回）`, '清空')) { thPush('pos', D().pos); thPush('neg', D().neg); D().pos = ''; D().neg = ''; saveDraft(); renderGen(); } }
+        else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？（可以在「找回以前写的」里找回）`, '清空')) { thPush('pos', D().pos); thPush('neg', D().neg); D().pos = ''; D().neg = ''; D().presetNames = []; saveDraft(); renderGen(); } }
     });
     pg.addEventListener('focusin', e => { const t = e.target; if (['scene', 'pos', 'neg'].includes(t.dataset.f) && !t.dataset.role) { t._orig = t.value; t._last = t.value; } });
     pg.addEventListener('focusout', e => { const t = e.target; if (t._orig !== undefined && t._orig.trim() && t.value.trim() !== t._orig.trim()) thPush(t.dataset.f, t._orig, S.engine, D().mode); delete t._orig; delete t._last; });
@@ -509,7 +517,7 @@ function bindGen() {
 }
 
 async function generate(override) {
-    if (S.busy) { toast('上一张还在生成，别急'); return; }   // 防重复提交
+    if (S.busy) { toast('上一张还在生成，别急'); return null; }   // 防重复提交
     const eng = override?.engine || S.engine;
     const d = override?.draft || S.draft[eng];
     const mode = d.mode, m = d.modes[mode];
@@ -518,9 +526,11 @@ async function generate(override) {
     const char2 = mode === 'duo' && m.char2 ? m.char2 : null;
     const people = mode === 'obj' ? [] : mode === 'duo' ? [['char', char], ...(char2 ? [['char2', char2]] : []), ['user', user]] : [[mode, mode === 'char' ? char : user]];
     const hasText = people.some(([, p]) => p.desc.trim()) || (m.scene || '').trim() || d.pos.trim() || (mode === 'duo' && m.interaction.trim()) || (mode === 'obj' && (m.subject || '').trim());
-    if (!hasText) { toast('至少写一点人物描述、场景或提示词'); return; }
-    const cfg = { ...S.cfg[eng] };
-    if (!cfg.key) { S.last = { engine: eng, error: new GenError(`还没填 ${ENG[eng]} 的 ${eng === 'gpt' ? 'API Key' : 'Token'}`, '去「设置」页填好再来', false) }; if (S.tab === 'gen') renderGen(); return; }
+    if (!hasText) { toast('至少写一点人物描述、场景或提示词'); return null; }
+    const cfg = { ...S.cfg[eng], ...(override?.cfg || {}) };
+    const low = override ? !!override.low : !!d.lowres;
+    if (low) { if (eng === 'nai') { const r64 = v => Math.max(256, Math.round(v * 0.55 / 64) * 64); cfg.width = r64(+cfg.width); cfg.height = r64(+cfg.height); } else cfg.quality = 'low'; }
+    if (!cfg.key) { S.last = { engine: eng, error: new GenError(`还没填 ${ENG[eng]} 的 ${eng === 'gpt' ? 'API Key' : 'Token'}`, '去「设置」页填好再来', false) }; if (S.tab === 'gen') renderGen(); return null; }
 
     if (!override) { pushHist(eng, d.pos, d.neg); thPush('scene', m.scene, eng, mode); thPush('pos', d.pos, eng, mode); }
     S.busy = true; S.gsec = 'res'; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now();
@@ -556,8 +566,8 @@ async function generate(override) {
             const { thumb, w, h } = await makeThumb(out.blob);
             const rec = {
                 id: uid(), time: Date.now(), engine: eng, mode, model: out.model,
-                pos: out.finalPos, neg: out.finalNeg, params: out.params, w, h, fav: false,
-                input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: d.neg, style: d.style || 'normal', frame: d.frame || 'normal', m })),   // 重新生成用
+                pos: out.finalPos, neg: out.finalNeg, params: out.params, w, h, fav: false, low: low || undefined, label: override?.label || undefined,
+                input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: d.neg, style: d.style || 'normal', frame: d.frame || 'normal', m, preset: (d.presetNames || [])[0] || '' })),   // 重新生成用
                 refs: people.filter(([r, p]) => p.refId).map(([r, p]) => ({ role: r, refId: p.refId, used: refsUsed.includes(r) })),
                 blob: out.blob, thumb,
             };
@@ -608,7 +618,7 @@ async function generate(override) {
         if (!S.last.recs.length) throw lastErr || new GenError('生成失败', '', true);
         if (S.last.fail) S.last.failMsg = lastErr?.message || '';
         askPersist();
-        toast(S.switchedTo ? `原接口不行，已用「${S.switchedTo}」生成并保存` : `已保存 ${S.last.recs.length} 张到 ${MODE[mode]} 相册`, S.switchedTo ? 4000 : undefined); S.switchedTo = '';
+        if (!S.queue) toast(S.switchedTo ? `原接口不行，已用「${S.switchedTo}」生成并保存` : `已保存 ${S.last.recs.length} 张到 ${MODE[mode]} 相册`, S.switchedTo ? 4000 : undefined); S.switchedTo = '';
     } catch (e) {
         const err = e instanceof GenError ? e : new GenError('生成失败', e?.message || String(e), true);
         S.last = { engine: eng, error: err };
@@ -617,11 +627,11 @@ async function generate(override) {
         const aborted = S.ctl?.signal.aborted;
         S.busy = false; S.ctl = null; S.retryMsg = '';
         keepAwake(false);
-        if (S.opt.snd && !aborted) {
+        if (S.opt.snd && !aborted && !S.queue) {
             const ok = !!S.last?.recs?.length;
             if (ok || S.opt.sndFail) playSound(S.opt.sndKey, S.opt.vol, !ok);
         }
-        if (!aborted && S.last) {
+        if (!aborted && S.last && !S.queue) {
             const n = S.last.recs?.length || 0;
             notifyGen(n ? `出好了 ${n} 张` : '生成失败', n ? (S.last.fail ? `还有 ${S.last.fail} 张失败了` : '点开去看看') : (S.last.error?.message || '点开看看原因'));
         }
@@ -631,6 +641,234 @@ async function generate(override) {
         if (S.tab === 'gen') renderGen();
         else if (S.tab === 'album') renderAlbum();
     }
+    return S.last;
+}
+
+/* =================================================================
+   水印 / 写入参数 / 读参数 / 低清→大图 / 批量排队 / 对比模式
+   ================================================================= */
+async function watermark(blob) {
+    const t = (S.opt.wmText || '').trim(); if (!t) return blob;
+    const bmp = await createImageBitmap(blob); const W = bmp.width, H = bmp.height;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0); bmp.close && bmp.close();
+    const fs = Math.max(12, Math.round(Math.min(W, H) * (+S.opt.wmSize || 3) / 100));
+    g.font = `600 ${fs}px -apple-system,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC",sans-serif`;
+    const pad = Math.round(fs * 0.9), tw = g.measureText(t).width, pos = +S.opt.wmPos || 0;
+    const x = (pos === 1 || pos === 3) ? pad : pos === 4 ? (W - tw) / 2 : W - pad - tw;
+    const y = (pos === 2 || pos === 3) ? pad + fs : pos === 4 ? H / 2 + fs / 3 : H - pad;
+    g.globalAlpha = (+S.opt.wmAlpha || 60) / 100; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = fs * 0.25; g.shadowOffsetY = fs * 0.05; g.fillStyle = '#fff'; g.fillText(t, x, y);
+    return await new Promise(r => c.toBlob(r, 'image/png'));
+}
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const isPng = u8 => u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47;
+function pngChunks(u8) {
+    const out = [], dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let p = 8;
+    while (p + 8 <= u8.length) { const len = dv.getUint32(p), type = String.fromCharCode(u8[p + 4], u8[p + 5], u8[p + 6], u8[p + 7]); out.push({ type, start: p, len, data: u8.subarray(p + 8, p + 8 + len) }); p += 12 + len; if (type === 'IEND') break; }
+    return out;
+}
+function itxtChunk(key, text) {
+    const enc = new TextEncoder(), k = enc.encode(key), v = enc.encode(text), type = enc.encode('iTXt');
+    const data = new Uint8Array(k.length + 5 + v.length); data.set(k, 0); data.set(v, k.length + 5);
+    const out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
+    dv.setUint32(0, data.length); out.set(type, 4); out.set(data, 8);
+    const ci = new Uint8Array(4 + data.length); ci.set(type, 0); ci.set(data, 4); dv.setUint32(8 + data.length, crc32(ci));
+    return out;
+}
+async function inflate(u8) { const ds = new DecompressionStream('deflate'); const b = await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer(); return new Uint8Array(b); }
+async function readPngText(u8) {
+    const T = {}, dec = new TextDecoder(), lat = new TextDecoder('latin1');
+    for (const c of pngChunks(u8)) {
+        try {
+            if (c.type === 'tEXt') { const z = c.data.indexOf(0); T[lat.decode(c.data.subarray(0, z))] = lat.decode(c.data.subarray(z + 1)); }
+            else if (c.type === 'zTXt') { const z = c.data.indexOf(0); T[lat.decode(c.data.subarray(0, z))] = lat.decode(await inflate(c.data.subarray(z + 2))); }
+            else if (c.type === 'iTXt') {
+                const d = c.data, z = d.indexOf(0), key = lat.decode(d.subarray(0, z)), comp = d[z + 1];
+                let p = z + 3; p = d.indexOf(0, p) + 1; p = d.indexOf(0, p) + 1;
+                const body = d.subarray(p); T[key] = dec.decode(comp ? await inflate(body) : body);
+            }
+        } catch (e) { }
+    }
+    return T;
+}
+async function toPng(blob) {
+    const head = new Uint8Array(await blob.slice(0, 8).arrayBuffer()); if (isPng(head)) return blob;
+    const bmp = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
+    return await new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function embedMeta(blob, rec) {
+    const png = await toPng(blob); const u8 = new Uint8Array(await png.arrayBuffer()); if (!isPng(u8)) return blob;
+    const cs = pngChunks(u8), iend = cs.find(c => c.type === 'IEND'); if (!iend) return blob;
+    const have = new Set((await Promise.resolve(readPngText(u8)).then(T => Object.keys(T))));
+    const P = rec.params || {}, w = rec.w, h = rec.h;
+    const a1111 = `${rec.pos || ''}\nNegative prompt: ${rec.neg || ''}\n` + [P.steps && `Steps: ${P.steps}`, P.sampler && `Sampler: ${P.sampler}`, P.scale !== undefined && `CFG scale: ${P.scale}`, P.seed !== undefined && `Seed: ${P.seed}`, `Size: ${w}x${h}`, rec.model && `Model: ${rec.model}`, `Engine: ${rec.engine}`].filter(Boolean).join(', ');
+    const comment = JSON.stringify({ prompt: rec.pos || '', uc: rec.neg || '', steps: P.steps, scale: P.scale, seed: P.seed, sampler: P.sampler, width: w, height: h, model: rec.model, source: 'Pictoria', pictoria: { engine: rec.engine, mode: rec.mode } });
+    const add = [['parameters', a1111], ['Description', rec.pos || ''], ['Comment', comment], ['Software', 'Pictoria']].filter(([k]) => !have.has(k)).map(([k, v]) => itxtChunk(k, v));
+    if (!add.length) return png;
+    const at = (cs.find(c => c.type === 'IDAT') || iend).start;
+    return new Blob([u8.subarray(0, at), ...add, u8.subarray(at)], { type: 'image/png' });
+}
+async function exportBlob(rec) {
+    let b = rec.blob;
+    try { if (S.opt.wm && (S.opt.wmText || '').trim()) b = await watermark(b); if (S.opt.meta !== false) b = await embedMeta(b, rec); }
+    catch (e) { try { console.warn('[export]', e); } catch (x) { } }
+    return b;
+}
+async function wmPreview() {
+    if (!(S.opt.wmText || '').trim()) return toast('先写水印文字');
+    const li = [...S.images].sort((a, b) => b.time - a.time)[0]; if (!li) return toast('相册里还没有图，先生一张');
+    const r = await DB.get('images', li.id); if (!r) return;
+    const u = URL.createObjectURL(await watermark(r.blob));
+    openSheet('水印效果', `<img src="${u}" alt="" style="width:100%;border-radius:12px;display:block">`, () => { });
+    setTimeout(() => URL.revokeObjectURL(u), 120000);
+}
+async function readMetaFile(f) {
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    if (!isPng(u8)) return toast('只能读 PNG 里的参数；这张不是 PNG（多半被压缩或转过格式）', 4500);
+    const T = await readPngText(u8);
+    let pos = '', neg = ''; const info = [];
+    if (T.Comment) { try { const j = JSON.parse(T.Comment); pos = j.prompt || ''; neg = j.uc || ''; info.push(['步数', j.steps], ['CFG', j.scale], ['种子', j.seed], ['采样器', j.sampler], ['尺寸', j.width ? `${j.width}×${j.height}` : ''], ['来源', j.source || T.Software || '']); } catch (e) { } }
+    if (!pos && T.parameters) {
+        const p = T.parameters, ni = p.indexOf('\nNegative prompt:'), li = p.lastIndexOf('\nSteps:');
+        pos = (ni >= 0 ? p.slice(0, ni) : li >= 0 ? p.slice(0, li) : p).trim();
+        if (ni >= 0) neg = p.slice(ni + 17, li > ni ? li : undefined).trim();
+        if (li >= 0) info.push(['参数', p.slice(li + 1).trim()]);
+    }
+    if (!pos && T.Description) pos = T.Description;
+    if (!pos && !neg) return toast('这张图里没有找到提示词', 3500);
+    openSheet('图里的参数', `<div class="lbl">正面</div><div class="mbox">${esc(pos)}</div><div class="lbl">负面</div><div class="mbox">${esc(neg || '（无）')}</div>
+      ${info.filter(x => x[1] !== undefined && x[1] !== '' && x[1] !== null).map(([k, v]) => `<div class="line"><span>${k}</span><span class="mval">${esc(String(v))}</span></div>`).join('')}
+      <div class="grid2" style="margin-top:14px"><button class="rb" data-mfill="gpt" style="height:44px">填进 GPT</button><button class="rb dark" data-mfill="nai" style="height:44px">填进 NAI</button></div>
+      <div class="pact" style="border-top:0"><button data-mcopy="p">复制正面</button><button data-mcopy="n">复制负面</button></div>`, sh => {
+        sh.querySelector('.sh-b').addEventListener('click', async ev => {
+            const fb = ev.target.closest('[data-mfill]');
+            if (fb) { const e2 = fb.dataset.mfill, d = S.draft[e2]; thPush('pos', d.pos, e2, d.mode); thPush('neg', d.neg, e2, d.mode); d.pos = pos; d.neg = neg; d.presetNames = []; saveDraft(); S.engine = e2; DB.kvSet('engine', e2); closeSheet(); S.gsec = 'prompt'; go('gen'); toast('已填回提示词，原来的在「找回以前写的」里'); return; }
+            const cb = ev.target.closest('[data-mcopy]'); if (cb) { try { await navigator.clipboard.writeText(cb.dataset.mcopy === 'p' ? pos : neg); toast('已复制'); } catch (e) { toast('复制失败，长按文字手动复制'); } }
+        });
+    });
+}
+// 低清预览 → 出大图：按低清图重画，构图不变（NAI 图生图 / GPT 编辑）
+async function hires(id) {
+    if (S.busy) return toast('上一张还在生成，别急');
+    const rec = await DB.get('images', id); if (!rec) return toast('这张图已经不在了');
+    const eng = rec.engine, cfg = { ...S.cfg[eng] };
+    S.busy = true; S.gsec = 'res'; S.busyEngine = eng; S.ctl = new AbortController(); S.t0 = Date.now(); S.need = 1; S.got = 0; S.last = null; S.retryMsg = '出大图：按低清图重画';
+    if (S.opt.wake) keepAwake(true);
+    if (S.tab === 'gen') renderGen();
+    const tick = setInterval(() => { const s = $('#gen-sec'); if (s) s.textContent = `${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消`; }, 1000);
+    try {
+        let out;
+        if (eng === 'nai') {
+            if (rec.params?.seed !== undefined) cfg.seed = rec.params.seed;
+            out = await naiEdit({ blob: rec.blob, w: +cfg.width, h: +cfg.height, text: String(rec.pos || '').split(' | ').join(', '), neg: rec.neg || '', strength: 0.5 }, cfg, S.ctl.signal);
+        } else {
+            out = await gptEdit({ blob: rec.blob, w: rec.w, h: rec.h, text: 'Re-render this exact image in high quality, sharper lines and finer details. Do not change the content.' }, { ...cfg, quality: (!cfg.quality || cfg.quality === 'low' || cfg.quality === 'auto') ? 'high' : cfg.quality }, S.ctl.signal);
+        }
+        const { thumb, w, h } = await makeThumb(out.blob);
+        const n = { id: uid(), time: Date.now(), engine: eng, mode: rec.mode, model: out.model || rec.model, pos: rec.pos, neg: rec.neg, params: { ...(out.params || {}), from: rec.id, hires: true }, w, h, fav: false, input: rec.input, refs: rec.refs || [], charTag: rec.charTag, label: rec.label, blob: out.blob, thumb };
+        await DB.put('images', n); S.images.push(stripBlob(n)); askPersist();
+        S.last = { engine: eng, recs: [stripBlob(n)], fail: 0 };
+        toast(`大图好了：${w}×${h}，已存进相册`);
+    } catch (e) {
+        S.last = { engine: eng, error: e instanceof GenError ? e : new GenError('出大图失败', e?.message || String(e), true) };
+    } finally {
+        clearInterval(tick); const ab = S.ctl?.signal.aborted;
+        S.busy = false; S.ctl = null; S.retryMsg = ''; keepAwake(false);
+        if (S.opt.snd && !ab) playSound(S.opt.sndKey, S.opt.vol, !S.last?.recs?.length);
+        if (S.tab === 'gen') renderGen(); else if (S.tab === 'album') renderAlbum();
+    }
+}
+async function runQueue(items, how, title, extra = {}) {
+    const eng = S.engine, base = JSON.parse(JSON.stringify(S.draft[eng]));
+    S.queue = { n: items.length, i: 0, title, stop: false, cur: '' };
+    const all = []; let fail = 0, lastErr = null;
+    S.gsec = 'res'; go('gen');
+    for (let i = 0; i < items.length; i++) {
+        if (S.queue.stop) break;
+        S.queue.i = i; S.queue.cur = items[i].label;
+        const d = JSON.parse(JSON.stringify(base)), m = d.modes[d.mode];
+        if (items[i].line !== undefined) { if (how === 'replace') d.pos = items[i].line; else if (how === 'scene') m.scene = items[i].line; else d.pos = appendTxt(d.pos, items[i].line, eng); }
+        if (items[i].pos !== undefined) d.pos = items[i].pos;
+        const r = await generate({ engine: eng, draft: d, count: items[i].count || base.count || 1, cfg: items[i].cfg, label: items[i].label, low: !!base.lowres && !extra.noLow });
+        if (r?.recs) all.push(...r.recs);
+        if (r?.fail) fail += r.fail;
+        if (r?.error) { fail++; lastErr = r.error; if (!r.error.retry && !/已取消/.test(r.error.message)) break; }
+    }
+    const stopped = S.queue.stop; S.queue = null;
+    S.last = all.length ? { engine: eng, recs: all, fail, failMsg: lastErr?.message || '', cmp: !!extra.cmp } : { engine: eng, error: lastErr || new GenError(stopped ? '已取消' : '一张都没出来', '', true) };
+    if (S.opt.snd && !stopped) playSound(S.opt.sndKey, S.opt.vol, !all.length);
+    if (!stopped) notifyGen(all.length ? `${title}完成：${all.length} 张` : `${title}失败`, fail ? `有 ${fail} 张失败` : '点开去看看');
+    if (S.tab === 'gen') renderGen();
+    if (extra.cmp && all.length > 1 && !stopped) showCompare(all);
+    else toast(stopped ? `已停止，出好了 ${all.length} 张` : all.length ? `${title}完成，出好 ${all.length} 张，已存进相册` : `${title}没出图：${lastErr?.message || '失败'}`, 3500);
+}
+function openQueue() {
+    if (S.busy) return toast('上一张还在生成，别急');
+    const d = D(), eng = S.engine;
+    const qd = S.qDraft || (S.qDraft = { text: '', how: 'append' });
+    openSheet('批量排队', `<div class="hint" style="margin-top:0">一行一组，按顺序一组一组生成，可以切去别的页面挂着。每组 ${d.count || 1} 张${d.lowres ? '、低清预览' : ''}（在「生成什么」里改）。人物、场景、尺寸用生图页现在的。</div>
+      <div class="lbl">每组的内容</div><textarea class="ta" data-qt placeholder="${eng === 'gpt' ? '穿白衬衫，在咖啡馆\n穿西装，在雨夜街头\n穿睡衣，在卧室' : 'white shirt, cafe\nsuit, rainy street, night\npajamas, bedroom'}" style="min-height:150px">${esc(qd.text)}</textarea>
+      <div class="lbl">这一行放在哪</div><div class="seg" data-qh>${[['append', '加在正面后面'], ['scene', '当作场景'], ['replace', '替换正面']].map(([k, t]) => `<button class="${qd.how === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>
+      <button class="gb" data-qgo style="width:100%;margin-top:18px">开始排队</button>`, sh => {
+        const ta = sh.querySelector('[data-qt]');
+        ta.addEventListener('input', () => { qd.text = ta.value; });
+        sh.querySelector('.sh-b').addEventListener('click', ev => {
+            const hb = ev.target.closest('[data-qh] button'); if (hb) { qd.how = hb.dataset.v; hb.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === hb)); return; }
+            if (!ev.target.closest('[data-qgo]')) return;
+            const lines = ta.value.split('\n').map(x => x.trim()).filter(Boolean);
+            if (!lines.length) return toast('一行写一组');
+            if (lines.length > 30) return toast('一次最多 30 组');
+            closeSheet(); runQueue(lines.map(l => ({ label: l, line: l })), qd.how, '批量排队');
+        });
+    });
+}
+function openCompare() {
+    if (S.busy) return toast('上一张还在生成，别急');
+    const eng = S.engine, c = S.cfg[eng];
+    const PARAMS = eng === 'nai' ? [['scale', 'CFG', '4, 5, 6, 7'], ['steps', '步数', '20, 28, 40'], ['sampler', '采样器', NAI_SAMPLERS.slice(0, 4).join(', ')], ['cfg_rescale', 'CFG 重缩放', '0, 0.2, 0.4']] : [['quality', '质量', 'low, medium, high']];
+    const st = S.cmpDraft && S.cmpDraft.eng === eng ? S.cmpDraft : (S.cmpDraft = { eng, kind: 'word', word: '', alts: '', param: PARAMS[0][0], vals: PARAMS[0][2] });
+    const seedTxt = eng === 'nai' ? `每张都用同一个种子${String(c.seed).trim() !== '' ? `（设置里的 ${esc(String(c.seed))}）` : '（随机挑一个）'}，只变你选的那一处，差别看得最清楚。` : 'GPT 没有种子，每张构图会不一样，只能看大概差别。';
+    const body = () => `<div class="seg" data-ck>${[['word', '换一个词'], ['param', '换一个参数']].map(([k, t]) => `<button class="${st.kind === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>
+      ${st.kind === 'word' ? `<div class="lbl">要换掉的词（正面提示词里有的）</div><input class="inp" data-cw value="${esc(st.word)}" placeholder="${eng === 'gpt' ? '比如：白衬衫' : '比如：white shirt'}">
+        <div class="lbl">换成（一行一个，最多 5 个）</div><textarea class="ta sm" data-ca placeholder="${eng === 'gpt' ? '黑色西装\n卫衣\n和服' : 'black suit\nhoodie\nkimono'}">${esc(st.alts)}</textarea>`
+            : `<div class="lbl">换哪个参数</div><div class="seg" data-cp>${PARAMS.map(([k, t]) => `<button class="${st.param === k ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>
+        <div class="lbl">试这几个值（逗号隔开，最多 6 个）</div><input class="inp" data-cv value="${esc(st.vals)}">`}
+      <div class="hint">${seedTxt}</div>
+      <button class="gb" data-cgo style="width:100%;margin-top:16px">开始对比</button>`;
+    openSheet('对比模式', `<div id="cmp-body">${body()}</div>`, sh => {
+        const box = sh.querySelector('#cmp-body');
+        const read = () => { const w = box.querySelector('[data-cw]'), a = box.querySelector('[data-ca]'), v = box.querySelector('[data-cv]'); if (w) st.word = w.value; if (a) st.alts = a.value; if (v) st.vals = v.value; };
+        box.addEventListener('input', read);
+        box.addEventListener('click', ev => {
+            const kb = ev.target.closest('[data-ck] button'); if (kb) { read(); st.kind = kb.dataset.v; box.innerHTML = body(); return; }
+            const pb = ev.target.closest('[data-cp] button'); if (pb) { read(); st.param = pb.dataset.v; st.vals = PARAMS.find(p => p[0] === st.param)[2]; box.innerHTML = body(); return; }
+            if (!ev.target.closest('[data-cgo]')) return;
+            read();
+            const seed = eng === 'nai' ? (String(c.seed).trim() !== '' ? (+c.seed >>> 0) : Math.floor(Math.random() * 4294967295)) : undefined;
+            const sc = seed === undefined ? {} : { seed };
+            let items = [];
+            if (st.kind === 'word') {
+                const w = st.word.trim(), basePos = D().pos;
+                if (!w) return toast('先写要换掉的词');
+                if (!basePos.includes(w)) return toast('正面提示词里没找到「' + w + '」');
+                const alts = st.alts.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5);
+                if (!alts.length) return toast('写至少一个要换成的词');
+                items = [w, ...alts].map(a => ({ label: a, pos: basePos.split(w).join(a), cfg: { ...sc }, count: 1 }));
+            } else {
+                const vals = st.vals.split(/[,，\s]+/).map(x => x.trim()).filter(Boolean).slice(0, 6);
+                if (vals.length < 2) return toast('至少写两个值');
+                const name = PARAMS.find(p => p[0] === st.param)[1];
+                items = vals.map(v => ({ label: `${name} ${v}`, cfg: { ...sc, [st.param]: (st.param === 'sampler' || st.param === 'quality') ? v : +v }, count: 1 }));
+            }
+            closeSheet(); runQueue(items, 'append', '对比', { cmp: true, noLow: true });
+        });
+    });
+}
+function showCompare(recs) {
+    if (!recs.length) return;
+    openSheet('并排对比', `<div class="cmpg">${recs.map(r => `<figure data-cmo="${r.id}"><img src="${thumbURL(r)}" alt=""><figcaption>${esc(r.label || '')}</figcaption></figure>`).join('')}</div><div class="hint">点一张看大图。都已存进相册。</div>`, sh => {
+        sh.querySelector('.sh-b').addEventListener('click', ev => { const f = ev.target.closest('[data-cmo]'); if (f) { closeSheet(); openViewer(f.dataset.cmo); } });
+    });
 }
 
 /* =================================================================
@@ -698,6 +936,7 @@ function applyPresets(list) {
     const eng = list[0].engine;
     const d = S.draft[eng];
     for (const p of list) { d.pos = appendTxt(d.pos, p.pos, eng); d.neg = appendTxt(d.neg, p.neg, eng); }
+    d.presetNames = [...new Set([...(d.presetNames || []), ...list.map(p => (p.name || '').trim()).filter(Boolean)])].slice(-6);
     saveDraft();
     S.engine = eng; DB.kvSet('engine', eng);
     go('gen');
@@ -766,7 +1005,7 @@ function pickPreset() {
    相册页
    ================================================================= */
 // 按角色分：char / 双人 自动认名字，user 照片和没名字的可以手动「归到」某个 char
-const charOf = i => ((i.charTag !== undefined && i.charTag !== null) ? i.charTag : ((i.mode === 'char' || i.mode === 'duo') ? (i.input?.m?.char?.name || '') : '')).trim();
+const charOf = i => String((i.charTag !== undefined && i.charTag !== null) ? i.charTag : (((i.mode === 'char' || i.mode === 'duo') ? (i.input?.m?.char?.name || '') : i.mode === 'user' ? (i.input?.m?.user?.name || '') : '') || i.input?.preset || '')).trim();
 const charNames = () => { const c = {}; S.images.forEach(i => { const n = charOf(i); if (n) c[n] = (c[n] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a]); };
 function pickChar(title, cur) {
     return new Promise(res => {
@@ -816,7 +1055,8 @@ function renderAlbum() {
     pg.innerHTML = `
       <div class="hd"><div><h1>我的相册</h1><div class="hd-sub">共 ${S.images.length} 张 · 今天 ${today} 张</div></div>${list.length || S.aSel ? `<div class="row">${S.aSel ? `<button class="rb" data-aact="all">${list.every(i => S.aSel.has(i.id)) ? '全不选' : '全选'}</button>` : ''}<button class="rb ${S.aSel ? 'dark' : ''}" data-aact="multi">${S.aSel ? '完成' : '多选'}</button></div>` : ''}</div>
       <div class="seg" data-seg="aMode">${['char', 'user', 'duo', 'obj'].map(k => `<button class="${S.aMode === k ? 'on' : ''}" data-v="${k}">${k === 'duo' ? '双人' : MODE[k]} ${count(k)}</button>`).join('')}</div>
-      <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}${names.length ? `<button class="chip chpick ${S.aChar ? 'on' : ''}" data-chpick>${esc(S.aChar || '角色')}<svg viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}<button class="chip asearch ${q ? 'on' : ''}" data-asearch aria-label="搜索">${q ? esc(S.aQ.slice(0, 6)) + ' ✕' : '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>'}</button></div>
+      <div class="chips">${[['all', '全部'], ['gpt', 'gpt'], ['nai', 'nai'], ['fav', '收藏']].map(([k, n]) => `<button class="chip ${S.aSrc === k ? 'on' : ''}" data-src="${k}">${n}</button>`).join('')}<button class="chip asearch ${q ? 'on' : ''}" data-asearch aria-label="搜索">${q ? esc(S.aQ.slice(0, 6)) + ' ✕' : '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>'}</button></div>
+      ${names.length ? `<div class="chips afold"><button class="chip ${!S.aChar ? 'on' : ''}" data-ch="">全部角色</button>${names.map(n => `<button class="chip ${S.aChar === n ? 'on' : ''}" data-ch="${esc(n)}">${esc(n)} <small>${S.images.filter(i => charOf(i) === n).length}</small></button>`).join('')}</div>` : ''}
       ${list.length ? `<div class="agrid ${S.aSel ? 'picking' : ''}">${list.map((i, n) => dayHead(i, list[n - 1]) + `<div class="ait ${S.aSel?.has(i.id) ? 'picked' : ''}" data-open="${i.id}"><img src="${thumbURL(i)}" alt=""><span class="bd">${ENG[i.engine]}</span>${i.fav ? '<span class="fv">★</span>' : ''}${S.aSel ? `<span class="ck ${S.aSel.has(i.id) ? 'on' : ''}">✓</span>` : ''}</div>`).join('')}</div>` : '<div class="empty">这里还没有图片<br>生成的图会自动按 char / user / 双人 分好</div>'}
       ${S.aSel ? `<div id="selbar" class="two"><button class="gb" data-aact="dl">下载 ${S.aSel.size} 张</button><button class="gb ghost tagb" data-aact="tag">归到</button><button class="gb ghost" data-aact="del">删除</button></div>` : ''}`;
     S.aList = list;
@@ -826,6 +1066,7 @@ function bindAlbum() {
     pg.addEventListener('click', e => {
         const sb = e.target.closest('[data-seg] button'); if (sb) { S.aMode = sb.dataset.v; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
         const c = e.target.closest('[data-src]'); if (c) { S.aSrc = c.dataset.src; renderAlbum(); return; }
+        const fo = e.target.closest('.afold [data-ch]'); if (fo) { S.aChar = fo.dataset.ch; if (S.aSel) S.aSel.clear(); renderAlbum(); return; }
         if (e.target.closest('[data-asearch]')) {
             if (S.aQ) { S.aQ = ''; renderAlbum(); return; }
             openSheet('搜提示词找图', `<input class="inp" data-aq placeholder="比如：拍贴机、生日、西装" value=""><div class="grid2" style="margin-top:12px"><button class="rb" data-x2 style="height:44px">取消</button><button class="rb dark" data-aqok style="height:44px">搜索</button></div>`, sh => {
@@ -867,7 +1108,7 @@ async function albumAct(a) {
         toast(`正在打包 ${ids.length} 张…`, 6000);
         try {
             const files = [];
-            for (const id of ids) { const r = await DB.get('images', id); if (r) files.push({ name: `${r.engine}_${r.mode}_${stamp(r.time)}_${r.id.slice(-4)}.${extOf(r.blob)}`, data: r.blob }); }
+            for (const id of ids) { const r = await DB.get('images', id); if (r) { const b = await exportBlob(r); files.push({ name: `${r.engine}_${r.mode}_${stamp(r.time)}_${r.id.slice(-4)}.${extOf(b)}`, data: b }); } }
             if (files.length === 1) saveBlob(files[0].data, files[0].name);
             else saveBlob(await makeZip(files), `Pictoria_${files.length}张_${stamp(Date.now())}.zip`);
             toast(files.length === 1 ? '已开始下载' : `已打包 ${files.length} 张，开始下载`);
@@ -917,7 +1158,7 @@ async function openViewer(id) {
       <div class="vw-f">
         <button data-va="dl"><i>↓</i><span>下载</span></button>
         <button data-va="fav" class="${rec.fav ? 'on' : ''}"><i>${rec.fav ? '★' : '☆'}</i><span>${rec.fav ? '已收藏' : '收藏'}</span></button>
-        <button data-va="regen"><i>↻</i><span>重新生成</span></button>
+        ${rec.low ? '<button data-va="hires"><i>⤢</i><span>出大图</span></button>' : '<button data-va="regen"><i>↻</i><span>重新生成</span></button>'}
         <button data-va="edit"><i>✎</i><span>改图</span></button>
         <button data-va="pl"><i><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="2.5" width="13" height="15" rx="1.5"/><rect x="6" y="5" width="8" height="7.5" rx=".5"/></svg></i><span>拍立得</span></button>
         <button data-va="del" class="dng"><i>✕</i><span>删除</span></button>
@@ -930,11 +1171,12 @@ async function openViewer(id) {
         if (c) { const txt = c.dataset.vc === 'scene' ? (m.scene || '') : (rec[c.dataset.vc] || ''); try { await navigator.clipboard.writeText(txt); toast('已复制'); } catch (er) { toast('复制失败，长按文字手动复制'); } return; }
         const b = e.target.closest('[data-va]'); if (!b) return;
         const a = b.dataset.va;
+        if (a === 'hires') { closeViewer(); go('gen'); hires(rec.id); return; }
         if (a === 'ctag') { const n = await pickChar('这张归到哪个 char', charOf(rec)); if (n === null) return; await setCharTag([rec.id], n); toast(n ? `已归到「${n}」` : '已取消归类'); openViewer(rec.id); if (S.tab === 'album') renderAlbum(); return; }
         if (a === 'dl') {
-            const ext = (rec.blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+            const xb = await exportBlob(rec), ext = (xb.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
             const d = new Date(rec.time), p = n => String(n).padStart(2, '0');
-            saveBlob(rec.blob, `${rec.engine}_${rec.mode}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`); toast(IN_ST ? '已交给酒馆保存' : '已开始下载原图');
+            saveBlob(xb, `${rec.engine}_${rec.mode}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`); toast(IN_ST ? '已交给酒馆保存' : (S.opt.wm && (S.opt.wmText || '').trim() ? '已开始下载（带水印）' : '已开始下载原图'));
         } else if (a === 'fav') {
             rec.fav = !rec.fav; await DB.put('images', rec);
             const li = S.images.find(x => x.id === rec.id); if (li) li.fav = rec.fav;
@@ -1041,6 +1283,7 @@ function bindSet() {
             if (k === 'custom' && !hasCustomSound()) { pg.querySelector('[data-sndup]')?.click(); return; }
             S.opt.sndKey = k; saveOpt(); playSound(k, S.opt.vol); sk.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sk)); return;
         }
+        if (e.target.closest('[data-act=wmPrev]')) { wmPreview(); return; }
         if (e.target.closest('[data-act=sndtest]')) { playSound(S.opt.sndKey, S.opt.vol); return; }
         if (e.target.closest('[data-act=sndfailtest]')) { playSound(S.opt.sndKey, S.opt.vol, true); return; }
         if (e.target.closest('[data-act=sndrm]')) { if (await confirmBox('删掉我的提示音？')) { await DB.kvSet('sndCustom', null); setCustomSound(null); if (S.opt.sndKey === 'custom') { S.opt.sndKey = 'drop'; saveOpt(); } renderSet(); } return; }
@@ -1050,6 +1293,7 @@ function bindSet() {
     let cfgT;
     pg.addEventListener('input', e => {
         const t = e.target;
+        if (t.dataset.wmt !== undefined) { S.opt.wmText = t.value; clearTimeout(cfgT); cfgT = setTimeout(saveOpt, 400); return; }
         if (t.dataset.o === 'vol') { S.opt.vol = +t.value; t.parentNode.querySelector('em').textContent = Math.round(t.value * 100); clearTimeout(cfgT); cfgT = setTimeout(saveOpt, 300); return; }
         const c = t.dataset.c; if (!c || t.type === 'checkbox' || t.tagName === 'SELECT') return;
         const [eng, k] = c.split('.'); let v = t.value;
@@ -1060,6 +1304,7 @@ function bindSet() {
     pg.addEventListener('change', async e => {
         const t = e.target;
         if (t.dataset.bkkey !== undefined) { S.bkKey = t.checked; DB.kvSet('bkKey', t.checked); return; }
+        if (t.dataset.readmeta !== undefined) { const f = t.files && t.files[0]; t.value = ''; if (f) readMetaFile(f); return; }
         if (t.dataset.o) {
             const k = t.dataset.o; if (k === 'vol') { saveOpt(); playSound(S.opt.sndKey, S.opt.vol); return; }
             if (k === 'notify' && t.checked) {
@@ -1384,6 +1629,18 @@ function moreBlock() {
         <div class="hint">Key 不对、余额不足、参数被拒、你自己点了取消，这些不会重试。</div>` : ''}
         <div class="line" style="margin-top:10px"><span>还不行就换别的接口预设试</span><label class="sw"><input type="checkbox" data-o="apiFallback" ${o.apiFallback !== false ? 'checked' : ''}><i></i></label></div>
         <div class="hint">要先在 ${'「设置」'}里存两个以上同类接口预设才有用。这次换了接口不会改你选的默认接口。</div>
+        <div class="sub">下载时加水印</div>
+        <div class="line"><span>保存/下载的图自动加上签名</span><label class="sw"><input type="checkbox" data-o="wm" ${o.wm ? 'checked' : ''}><i></i></label></div>
+        ${o.wm ? `<div class="lbl">水印文字</div><input class="inp" data-wmt placeholder="比如：@你的名字" value="${esc(o.wmText || '')}">
+        <div class="grid2"><div><div class="lbl">位置</div><select class="sel" data-o="wmPos">${[[0, '右下'], [1, '左下'], [2, '右上'], [3, '左上'], [4, '正中']].map(([k, t]) => `<option value="${k}" ${+o.wmPos === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+          <div><div class="lbl">大小</div><select class="sel" data-o="wmSize">${[[2, '小'], [3, '中'], [4, '大'], [6, '特大']].map(([k, t]) => `<option value="${k}" ${+o.wmSize === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+        <div class="lbl">不透明度</div><select class="sel" data-o="wmAlpha">${[30, 45, 60, 80, 100].map(k => `<option value="${k}" ${+o.wmAlpha === k ? 'selected' : ''}>${k}%</option>`).join('')}</select>
+        <div class="pact" style="border-top:0;padding-top:6px"><button data-act="wmPrev">看看效果</button></div>` : ''}
+        <div class="hint">只加在下载、保存出去的图上，相册里的原图不变。</div>
+        <div class="sub">下载时写入提示词</div>
+        <div class="line"><span>把提示词和参数写进图片里</span><label class="sw"><input type="checkbox" data-o="meta" ${o.meta !== false ? 'checked' : ''}><i></i></label></div>
+        <div class="hint">写进 PNG 文件里（和 NAI、SD WebUI 同一种写法），别人拿到图能读出来。JPG / WEBP 会转成 PNG 再写。注意：发到微信、QQ 这类会压缩图片的地方，参数会被删掉，要按「原图」发或发文件。</div>
+        <div class="pact" style="border-top:0;padding-top:6px"><label class="pri" style="cursor:pointer">读图里的参数<input type="file" accept="image/png,image/*" data-readmeta hidden></label></div>
       </div>`;
 }
 
