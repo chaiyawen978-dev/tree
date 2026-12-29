@@ -1218,12 +1218,53 @@ function closeViewer() { const v = $('#viewer'); v.hidden = true; v.innerHTML = 
    ================================================================= */
 const fld = (eng, k, label, type = 'text', extra = '') => `<div class="lbl">${label}</div><input class="inp" data-c="${eng}.${k}" type="${type}" value="${esc(S.cfg[eng][k])}" ${extra}>`;
 const selF = (eng, k, label, opts) => `<div class="lbl">${label}</div><select class="sel" data-c="${eng}.${k}">${opts.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(S.cfg[eng][k]) === String(v) ? 'selected' : ''}>${esc(n)}</option>`; }).join('')}</select>`;
+// 更新记录（新的在上面）
+const CHANGELOG = [
+    ['2026-12-30 03:50', ['设置里加「更新」：能看到每次更新的时间和内容']],
+    ['2026-12-30 03:39', ['下载时加水印（文字、位置、大小、透明度可调）', '下载的图里写入提示词和参数；设置里能「读图里的参数」并填回', '低清预览：先出小图看构图，满意再「出大图」', '相册顶部角色文件夹，user 名字、用过的预设也自动归类', '批量排队：一行一组，挂着自己跑', '对比模式：同一种子只换一个词或参数，跑完并排对比']],
+    ['2026-12-28 19:19', ['修复一直提示「有新版本」']],
+    ['2026-12-28 18:05', ['大图双指放大', '相册按日期分组']],
+    ['2026-12-28 17:36', ['一键不锁脸']],
+    ['2026-12-28 16:03', ['双人模式可以加第二个 char（两个 char + 一个 user）']],
+    ['2026-12-28 14:15', ['修复切回来时顶部空白']],
+    ['2026-12-28 12:59', ['在酒馆里打开时，下载交给酒馆保存']],
+    ['2026-12-28 12:31', ['能接收酒馆发来的剧情画面']],
+    ['2026-12-28 12:04', ['GPT 加更多尺寸比例']],
+    ['2026-12-28 04:49', ['顶部「有新版本」提示，点一下更新', '出图通知栏提醒', '界面风格可选：拍立得 / 杂志 / 系统相册']],
+    ['2026-12-28 04:05', ['白色拍立得样式、纯白界面、简约底栏', '大图页顶栏贴顶']],
+    ['2026-12-28 03:23', ['拍立得相机', '接口失败自动换别的接口预设']],
+    ['2026-12-28 03:11', ['找回以前写的文字', '相册显示今天生成数', '相册搜提示词找图']],
+    ['2026-12-28 02:47', ['双人的互动和场景合成一个框']],
+    ['2026-12-28 01:53', ['相册按角色分', '相册两行筛选']],
+    ['2026-12-28 01:16', ['大图页能复制场景']],
+    ['2026-12-27 23:42', ['修复相册多选和标题', '修复点按闪烁']],
+    ['2026-12-27 22:34', ['拍立得照片墙']],
+    ['2026-12-27 20:04', ['整套界面重做，四个页面统一', '顶栏钉住、白色状态栏']],
+    ['2026-12-27 19:42', ['参考图库可以移到 char / user', '全屏模式、描述框跟着字数变高', 'char 和 user 图库分开']],
+    ['2026-12-27 18:37', ['日间 / 夜间一键切换']],
+    ['2026-12-27 18:32', ['生成前再选画什么、张数、尺寸']],
+    ['2026-12-27 18:18', ['参考图库', '生图页直接选尺寸']],
+    ['2026-12-27 18:08', ['更多比例：手机壁纸、横屏等']],
+    ['2026-12-27 17:59', ['锁脸只取脸，不抄衣服和姿势']],
+    ['2026-12-27 17:16', ['Q版、不露脸、美食物品模式，收进「更多」']],
+    ['2026-12-27 16:44', ['接口预设、最近用过的提示词、出图铃声、生成时不息屏、失败自动重试']],
+    ['2026-12-27 15:50', ['NAI 支持中转 OpenAI 格式']],
+    ['2026-12-27 15:38', ['一次出多张', '备份与恢复', '改图（GPT 编辑 / NAI 局部重绘、放大）']],
+    ['2026-12-27 15:27', ['改名 Pictoria，可以添加到手机桌面', '生图和设置分区切换']],
+    ['2026-12-27 15:10', ['拉取接口里的模型']],
+    ['2026-12-27 14:54', ['第一版：人物生图工作室（GPT / NAI，char / user / 双人）']],
+];
+function updBlock() {
+    return `<div class="card" data-sec="upd"><div class="card-t"><b>更新记录</b><span class="hd-sub" style="margin:0">共 ${CHANGELOG.length} 次</span></div>
+        ${CHANGELOG.map(([t, items], k) => `<div class="cl-i"><div class="cl-t">${esc(t)}${k === 0 ? '<span class="tag dark" style="margin-left:6px">最新</span>' : ''}</div><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+        <div class="hint">时间是北京时间。</div></div>`;
+}
 async function renderSet() {
     const pg = $('.page[data-page=set]');
     const g = S.cfg.gpt, n = S.cfg.nai;
     pg.innerHTML = `
       <div class="hd"><div><h1>设置</h1><div class="hd-sub">GPT 和 NAI 分开设置，互不影响</div></div></div>
-      ${secTabs('ssec', [['gpt', 'GPT'], ['nai', 'NAI'], ['more', '常用'], ['store', '存储']], S.ssec || 'gpt')}
+      ${secTabs('ssec', [['gpt', 'GPT'], ['nai', 'NAI'], ['more', '常用'], ['store', '存储'], ['upd', '更新']], S.ssec || 'gpt')}
       <div class="card" data-sec="gpt">
         ${apiBlock('gpt')}
         <div class="sub">连接</div>
@@ -1264,7 +1305,8 @@ async function renderSet() {
         <label class="line"><span>备份里带上 API Key / Token</span><span class="sw"><input type="checkbox" data-bkkey ${S.bkKey !== false ? 'checked' : ''}><i></i></span></label>
         <div class="hint">备份是一个 zip：所有图（原图）、参考图、预设、分类、设置、草稿。换手机就在新手机上「导入备份」。导入是合并，同一张图会覆盖，不会删你现有的。</div>
         <div id="st-info" class="hint">读取中…</div>
-      </div>`;
+      </div>
+      ${updBlock()}`;
     applySec(pg, S.ssec || 'gpt');
     const si = await storageInfo();
     const mb = x => (x / 1048576).toFixed(1) + ' MB';
