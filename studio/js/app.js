@@ -1222,6 +1222,7 @@ const fld = (eng, k, label, type = 'text', extra = '') => `<div class="lbl">${la
 const selF = (eng, k, label, opts) => `<div class="lbl">${label}</div><select class="sel" data-c="${eng}.${k}">${opts.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(S.cfg[eng][k]) === String(v) ? 'selected' : ''}>${esc(n)}</option>`; }).join('')}</select>`;
 // 更新记录（新的在上面）
 const CHANGELOG = [
+    ['2026-12-31 00:15', ['设置→更新 里加「点一下更新到最新版」按钮，随时手动刷新']],
     ['2026-12-31 00:10', ['NAI 的提示词改成画师串：生图页和预设都只填一串画师，不再分正面负面']],
     ['2026-12-30 03:50', ['设置里加「更新」：能看到每次更新的时间和内容']],
     ['2026-12-30 03:39', ['下载时加水印（文字、位置、大小、透明度可调）', '下载的图里写入提示词和参数；设置里能「读图里的参数」并填回', '低清预览：先出小图看构图，满意再「出大图」', '相册顶部角色文件夹，user 名字、用过的预设也自动归类', '批量排队：一行一组，挂着自己跑', '对比模式：同一种子只换一个词或参数，跑完并排对比']],
@@ -1259,6 +1260,7 @@ const CHANGELOG = [
 ];
 function updBlock() {
     return `<div class="card" data-sec="upd"><div class="card-t"><b>更新记录</b><span class="hd-sub" style="margin:0">共 ${CHANGELOG.length} 次</span></div>
+        <button class="rb dark" style="width:100%;height:44px;margin:4px 0 12px" onclick="this.textContent='正在更新…';var g=function(){location.replace(location.pathname+'?u='+Date.now())};window.caches&&caches.keys?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(g,g):g()">点一下更新到最新版</button>
         ${CHANGELOG.map(([t, items], k) => `<div class="cl-i"><div class="cl-t">${esc(t)}${k === 0 ? '<span class="tag dark" style="margin-left:6px">最新</span>' : ''}</div><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
         <div class="hint">时间是北京时间。</div></div>`;
 }

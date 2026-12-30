@@ -27,6 +27,6 @@
         requestAnimationFrame(function () { b.classList.add('show'); });
     }
     setTimeout(check, 4000);
-    setInterval(check, 3 * 60 * 1000);
+    setInterval(check, 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 })();
