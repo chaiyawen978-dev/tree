@@ -253,7 +253,7 @@ function renderGen() {
         <div class="ok"><span>已存 ${last.recs.length} 张到 ${MODE[last.recs[0].mode]} 相册${last.recs.length > 1 ? ' · 左右滑，✕ 掉不要的' : ''}</span>${last.recs.length === 1 ? `<button class="lnk" data-open="${last.recs[0].id}">查看大图</button>` : ''}</div>
         ${last.fail ? `<div class="hint warn">有 ${last.fail} 张没出来：${esc(last.failMsg || '')}</div>` : ''}</div>`;
 
-    const secs = (mode === 'duo' ? [['char', 'char'], ...(m.char2 ? [['char2', 'char2']] : []), ['user', 'user']] : mode === 'obj' ? [['obj', '画什么']] : [[mode, '人物']]).concat([['scene', mode === 'duo' ? '互动场景' : '场景'], ['prompt', '提示词']]);
+    const secs = (mode === 'duo' ? [['char', 'char'], ...(m.char2 ? [['char2', 'char2']] : []), ['user', 'user']] : mode === 'obj' ? [['obj', '画什么']] : [[mode, '人物']]).concat([['scene', mode === 'duo' ? '互动场景' : '场景'], ['prompt', eng === 'nai' ? '画师串' : '提示词']]);
     if (res) secs.push(['res', '结果']);
     if (!secs.some(([k]) => k === S.gsec)) S.gsec = secs[0][0];
     pg.innerHTML = `
@@ -269,11 +269,12 @@ function renderGen() {
         <div class="pact"><button data-act="sceneHist">找回以前写的</button></div>
       </div>
       <div class="card" data-sec="prompt">
-        <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><span class="row" style="gap:14px"><button class="lnk" data-act="hist">最近用过</button><button class="lnk" data-act="pickPreset">${eng === 'nai' ? '添加画师串' : '从预设添加'}</button></span></div>
-        <div class="lbl">正面提示词</div>
-        <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
+        <div class="card-t"><b>${eng === 'nai' ? '画师串' : '提示词'} <span class="tag">${ENG[eng]}</span></b><span class="row" style="gap:14px"><button class="lnk" data-act="hist">最近用过</button><button class="lnk" data-act="pickPreset">${eng === 'nai' ? '添加画师串' : '从预设添加'}</button></span></div>
+        ${eng === 'nai' ? `<div class="lbl">画师串</div>
+        <textarea class="ta" placeholder="artist:ningen_mame, 1.2::artist:ciloranko::, artist:wlop" data-f="pos">${esc(d.pos)}</textarea>` : `<div class="lbl">正面提示词</div>
+        <textarea class="ta" placeholder="画风、细节、镜头…（GPT 用自然语言）" data-f="pos">${esc(d.pos)}</textarea>
         <div class="lbl">负面提示词</div>
-        <textarea class="ta sm" placeholder="${eng === 'gpt' ? '不想出现的东西（会写成「避免…」发给 GPT）' : 'lowres, bad anatomy, …'}" data-f="neg">${esc(d.neg)}</textarea>
+        <textarea class="ta sm" placeholder="不想出现的东西（会写成「避免…」发给 GPT）" data-f="neg">${esc(d.neg)}</textarea>`}
         <div class="pact"><button data-act="queue">批量排队</button><button data-act="compare">对比模式</button><button data-act="savePreset">${eng === 'nai' ? '存为画师串' : '存为预设'}</button><button data-act="promptHist">找回以前写的</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
       <div id="genbar">${S.busy ? '' : `<button class="gn gs" data-act="opts">${esc(optsLabel(d))}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}${d.lowres ? ' · 低清' : ''}`}</button></div>`;
@@ -487,7 +488,7 @@ function bindGen() {
         else if (act === 'extra') openExtra();
         else if (act === 'apiSwitch') switchApi(S.engine);
         else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: S.engine === 'nai' ? '' : d.neg, cat: '其他', name: '' }); }
-        else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？（可以在「找回以前写的」里找回）`, '清空')) { thPush('pos', D().pos); thPush('neg', D().neg); D().pos = ''; D().neg = ''; D().presetNames = []; saveDraft(); renderGen(); } }
+        else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${S.engine === 'nai' ? 'NAI 的画师串' : ENG[S.engine] + ' 的正面和负面提示词'}？（可以在「找回以前写的」里找回）`, '清空')) { thPush('pos', D().pos); thPush('neg', D().neg); D().pos = ''; D().neg = ''; D().presetNames = []; saveDraft(); renderGen(); } }
     });
     pg.addEventListener('focusin', e => { const t = e.target; if (['scene', 'pos', 'neg'].includes(t.dataset.f) && !t.dataset.role) { t._orig = t.value; t._last = t.value; } });
     pg.addEventListener('focusout', e => { const t = e.target; if (t._orig !== undefined && t._orig.trim() && t.value.trim() !== t._orig.trim()) thPush(t.dataset.f, t._orig, S.engine, D().mode); delete t._orig; delete t._last; });
@@ -545,7 +546,7 @@ async function generate(override) {
         const job = {
             mode, scene: m.scene || '', interaction: mode === 'duo' ? m.interaction : '', swap: !!m.swap,
             subject: mode === 'obj' ? (m.subject || '') : '', style: d.style || 'normal', frame: mode === 'obj' ? 'normal' : (d.frame || 'normal'),
-            pos: d.pos, neg: d.neg,
+            pos: d.pos, neg: eng === 'nai' ? '' : d.neg,
             char: { ...char, hasRef: !!blobs.char }, user: { ...user, hasRef: !!blobs.user },
             char2: char2 ? { ...char2, hasRef: !!blobs.char2 } : null,
         };
@@ -567,7 +568,7 @@ async function generate(override) {
             const rec = {
                 id: uid(), time: Date.now(), engine: eng, mode, model: out.model,
                 pos: out.finalPos, neg: out.finalNeg, params: out.params, w, h, fav: false, low: low || undefined, label: override?.label || undefined,
-                input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: d.neg, style: d.style || 'normal', frame: d.frame || 'normal', m, preset: (d.presetNames || [])[0] || '' })),   // 重新生成用
+                input: JSON.parse(JSON.stringify({ mode, pos: d.pos, neg: eng === 'nai' ? '' : d.neg, style: d.style || 'normal', frame: d.frame || 'normal', m, preset: (d.presetNames || [])[0] || '' })),   // 重新生成用
                 refs: people.filter(([r, p]) => p.refId).map(([r, p]) => ({ role: r, refId: p.refId, used: refsUsed.includes(r) })),
                 blob: out.blob, thumb,
             };
@@ -1221,7 +1222,7 @@ const fld = (eng, k, label, type = 'text', extra = '') => `<div class="lbl">${la
 const selF = (eng, k, label, opts) => `<div class="lbl">${label}</div><select class="sel" data-c="${eng}.${k}">${opts.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(S.cfg[eng][k]) === String(v) ? 'selected' : ''}>${esc(n)}</option>`; }).join('')}</select>`;
 // 更新记录（新的在上面）
 const CHANGELOG = [
-    ['2026-12-31 00:10', ['NAI 预设改成画师串：只填一串画师，点一下加到提示词里']],
+    ['2026-12-31 00:10', ['NAI 的提示词改成画师串：生图页和预设都只填一串画师，不再分正面负面']],
     ['2026-12-30 03:50', ['设置里加「更新」：能看到每次更新的时间和内容']],
     ['2026-12-30 03:39', ['下载时加水印（文字、位置、大小、透明度可调）', '下载的图里写入提示词和参数；设置里能「读图里的参数」并填回', '低清预览：先出小图看构图，满意再「出大图」', '相册顶部角色文件夹，user 名字、用过的预设也自动归类', '批量排队：一行一组，挂着自己跑', '对比模式：同一种子只换一个词或参数，跑完并排对比']],
     ['2026-12-28 19:19', ['修复一直提示「有新版本」']],
