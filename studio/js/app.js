@@ -269,12 +269,12 @@ function renderGen() {
         <div class="pact"><button data-act="sceneHist">找回以前写的</button></div>
       </div>
       <div class="card" data-sec="prompt">
-        <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><span class="row" style="gap:14px"><button class="lnk" data-act="hist">最近用过</button><button class="lnk" data-act="pickPreset">从预设添加</button></span></div>
+        <div class="card-t"><b>提示词 <span class="tag">${ENG[eng]}</span></b><span class="row" style="gap:14px"><button class="lnk" data-act="hist">最近用过</button><button class="lnk" data-act="pickPreset">${eng === 'nai' ? '添加画师串' : '从预设添加'}</button></span></div>
         <div class="lbl">正面提示词</div>
         <textarea class="ta" placeholder="${eng === 'gpt' ? '画风、细节、镜头…（GPT 用自然语言）' : 'masterpiece, best quality, …（NAI 用 tag）'}" data-f="pos">${esc(d.pos)}</textarea>
         <div class="lbl">负面提示词</div>
         <textarea class="ta sm" placeholder="${eng === 'gpt' ? '不想出现的东西（会写成「避免…」发给 GPT）' : 'lowres, bad anatomy, …'}" data-f="neg">${esc(d.neg)}</textarea>
-        <div class="pact"><button data-act="queue">批量排队</button><button data-act="compare">对比模式</button><button data-act="savePreset">存为预设</button><button data-act="promptHist">找回以前写的</button><button data-act="clearPrompt">清空提示词</button></div>
+        <div class="pact"><button data-act="queue">批量排队</button><button data-act="compare">对比模式</button><button data-act="savePreset">${eng === 'nai' ? '存为画师串' : '存为预设'}</button><button data-act="promptHist">找回以前写的</button><button data-act="clearPrompt">清空提示词</button></div>
       </div>
       <div id="genbar">${S.busy ? '' : `<button class="gn gs" data-act="opts">${esc(optsLabel(d))}</button>`}<button class="gb ${S.busy ? 'busy' : ''}" data-act="${S.busy ? 'cancel' : 'gen'}">${S.busy ? `<span class="spin"></span>生成中 <small id="gen-sec">${Math.round((Date.now() - S.t0) / 1000)}s · 点我取消</small>` : `生成 ${MODE[mode]}${(d.count || 1) > 1 ? ` · ${d.count} 张` : ''}${d.lowres ? ' · 低清' : ''}`}</button></div>`;
     applySec(pg, S.gsec);
@@ -486,7 +486,7 @@ function bindGen() {
         else if (act === 'promptHist') pickTextHist(['pos', 'neg']);
         else if (act === 'extra') openExtra();
         else if (act === 'apiSwitch') switchApi(S.engine);
-        else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: d.neg, cat: '其他', name: '' }); }
+        else if (act === 'savePreset') { const d = D(); if (!d.pos.trim() && !d.neg.trim()) return toast('提示词是空的'); editPreset({ engine: S.engine, pos: d.pos, neg: S.engine === 'nai' ? '' : d.neg, cat: '其他', name: '' }); }
         else if (act === 'clearPrompt') { if (await confirmBox(`清空 ${ENG[S.engine]} 的正面和负面提示词？（可以在「找回以前写的」里找回）`, '清空')) { thPush('pos', D().pos); thPush('neg', D().neg); D().pos = ''; D().neg = ''; D().presetNames = []; saveDraft(); renderGen(); } }
     });
     pg.addEventListener('focusin', e => { const t = e.target; if (['scene', 'pos', 'neg'].includes(t.dataset.f) && !t.dataset.role) { t._orig = t.value; t._last = t.value; } });
@@ -884,15 +884,15 @@ function renderPreset() {
     else if (S.pCat !== '全部') list = list.filter(p => p.cat === S.pCat);
     const sel = S.pSel;
     pg.innerHTML = `
-      <div class="hd"><div><h1>生图预设</h1><div class="hd-sub">${ENG[eng]} 预设 ${presetsOf(eng).length} 个</div></div>
+      <div class="hd"><div><h1>${eng === 'nai' ? '画师串' : '生图预设'}</h1><div class="hd-sub">${ENG[eng]} ${eng === 'nai' ? '画师串' : '预设'} ${presetsOf(eng).length} 个</div></div>
         <div class="row"><button class="rb" data-act="multi">${sel ? '完成' : '组合'}</button><button class="rb dark" data-act="new">新建</button></div></div>
       <div class="seg eng" data-seg="pEngine">${['gpt', 'nai'].map(k => `<button class="${eng === k ? 'on' : ''}" data-v="${k}">${ENG[k]}</button>`).join('')}</div>
       <div class="chips">${['全部', '收藏', ...S.cats[eng]].map(c => `<button class="chip ${S.pCat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-act="cats">管理分类</button></div>
       ${list.length ? list.map(p => `
         <div class="card pcard" data-pid="${p.id}">
           <div class="pt">${sel ? `<span class="ck ${sel.has(p.id) ? 'on' : ''}" data-act="sel">✓</span>` : ''}<b>${esc(p.name || '未命名')}</b><span class="tag">${esc(p.cat)}</span><button class="star ${p.fav ? 'on' : ''}" data-act="fav">${p.fav ? '★' : '☆'}</button></div>
-          ${p.pos ? `<div class="ptxt"><i>正</i>${esc(p.pos)}</div>` : ''}
-          ${p.neg ? `<div class="ptxt neg"><i>负</i>${esc(p.neg)}</div>` : ''}
+          ${p.pos ? `<div class="ptxt">${eng === 'nai' ? '' : '<i>正</i>'}${esc(p.pos)}</div>` : ''}
+          ${p.neg && eng !== 'nai' ? `<div class="ptxt neg"><i>负</i>${esc(p.neg)}</div>` : ''}
           ${sel ? '' : `<div class="pact"><button class="pri" data-act="use">调用</button><button data-act="edit">编辑</button><button data-act="dup">复制</button><button class="dng" data-act="del">删除</button></div>`}
         </div>`).join('') : `<div class="empty">${S.pCat === '全部' ? `还没有 ${ENG[eng]} 预设<br>点右上角「新建」，或在生图页把提示词「存为预设」` : '这个分类下还没有预设'}</div>`}
       ${sel ? `<div id="selbar"><button class="gb" data-act="useSel">调用所选 ${sel.size} 个（按勾选顺序追加）</button></div>` : ''}`;
@@ -935,7 +935,7 @@ function appendTxt(old, add, eng) {
 function applyPresets(list) {
     const eng = list[0].engine;
     const d = S.draft[eng];
-    for (const p of list) { d.pos = appendTxt(d.pos, p.pos, eng); d.neg = appendTxt(d.neg, p.neg, eng); }
+    for (const p of list) { d.pos = appendTxt(d.pos, p.pos, eng); if (eng !== 'nai') d.neg = appendTxt(d.neg, p.neg, eng); }
     d.presetNames = [...new Set([...(d.presetNames || []), ...list.map(p => (p.name || '').trim()).filter(Boolean)])].slice(-6);
     saveDraft();
     S.engine = eng; DB.kvSet('engine', eng);
@@ -947,16 +947,17 @@ function editPreset(p) {
     const isNew = !p.id;
     const eng = p.engine;
     const cats = S.cats[eng];
-    openSheet(isNew ? `新建 ${ENG[eng]} 预设` : '编辑预设', `
-      <div class="lbl">名称</div><input class="inp" id="pe-name" value="${esc(p.name || '')}" placeholder="比如：银发红瞳">
+    openSheet(isNew ? (eng === 'nai' ? '新建画师串' : `新建 ${ENG[eng]} 预设`) : (eng === 'nai' ? '编辑画师串' : '编辑预设'), `
+      <div class="lbl">名称</div><input class="inp" id="pe-name" value="${esc(p.name || '')}" placeholder="${eng === 'nai' ? '比如：厚涂光影' : '比如：银发红瞳'}">
       <div class="lbl">分类</div><select class="sel" id="pe-cat">${cats.map(c => `<option ${c === p.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-      <div class="lbl">正面提示词</div><textarea class="ta" id="pe-pos" placeholder="${eng === 'nai' ? 'tag 写法' : '自然语言'}">${esc(p.pos || '')}</textarea>
+      ${eng === 'nai' ? `<div class="lbl">画师串</div><textarea class="ta" id="pe-pos" placeholder="比如：artist:ningen_mame, 1.2::artist:ciloranko::, artist:wlop">${esc(p.pos || '')}</textarea>
+      <div class="hint">点「调用」会加到 NAI 提示词后面。</div>` : `<div class="lbl">正面提示词</div><textarea class="ta" id="pe-pos" placeholder="自然语言">${esc(p.pos || '')}</textarea>
       <div class="lbl">负面提示词</div><textarea class="ta sm" id="pe-neg">${esc(p.neg || '')}</textarea>
-      <div class="hint">这是 ${ENG[eng]} 专用预设，只会出现在 ${ENG[eng]} 里。</div>
+      <div class="hint">这是 ${ENG[eng]} 专用预设，只会出现在 ${ENG[eng]} 里。</div>`}
       <button class="rb dark" id="pe-ok" style="width:100%;height:46px;margin-top:16px">保存</button>`, sh => {
         sh.querySelector('#pe-ok').onclick = async () => {
-            const name = sh.querySelector('#pe-name').value.trim(), pos = sh.querySelector('#pe-pos').value.trim(), neg = sh.querySelector('#pe-neg').value.trim();
-            if (!pos && !neg) return toast('正面和负面至少填一个');
+            const name = sh.querySelector('#pe-name').value.trim(), pos = sh.querySelector('#pe-pos').value.trim(), neg = eng === 'nai' ? '' : sh.querySelector('#pe-neg').value.trim();
+            if (!pos && !neg) return toast(eng === 'nai' ? '画师串是空的' : '正面和负面至少填一个');
             const rec = { id: p.id || uid(), engine: eng, name: name || '未命名', cat: sh.querySelector('#pe-cat').value, pos, neg, fav: !!p.fav, created: p.created || Date.now(), updated: Date.now() };
             try { await DB.put('presets', rec); } catch (e) { return toast('保存失败：' + e.message); }
             S.presets = S.presets.filter(x => x.id !== rec.id).concat(rec);
@@ -989,12 +990,12 @@ function manageCats(eng) {
 function pickPreset() {
     const eng = S.engine;
     const list = presetsOf(eng);
-    if (!list.length) return toast(`还没有 ${ENG[eng]} 预设，去「生图预设」新建`);
-    openSheet(`添加 ${ENG[eng]} 预设`, list.map(p => `<div class="opt" data-pp="${p.id}"><div class="ot"><b>${p.fav ? '★ ' : ''}${esc(p.name)} <span class="tag">${esc(p.cat)}</span></b><small>${esc(p.pos || '')}${p.neg ? ' ｜负：' + esc(p.neg) : ''}</small></div><button class="rb dark">追加</button></div>`).join('') + '<div class="hint">追加到当前提示词后面，不会覆盖已有内容。</div>', sh => {
+    if (!list.length) return toast(eng === 'nai' ? '还没有画师串，去「生图预设」切到 NAI 新建' : `还没有 ${ENG[eng]} 预设，去「生图预设」新建`);
+    openSheet(eng === 'nai' ? '添加画师串' : `添加 ${ENG[eng]} 预设`, list.map(p => `<div class="opt" data-pp="${p.id}"><div class="ot"><b>${p.fav ? '★ ' : ''}${esc(p.name)} <span class="tag">${esc(p.cat)}</span></b><small>${esc(p.pos || '')}${p.neg && eng !== 'nai' ? ' ｜负：' + esc(p.neg) : ''}</small></div><button class="rb dark">追加</button></div>`).join('') + '<div class="hint">追加到当前提示词后面，不会覆盖已有内容。</div>', sh => {
         sh.querySelector('.sh-b').onclick = e => {
             const o = e.target.closest('[data-pp]'); if (!o) return;
             const p = S.presets.find(x => x.id === o.dataset.pp);
-            const d = S.draft[eng]; d.pos = appendTxt(d.pos, p.pos, eng); d.neg = appendTxt(d.neg, p.neg, eng); saveDraft();
+            const d = S.draft[eng]; d.pos = appendTxt(d.pos, p.pos, eng); if (eng !== 'nai') d.neg = appendTxt(d.neg, p.neg, eng); saveDraft();
             toast(`已追加「${p.name}」`); renderGen();
             o.querySelector('button').textContent = '已追加';
         };
@@ -1220,6 +1221,7 @@ const fld = (eng, k, label, type = 'text', extra = '') => `<div class="lbl">${la
 const selF = (eng, k, label, opts) => `<div class="lbl">${label}</div><select class="sel" data-c="${eng}.${k}">${opts.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(S.cfg[eng][k]) === String(v) ? 'selected' : ''}>${esc(n)}</option>`; }).join('')}</select>`;
 // 更新记录（新的在上面）
 const CHANGELOG = [
+    ['2026-12-31 00:10', ['NAI 预设改成画师串：只填一串画师，点一下加到提示词里']],
     ['2026-12-30 03:50', ['设置里加「更新」：能看到每次更新的时间和内容']],
     ['2026-12-30 03:39', ['下载时加水印（文字、位置、大小、透明度可调）', '下载的图里写入提示词和参数；设置里能「读图里的参数」并填回', '低清预览：先出小图看构图，满意再「出大图」', '相册顶部角色文件夹，user 名字、用过的预设也自动归类', '批量排队：一行一组，挂着自己跑', '对比模式：同一种子只换一个词或参数，跑完并排对比']],
     ['2026-12-28 19:19', ['修复一直提示「有新版本」']],
