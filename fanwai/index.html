@@ -141,6 +141,15 @@ html[data-theme=dark] #nav button{color:var(--faint)}
 .cardf{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.7;color:var(--sub);max-height:7.2em;overflow:hidden}
 .tr{color:var(--sub);font-size:.9em}
 .biline{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 16px}
+.col{background:var(--fill);border-radius:16px;padding:14px 13px 13px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+.col .av{width:50px;height:50px;font-size:20px;margin-bottom:8px}
+.col .ic{width:50px;height:50px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.col .ic svg{width:22px;height:22px}
+.col b{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col small{font-size:12px;color:var(--sub)}
+.col i{font-style:normal;font-size:12.5px;color:var(--ink);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+.hd h1.sm{font-size:24px;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -347,7 +356,7 @@ window.addEventListener('popstate', () => {
 });
 
 /* ========== 状态 ========== */
-const S = { tab: 'lib', skipPop: 0, libChar: 'all', libSort: 'new', q: '', searchOn: false, charSeg: 'chars', gen: null };
+const S = { libView: 'col', tab: 'lib', skipPop: 0, libChar: 'all', libSort: 'new', q: '', searchOn: false, charSeg: 'chars', gen: null };
 const LS = (k, v) => { if (v === undefined) return localStorage.getItem('fw-' + k); localStorage.setItem('fw-' + k, v); };
 
 /* ========== 内置模板 ========== */
@@ -404,9 +413,18 @@ function biRule(c, u) {
     const fmt = b.fmt === 'line' ? `台词先单独一行写${b.lang}原文，紧接着下一行写（中文翻译），翻译用全角括号括起来` : `格式：“${b.lang}原文”（中文翻译），翻译紧跟在引号后面，用全角括号括起来`;
     return `\n\n【双语对白】${c.name}说话用${b.lang}。${who}用${b.lang}原文写，每句后面都要有中文翻译。${fmt}。${b.who === 'both' ? '' : `${u.name}的台词正常用中文写，不用翻译。`}叙述、动作和心理描写都用中文。${b.lang}要地道自然，符合人物身份和口吻；翻译要口语化，不要翻译腔。`;
 }
-function buildTask(text, c, u, n) {
+const POVS = [['', '不指定'], ['char', 'char'], ['user', 'user'], ['third', '第三人称']];
+const povLabel = (pov, c, u) => pov === 'char' ? `${c.name}的视角` : pov === 'user' ? `${u.name}的视角` : pov === 'third' ? '第三人称' : '';
+function povRule(pov, c, u) {
+    if (pov === 'char') return `\n\n【视角】全文用${c.name}的第一人称视角写，“我”就是${c.name}。写他眼里看到的、心里想的、没说出口的话；${u.name}的心理只能通过${c.name}的观察和猜测来写。`;
+    if (pov === 'user') return `\n\n【视角】全文用${u.name}的第一人称视角写，“我”就是${u.name}。${c.name}的心理只能通过${u.name}的观察和猜测来写。`;
+    if (pov === 'third') return `\n\n【视角】用第三人称写，两人都用名字或代称，可以分别写两个人的心理。`;
+    return '';
+}
+function buildTask(text, c, u, n, pov) {
+    if (pov === undefined) pov = S.gen ? S.gen.pov : '';
     let t = String(text).replace(/\{\{char\}\}/gi, c.name).replace(/\{\{user\}\}/gi, u.name).replace(/\{\{words\}\}/g, String(n));
-    return t + biRule(c, u) + `\n\n【字数】全文不少于 ${n} 字（不算翻译），写完整，不要中途截断。直接输出番外正文。`;
+    return t + povRule(pov, c, u) + biRule(c, u) + `\n\n【字数】全文不少于 ${n} 字（不算翻译），写完整，不要中途截断。直接输出番外正文。`;
 }
 // 正文显示：把中文翻译变浅
 function fmtText(t) {
@@ -484,22 +502,51 @@ function libItems() {
     const so = { new: (a, b) => b.time - a.time, old: (a, b) => a.time - b.time, upd: (a, b) => (b.upd || b.time) - (a.upd || a.time), long: (a, b) => words(b.text) - words(a.text), title: (a, b) => a.title.localeCompare(b.title, 'zh') };
     return l.sort(so[S.libSort] || so.new);
 }
+function libGroups() {
+    const m = new Map();
+    for (const x of D.stories) {
+        const c = charOf(x.charId); const k = x.charId || 'none';
+        if (!m.has(k)) m.set(k, { id: k, c, name: c?.name || x.charName || '已删除的角色', list: [] });
+        m.get(k).list.push(x);
+    }
+    const arr = [...m.values()];
+    for (const g of arr) { g.list.sort((a, b) => b.time - a.time); g.last = g.list[0].time; g.words = g.list.reduce((n, x) => n + words(x.text), 0); }
+    return arr.sort((a, b) => b.last - a.last);
+}
 function renderLib() {
     const pg = $('.page[data-page=lib]'); const st = pg.scrollTop;
-    const usedChars = D.chars.filter(c => D.stories.some(x => x.charId === c.id));
-    const list = libItems();
-    pg.innerHTML = `<div class="hd"><h1>番外</h1><div class="acts"><button class="ib" data-a="search">${ICON.search}</button><button class="ib" data-a="sort">${ICON.sort}</button></div></div>
-${S.searchOn ? `<div class="search"><input type="search" id="q" placeholder="搜标题、正文、角色" value="${esc(S.q)}"></div>` : ''}
-${D.stories.length ? `<div class="strip"><button data-c="all" class="${S.libChar === 'all' ? 'on' : ''}">全部 ${D.stories.length}</button><button data-c="fav" class="${S.libChar === 'fav' ? 'on' : ''}">收藏</button>${usedChars.map(c => `<button data-c="${c.id}" class="${S.libChar === c.id ? 'on' : ''}">${avHTML(c)}${esc(c.name)}</button>`).join('')}</div>` : ''}
-${list.length ? `<div class="tlist">${list.map(x => { const c = charOf(x.charId), u = userOf(x.userId); return `<button class="tcard" data-id="${x.id}">${x.fav ? `<span class="fav">${ICON.starF}</span>` : ''}<h3>${esc(x.title)}</h3><p>${esc(clip(x.text.replace(/\n+/g, ' '), 90))}</p><div class="meta">${c ? avHTML(c) : ''}<span>${esc(c?.name || '已删除的角色')} × ${esc(u?.name || x.userName || '我')}</span><span>${words(x.text).toLocaleString()} 字</span><span>${fmtD(x.time)}</span></div></button>`; }).join('')}</div>`
-        : `<div class="empty"><b>${D.stories.length ? '没有找到' : '还没有番外'}</b>${D.stories.length ? '换个关键词试试' : '去「写番外」生成第一篇，写完会自动存到这里'}${D.stories.length ? '' : '<br><button class="tb on" data-a="go">写番外</button>'}</div>`}`;
+    const XB = typeof closeApp === 'function' ? `<button class="ib xbtn" data-x>${ICON.x}</button>` : '';
+    const inCol = S.libChar !== 'all';
+    const showCols = !inCol && !S.q && S.libView !== 'all';
+    let head;
+    if (inCol) {
+        const nm = S.libChar === 'fav' ? '收藏' : (libGroups().find(g => g.id === S.libChar)?.name || '合集');
+        head = `<div class="hd"><div style="display:flex;align-items:center;gap:6px;min-width:0"><button class="ib" data-a="up">${ICON.back}</button><h1 class="sm">${esc(nm)}</h1></div><div class="acts"><button class="ib" data-a="search">${ICON.search}</button><button class="ib" data-a="sort">${ICON.sort}</button>${XB}</div></div>`;
+    } else {
+        head = `<div class="hd"><h1>番外</h1><div class="acts">${D.stories.length ? `<button class="tb" data-a="view">${S.libView === 'all' ? '合集' : '全部'}</button>` : ''}<button class="ib" data-a="search">${ICON.search}</button>${S.libView === 'all' ? `<button class="ib" data-a="sort">${ICON.sort}</button>` : ''}${XB}</div></div>`;
+    }
+    let body;
+    if (!D.stories.length) body = `<div class="empty"><b>还没有番外</b>去「写番外」生成第一篇，写完会按角色自动收进合集<br><button class="tb on" data-a="go">写番外</button></div>`;
+    else if (showCols) {
+        const gs = libGroups(); const favs = D.stories.filter(x => x.fav);
+        body = `<div class="cols">${gs.map(g => `<button class="col" data-c="${esc(g.id)}">${g.c ? avHTML(g.c) : `<span class="av">${esc(g.name.slice(0, 1))}</span>`}<b>${esc(g.name)}</b><small>${g.list.length} 篇 · ${g.words.toLocaleString()} 字</small><i>${esc(g.list[0].title)}</i></button>`).join('')}${favs.length ? `<button class="col" data-c="fav"><span class="ic">${ICON.starF}</span><b>收藏</b><small>${favs.length} 篇</small><i>${esc(favs[0].title)}</i></button>` : ''}</div>`;
+    } else {
+        const list = libItems();
+        body = list.length ? `<div class="tlist">${list.map(x => { const c = charOf(x.charId), u = userOf(x.userId); return `<button class="tcard" data-id="${x.id}">${x.fav ? `<span class="fav">${ICON.starF}</span>` : ''}<h3>${esc(x.title)}</h3><p>${esc(clip(x.text.replace(/\n+/g, ' '), 90))}</p><div class="meta">${!inCol && c ? avHTML(c) : ''}<span>${inCol && S.libChar !== 'fav' ? '' : esc(c?.name || x.charName || '已删除的角色') + ' × '}${esc(u?.name || x.userName || '我')}</span>${x.pov && c ? `<span>${esc(povLabel(x.pov, c, u || { name: x.userName || '我' }))}</span>` : ''}<span>${words(x.text).toLocaleString()} 字</span><span>${fmtD(x.time)}</span></div></button>`; }).join('')}</div>`
+            : `<div class="empty"><b>没有找到</b>换个关键词试试</div>`;
+    }
+    pg.innerHTML = head + (S.searchOn ? `<div class="search"><input type="search" id="q" placeholder="${inCol ? '在这个合集里搜' : '搜标题、正文、角色'}" value="${esc(S.q)}"></div>` : '') + body
+        + (inCol && S.libChar !== 'fav' && charOf(S.libChar) ? `<div class="sec"><button class="big" data-a="write">给${esc(charOf(S.libChar).name)}写一篇</button></div>` : '');
     pg.scrollTop = st;
     pg.onclick = async e => {
-        const a = e.target.closest('[data-a]'), c = e.target.closest('[data-c]'), t = e.target.closest('.tcard');
-        if (a?.dataset.a === 'search') { S.searchOn = !S.searchOn; if (!S.searchOn) S.q = ''; renderLib(); if (S.searchOn) $('#q').focus(); }
-        else if (a?.dataset.a === 'sort') { const v = await choose('排序', [['new', '最新生成'], ['upd', '最近修改'], ['old', '最早生成'], ['long', '字数最多'], ['title', '按标题']]); if (v) { S.libSort = v; renderLib(); } }
-        else if (a?.dataset.a === 'go') switchTab('gen');
-        else if (c) { S.libChar = c.dataset.c; renderLib(); }
+        const a = e.target.closest('[data-a]')?.dataset.a, c = e.target.closest('[data-c]'), t = e.target.closest('.tcard');
+        if (a === 'search') { S.searchOn = !S.searchOn; if (!S.searchOn) S.q = ''; renderLib(); if (S.searchOn) $('#q').focus(); }
+        else if (a === 'sort') { const v = await choose('排序', [['new', '最新生成'], ['upd', '最近修改'], ['old', '最早生成'], ['long', '字数最多'], ['title', '按标题']]); if (v) { S.libSort = v; renderLib(); } }
+        else if (a === 'view') { S.libView = S.libView === 'all' ? 'col' : 'all'; renderLib(); }
+        else if (a === 'up') { S.libChar = 'all'; S.q = ''; S.searchOn = false; renderLib(); pg.scrollTop = 0; }
+        else if (a === 'go') switchTab('gen');
+        else if (a === 'write') { const g = G(); g.charId = S.libChar; LS('char', S.libChar); g.cont = null; switchTab('gen'); }
+        else if (c) { S.libChar = c.dataset.c; S.q = ''; S.searchOn = false; renderLib(); pg.scrollTop = 0; }
         else if (t) openStory(D.stories.find(x => x.id === t.dataset.id));
     };
     const q = $('#q'); if (q) q.oninput = () => { S.q = q.value.trim(); const pos = q.selectionStart; renderLib(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -514,7 +561,7 @@ function openStory(x) {
         const c = charOf(x.charId), u = userOf(x.userId);
         L.innerHTML = `<div class="fh"><button class="ib" data-a="back">${ICON.back}</button><b>${editing ? '编辑正文' : ''}</b><button class="ib" data-a="fav">${x.fav ? ICON.starF : ICON.star}</button></div>
 <div class="fb">${editing ? `<textarea class="edit">${esc(x.text)}</textarea>` : `
-  <div class="rh"><h2>${esc(x.title)}</h2><div class="m">${c ? avHTML(c) : ''}<span>${esc(c?.name || '已删除的角色')} × ${esc(u?.name || x.userName || '我')}</span><span>·</span><span>${words(x.text).toLocaleString()} 字</span><span>·</span><span>${fmtT(x.time)}</span>${x.tplName ? `<span>·</span><span>${esc(x.tplName)}</span>` : ''}</div></div>
+  <div class="rh"><h2>${esc(x.title)}</h2><div class="m">${c ? avHTML(c) : ''}<span>${esc(c?.name || '已删除的角色')} × ${esc(u?.name || x.userName || '我')}</span><span>·</span><span>${words(x.text).toLocaleString()} 字</span><span>·</span><span>${fmtT(x.time)}</span>${x.pov && c ? `<span>·</span><span>${esc(povLabel(x.pov, c, u || { name: x.userName || '我' }))}</span>` : ''}${x.tplName ? `<span>·</span><span>${esc(x.tplName)}</span>` : ''}</div></div>
   ${x.prompt ? `<div class="rp" data-a="rp"><b>番外指令</b>\n${esc(x.prompt)}</div>` : ''}
   <div class="rt">${fmtText(x.text)}</div>`}</div>
 <div class="ff">${editing ? `<button data-a="cancel">${ICON.x}<span>取消</span></button><button data-a="saveedit">${ICON.pen}<span>保存</span></button>` : `<button data-a="rename">${ICON.name}<span>改名</span></button><button data-a="edit">${ICON.pen}<span>编辑</span></button><button data-a="cont">${ICON.more}<span>续写</span></button><button data-a="copy">${ICON.copy}<span>复制</span></button><button data-a="dl">${ICON.dl}<span>导出</span></button><button data-a="del" class="dng">${ICON.del}<span>删除</span></button>`}</div>`;
@@ -538,7 +585,7 @@ function openStory(x) {
 
 /* ---------- 写番外 ---------- */
 const G = () => {
-    if (!S.gen) S.gen = { charId: LS('char') || '', userId: LS('user') || '', tpl: LS('tpl') || 'b-first', text: LS('text') ?? '', words: +(LS('words') || 8000), state: 'idle', out: '', title: '', story: null, err: '' };
+    if (!S.gen) S.gen = { charId: LS('char') || '', userId: LS('user') || '', tpl: LS('tpl') || 'b-first', text: LS('text') ?? '', words: +(LS('words') || 8000), pov: LS('pov') || '', state: 'idle', out: '', title: '', story: null, err: '' };
     if (!charOf(S.gen.charId)) S.gen.charId = D.chars[0]?.id || '';
     if (!userOf(S.gen.userId)) S.gen.userId = D.users[0]?.id || '';
     if (S.gen.text === '' && !LS('text')) { const t = allTpls().find(x => x.id === S.gen.tpl); if (t) S.gen.text = t.text; }
@@ -557,6 +604,7 @@ ${c ? `<div class="sec"><h2>主线近况<button data-a="recent">${c.recent ? '�
   <textarea id="gtext" rows="9" placeholder="贴一段番外指令。{{char}} {{user}} 会换成上面选的名字，{{words}} 会换成字数。">${esc(g.text)}</textarea>
 </div>
 <div class="sec"><h2>字数</h2><div class="opts">${WORDS.map(n => `<button class="opt ${n === g.words ? 'on' : ''}" data-w="${n}">${n.toLocaleString()} 字</button>`).join('')}<button class="opt ${WORDS.includes(g.words) ? '' : 'on'}" data-a="wc">${WORDS.includes(g.words) ? '自定义' : g.words.toLocaleString() + ' 字'}</button></div></div>
+${c && u ? `<div class="sec"><h2>视角</h2><div class="opts">${POVS.map(([k, l]) => `<button class="opt ${(g.pov || '') === k ? 'on' : ''}" data-pov="${k}">${k === 'char' ? esc(c.name) + '的视角' : k === 'user' ? esc(u.name) + '的视角' : l}</button>`).join('')}</div></div>` : ''}
 ${c ? (() => { const b = biOf(c.id); return `<div class="sec"><h2>双语对白</h2><div class="opts"><button class="opt ${b ? '' : 'on'}" data-bl="">关</button>${LANGS.map(l => `<button class="opt ${b && b.lang === l ? 'on' : ''}" data-bl="${l}">${l}</button>`).join('')}<button class="opt ${b && !LANGS.includes(b.lang) ? 'on' : ''}" data-a="blc">${b && !LANGS.includes(b.lang) ? esc(b.lang) : '其他'}</button></div>${b ? `<div class="biline"><button class="opt ${b.who === 'char' ? 'on' : ''}" data-bw="char">只有${esc(c.name)}</button><button class="opt ${b.who === 'both' ? 'on' : ''}" data-bw="both">两个人都</button><button class="opt ${b.fmt === 'paren' ? 'on' : ''}" data-bf="paren">翻译跟在后面</button><button class="opt ${b.fmt === 'line' ? 'on' : ''}" data-bf="line">翻译另起一行</button></div><p class="hint">${esc(c.name)}的台词用${esc(b.lang)}写，后面带中文翻译。按角色记住，下次不用再选。</p>` : '<p class="hint">角色是外国人的话，选他说的语言，台词会写成原文加中文翻译。</p>'}</div>`; })() : ''}
 <div class="sec" style="margin-top:22px">${busy ? `<button class="big" data-a="stop">停止</button>` : `<button class="big" data-a="go" ${c && u ? '' : 'disabled'}>${g.cont ? '续写这一篇' : '生成番外'}</button>`}
   ${!c || !u ? `<p class="hint">${!c ? '先导入或新建一个角色。' : '先新建一个用户人设。'}</p>` : g.cont ? `<p class="hint">续写《${esc(g.cont.title)}》，写完接在原文后面。<button class="tb" style="height:26px;margin-left:6px" data-a="nocont">不续写了</button></p>` : `<p class="hint">生成完会自动存到「番外」，可以改名。</p>`}</div>
@@ -585,13 +633,14 @@ function liveDraw() { // 生成中只更新输出框，不重画整页
     }, 60);
 }
 async function onGenClick(e) {
-    const g = G(); const t = e.target.closest('[data-a],[data-ch],[data-us],[data-tpl],[data-w],[data-bl],[data-bw],[data-bf]'); if (!t) return;
+    const g = G(); const t = e.target.closest('[data-a],[data-ch],[data-us],[data-tpl],[data-w],[data-bl],[data-bw],[data-bf],[data-pov]'); if (!t) return;
     const d = t.dataset;
     if (d.ch) { g.charId = d.ch; LS('char', d.ch); return renderGen(); }
     if (d.us) { g.userId = d.us; LS('user', d.us); return renderGen(); }
     if (d.tpl) { const tp = allTpls().find(x => x.id === d.tpl); if (tp) { g.tpl = tp.id; g.text = tp.text; LS('tpl', tp.id); LS('text', tp.text); } return renderGen(); }
     if (d.bl !== undefined && t.dataset.bl !== undefined) { const c = charOf(g.charId); const b = biOf(c.id); setBi(c.id, d.bl ? Object.assign({ who: 'char', fmt: 'paren' }, b || {}, { lang: d.bl }) : null); return renderGen(); }
     if (d.bw || d.bf) { const c = charOf(g.charId); const b = biOf(c.id); if (b) { if (d.bw) b.who = d.bw; if (d.bf) b.fmt = d.bf; setBi(c.id, b); } return renderGen(); }
+    if (d.pov !== undefined && t.dataset.pov !== undefined) { g.pov = d.pov; LS('pov', d.pov); return renderGen(); }
     if (d.w) { g.words = +d.w; LS('words', g.words); return renderGen(); }
     const a = d.a;
     if (a === 'addchar') { const v = await choose('添加角色', [['import', '导入酒馆角色卡（PNG / json）', 'pri'], ['new', '手动新建']]); if (v === 'import') await importCards(); else if (v === 'new') await editChar(null); const last = D.chars[D.chars.length - 1]; if (last) { g.charId = last.id; LS('char', last.id); } renderGen(); }
@@ -616,7 +665,7 @@ async function storeStory(raw, g) {
     const c = charOf(g.charId), u = userOf(g.userId);
     const sp = splitTitle(raw); const theme = themeOf(g.text);
     const tp = allTpls().find(x => x.id === g.tpl && x.text === g.text);
-    const s = { id: uid(), title: sp.title || (theme ? theme : `${c.name}的番外 · ${fmtD(Date.now())}`), text: sp.text, charId: c.id, userId: u.id, userName: u.name, prompt: g.text, words: g.words, tplName: tp ? tp.name : '', model: SET.get().model, time: Date.now(), upd: Date.now(), fav: false };
+    const s = { id: uid(), title: sp.title || (theme ? theme : `${c.name}的番外 · ${fmtD(Date.now())}`), text: sp.text, charId: c.id, userId: u.id, userName: u.name, prompt: g.text, words: g.words, pov: g.pov || '', tplName: tp ? tp.name : '', model: SET.get().model, time: Date.now(), upd: Date.now(), fav: false };
     D.stories.push(s); await save('stories', s); renderLib(); markNew();
     return s;
 }
@@ -647,7 +696,7 @@ async function runContinue() {
     g.state = 'run'; g.out = ''; g.err = ''; g.thinking = false; g.title = '续写：' + s.title;
     renderGen(); $('.page[data-page=gen]').scrollTop = 1e6;
     try {
-        const msgs = [{ role: 'system', content: buildSystem(c, u) }, { role: 'user', content: buildTask(s.prompt || '写一篇番外', c, u, s.words || g.words) }, { role: 'assistant', content: s.text.slice(-6000) },
+        const msgs = [{ role: 'system', content: buildSystem(c, u) }, { role: 'user', content: buildTask(s.prompt || '写一篇番外', c, u, s.words || g.words, s.pov || '') }, { role: 'assistant', content: s.text.slice(-6000) },
             { role: 'user', content: `接着上文继续写，紧接最后一句，不要重复前文，不要总结。再写不少于 ${g.words} 字。${dir && dir !== s.prompt ? '\n接下来的走向参考：' + dir.replace(/\{\{char\}\}/gi, c.name).replace(/\{\{user\}\}/gi, u.name) : ''}\n直接输出续写的正文。` }];
         const out = await callAI(msgs, (t, th) => { if (th) g.thinking = true; else g.out = t; liveDraw(); });
         s.text = s.text.replace(/\s+$/, '') + '\n\n' + out; s.upd = Date.now(); await save('stories', s);
