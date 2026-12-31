@@ -139,6 +139,8 @@ html[data-theme=dark] #nav button{color:var(--faint)}
 .seg button{font-size:15.5px;color:var(--sub)}
 .seg button.on{color:var(--ink);font-weight:800}
 .cardf{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.7;color:var(--sub);max-height:7.2em;overflow:hidden}
+.tr{color:var(--sub);font-size:.9em}
+.biline{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -393,9 +395,22 @@ function buildSystem(c, u, extra) {
         extra || '',
     ].filter(Boolean).join('\n\n');
 }
+const LANGS = ['英语', '日语', '韩语', '法语', '德语', '俄语', '西班牙语', '意大利语'];
+function biOf(cid) { try { const b = JSON.parse(localStorage.getItem('fw-bi-' + cid) || 'null'); return b && b.lang ? Object.assign({ who: 'char', fmt: 'paren' }, b) : null; } catch (e) { return null; } }
+function setBi(cid, b) { if (b) localStorage.setItem('fw-bi-' + cid, JSON.stringify(b)); else localStorage.removeItem('fw-bi-' + cid); }
+function biRule(c, u) {
+    const b = biOf(c.id); if (!b) return '';
+    const who = b.who === 'both' ? `${c.name}和${u.name}的台词都` : `${c.name}的台词`;
+    const fmt = b.fmt === 'line' ? `台词先单独一行写${b.lang}原文，紧接着下一行写（中文翻译），翻译用全角括号括起来` : `格式：“${b.lang}原文”（中文翻译），翻译紧跟在引号后面，用全角括号括起来`;
+    return `\n\n【双语对白】${c.name}说话用${b.lang}。${who}用${b.lang}原文写，每句后面都要有中文翻译。${fmt}。${b.who === 'both' ? '' : `${u.name}的台词正常用中文写，不用翻译。`}叙述、动作和心理描写都用中文。${b.lang}要地道自然，符合人物身份和口吻；翻译要口语化，不要翻译腔。`;
+}
 function buildTask(text, c, u, n) {
     let t = String(text).replace(/\{\{char\}\}/gi, c.name).replace(/\{\{user\}\}/gi, u.name).replace(/\{\{words\}\}/g, String(n));
-    return t + `\n\n【字数】全文不少于 ${n} 字，写完整，不要中途截断。直接输出番外正文。`;
+    return t + biRule(c, u) + `\n\n【字数】全文不少于 ${n} 字（不算翻译），写完整，不要中途截断。直接输出番外正文。`;
+}
+// 正文显示：把中文翻译变浅
+function fmtText(t) {
+    return esc(t).replace(/(["”」』])\s*(（[^（）\n]{1,400}）)/g, '$1<span class="tr">$2</span>').replace(/^(\s*（[^\n]{1,400}）\s*)$/gm, '<span class="tr">$1</span>');
 }
 function cleanOut(t) {
     return String(t || '').replace(/<(think|thinking|reasoning)>[\s\S]*?<\/\1>/gi, '').replace(/^[\s\S]*?<\/(think|thinking)>/i, '').replace(/^\s*```[\w-]*\n?|\n?```\s*$/g, '').trim();
@@ -501,7 +516,7 @@ function openStory(x) {
 <div class="fb">${editing ? `<textarea class="edit">${esc(x.text)}</textarea>` : `
   <div class="rh"><h2>${esc(x.title)}</h2><div class="m">${c ? avHTML(c) : ''}<span>${esc(c?.name || '已删除的角色')} × ${esc(u?.name || x.userName || '我')}</span><span>·</span><span>${words(x.text).toLocaleString()} 字</span><span>·</span><span>${fmtT(x.time)}</span>${x.tplName ? `<span>·</span><span>${esc(x.tplName)}</span>` : ''}</div></div>
   ${x.prompt ? `<div class="rp" data-a="rp"><b>番外指令</b>\n${esc(x.prompt)}</div>` : ''}
-  <div class="rt">${esc(x.text)}</div>`}</div>
+  <div class="rt">${fmtText(x.text)}</div>`}</div>
 <div class="ff">${editing ? `<button data-a="cancel">${ICON.x}<span>取消</span></button><button data-a="saveedit">${ICON.pen}<span>保存</span></button>` : `<button data-a="rename">${ICON.name}<span>改名</span></button><button data-a="edit">${ICON.pen}<span>编辑</span></button><button data-a="cont">${ICON.more}<span>续写</span></button><button data-a="copy">${ICON.copy}<span>复制</span></button><button data-a="dl">${ICON.dl}<span>导出</span></button><button data-a="del" class="dng">${ICON.del}<span>删除</span></button>`}</div>`;
     };
     draw();
@@ -542,6 +557,7 @@ ${c ? `<div class="sec"><h2>主线近况<button data-a="recent">${c.recent ? '�
   <textarea id="gtext" rows="9" placeholder="贴一段番外指令。{{char}} {{user}} 会换成上面选的名字，{{words}} 会换成字数。">${esc(g.text)}</textarea>
 </div>
 <div class="sec"><h2>字数</h2><div class="opts">${WORDS.map(n => `<button class="opt ${n === g.words ? 'on' : ''}" data-w="${n}">${n.toLocaleString()} 字</button>`).join('')}<button class="opt ${WORDS.includes(g.words) ? '' : 'on'}" data-a="wc">${WORDS.includes(g.words) ? '自定义' : g.words.toLocaleString() + ' 字'}</button></div></div>
+${c ? (() => { const b = biOf(c.id); return `<div class="sec"><h2>双语对白</h2><div class="opts"><button class="opt ${b ? '' : 'on'}" data-bl="">关</button>${LANGS.map(l => `<button class="opt ${b && b.lang === l ? 'on' : ''}" data-bl="${l}">${l}</button>`).join('')}<button class="opt ${b && !LANGS.includes(b.lang) ? 'on' : ''}" data-a="blc">${b && !LANGS.includes(b.lang) ? esc(b.lang) : '其他'}</button></div>${b ? `<div class="biline"><button class="opt ${b.who === 'char' ? 'on' : ''}" data-bw="char">只有${esc(c.name)}</button><button class="opt ${b.who === 'both' ? 'on' : ''}" data-bw="both">两个人都</button><button class="opt ${b.fmt === 'paren' ? 'on' : ''}" data-bf="paren">翻译跟在后面</button><button class="opt ${b.fmt === 'line' ? 'on' : ''}" data-bf="line">翻译另起一行</button></div><p class="hint">${esc(c.name)}的台词用${esc(b.lang)}写，后面带中文翻译。按角色记住，下次不用再选。</p>` : '<p class="hint">角色是外国人的话，选他说的语言，台词会写成原文加中文翻译。</p>'}</div>`; })() : ''}
 <div class="sec" style="margin-top:22px">${busy ? `<button class="big" data-a="stop">停止</button>` : `<button class="big" data-a="go" ${c && u ? '' : 'disabled'}>${g.cont ? '续写这一篇' : '生成番外'}</button>`}
   ${!c || !u ? `<p class="hint">${!c ? '先导入或新建一个角色。' : '先新建一个用户人设。'}</p>` : g.cont ? `<p class="hint">续写《${esc(g.cont.title)}》，写完接在原文后面。<button class="tb" style="height:26px;margin-left:6px" data-a="nocont">不续写了</button></p>` : `<p class="hint">生成完会自动存到「番外」，可以改名。</p>`}</div>
 ${outHTML(g)}`;
@@ -552,10 +568,10 @@ ${outHTML(g)}`;
 }
 function outHTML(g) {
     if (g.state === 'idle') return '';
-    if (g.state === 'run') return `<div class="out"><div class="oh"><b>${esc(g.title || '正在写')}</b><span class="wc">${words(g.out).toLocaleString()} 字</span></div><div class="ot">${g.out ? esc(g.out) : `<span style="color:var(--sub)">${g.thinking ? '模型在思考' : '正在连接'}<span class="dots"></span></span>`}</div></div>`;
+    if (g.state === 'run') return `<div class="out"><div class="oh"><b>${esc(g.title || '正在写')}</b><span class="wc">${words(g.out).toLocaleString()} 字</span></div><div class="ot">${g.out ? fmtText(g.out) : `<span style="color:var(--sub)">${g.thinking ? '模型在思考' : '正在连接'}<span class="dots"></span></span>`}</div></div>`;
     if (g.state === 'err') return `<div class="out"><div class="oh"><b>没写成</b></div><div class="ot" style="color:var(--red)">${esc(g.err)}</div>${g.out ? `<div class="oa"><button class="tb on" data-a="savepart">保存已写的部分</button></div>` : ''}</div>`;
     const s = g.story;
-    return `<div class="out"><div class="oh"><b>${esc(s ? s.title : '')}</b><span>${words(s ? s.text : g.out).toLocaleString()} 字 · 已存到番外</span></div><div class="ot">${esc(s ? s.text : g.out)}</div>
+    return `<div class="out"><div class="oh"><b>${esc(s ? s.title : '')}</b><span>${words(s ? s.text : g.out).toLocaleString()} 字 · 已存到番外</span></div><div class="ot">${fmtText(s ? s.text : g.out)}</div>
 <div class="oa"><button class="tb on" data-a="open">打开</button><button class="tb" data-a="rename">改名</button><button class="tb" data-a="again">重新生成</button><button class="tb" data-a="more">续写</button><button class="tb" data-a="copy">复制</button></div></div>`;
 }
 let drawT = 0;
@@ -563,17 +579,19 @@ function liveDraw() { // 生成中只更新输出框，不重画整页
     clearTimeout(drawT); drawT = setTimeout(() => {
         const g = S.gen; const box = $('.page[data-page=gen] .out'); if (!box || g.state !== 'run') { if (S.tab === 'gen') renderGen(); return; }
         const ot = $('.ot', box); const atBottom = ot.scrollTop + ot.clientHeight >= ot.scrollHeight - 30;
-        ot.innerHTML = g.out ? esc(g.out) : `<span style="color:var(--sub)">${g.thinking ? '模型在思考' : '正在连接'}<span class="dots"></span></span>`;
+        ot.innerHTML = g.out ? fmtText(g.out) : `<span style="color:var(--sub)">${g.thinking ? '模型在思考' : '正在连接'}<span class="dots"></span></span>`;
         $('.wc', box).textContent = words(g.out).toLocaleString() + ' 字';
         if (atBottom) ot.scrollTop = ot.scrollHeight;
     }, 60);
 }
 async function onGenClick(e) {
-    const g = G(); const t = e.target.closest('[data-a],[data-ch],[data-us],[data-tpl],[data-w]'); if (!t) return;
+    const g = G(); const t = e.target.closest('[data-a],[data-ch],[data-us],[data-tpl],[data-w],[data-bl],[data-bw],[data-bf]'); if (!t) return;
     const d = t.dataset;
     if (d.ch) { g.charId = d.ch; LS('char', d.ch); return renderGen(); }
     if (d.us) { g.userId = d.us; LS('user', d.us); return renderGen(); }
     if (d.tpl) { const tp = allTpls().find(x => x.id === d.tpl); if (tp) { g.tpl = tp.id; g.text = tp.text; LS('tpl', tp.id); LS('text', tp.text); } return renderGen(); }
+    if (d.bl !== undefined && t.dataset.bl !== undefined) { const c = charOf(g.charId); const b = biOf(c.id); setBi(c.id, d.bl ? Object.assign({ who: 'char', fmt: 'paren' }, b || {}, { lang: d.bl }) : null); return renderGen(); }
+    if (d.bw || d.bf) { const c = charOf(g.charId); const b = biOf(c.id); if (b) { if (d.bw) b.who = d.bw; if (d.bf) b.fmt = d.bf; setBi(c.id, b); } return renderGen(); }
     if (d.w) { g.words = +d.w; LS('words', g.words); return renderGen(); }
     const a = d.a;
     if (a === 'addchar') { const v = await choose('添加角色', [['import', '导入酒馆角色卡（PNG / json）', 'pri'], ['new', '手动新建']]); if (v === 'import') await importCards(); else if (v === 'new') await editChar(null); const last = D.chars[D.chars.length - 1]; if (last) { g.charId = last.id; LS('char', last.id); } renderGen(); }
@@ -583,6 +601,7 @@ async function onGenClick(e) {
     else if (a === 'savetpl') { const text = $('#gtext').value.trim(); if (!text) return toast('先写指令'); const n = await ask('存为模板', themeOf(text) || '', '模板名字'); if (n) { const tp = { id: uid(), name: n, text, time: Date.now() }; D.tpls.push(tp); await save('tpls', tp); g.tpl = tp.id; LS('tpl', tp.id); renderGen(); toast('已存为模板'); } }
     else if (a === 'clear') { g.text = ''; LS('text', ' '); g.tpl = ''; LS('tpl', ''); renderGen(); $('#gtext').focus(); }
     else if (a === 'wc') { const v = await ask('自定义字数', String(g.words), '比如 6000'); const n = Math.round(+v); if (n >= 300 && n <= 50000) { g.words = n; LS('words', n); renderGen(); } else if (v) toast('字数在 300 到 50000 之间'); }
+    else if (a === 'blc') { const c = charOf(g.charId); const v = await ask('他说什么语言', biOf(c.id)?.lang || '', '比如：粤语、泰语、拉丁语'); if (v) { setBi(c.id, Object.assign({ who: 'char', fmt: 'paren' }, biOf(c.id) || {}, { lang: v })); renderGen(); } }
     else if (a === 'go') g.cont ? runContinue() : runGen();
     else if (a === 'again') { g.cont = null; runGen(); }
     else if (a === 'stop') { try { ctrl && ctrl.abort(); } catch (er) { /* */ } }
@@ -809,7 +828,7 @@ async function testAPI() {
 async function exportBackup() {
     const toB64 = b => b ? new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }) : null;
     const pack = async l => Promise.all(l.map(async x => ({ ...x, avatar: await toB64(x.avatar) })));
-    const data = { app: 'fanwai', v: 1, time: Date.now(), chars: await pack(D.chars), users: await pack(D.users), stories: D.stories, tpls: D.tpls, set: SET.get() };
+    const data = { app: 'fanwai', v: 1, time: Date.now(), chars: await pack(D.chars), users: await pack(D.users), stories: D.stories, tpls: D.tpls, bi: Object.fromEntries(D.chars.map(c => [c.id, biOf(c.id)]).filter(x => x[1])), set: SET.get() };
     saveFile(new Blob([JSON.stringify(data)], { type: 'application/json' }), `番外备份_${new Date().toISOString().slice(0, 10)}.json`);
     toast('已导出备份');
 }
@@ -823,6 +842,7 @@ async function importBackup() {
     for (const k of ['chars', 'users']) for (const x of d[k] || []) { const o = { ...x, avatar: await unB64(x.avatar) }; const i = D[k].findIndex(y => y.id === o.id); if (i >= 0) D[k][i] = o; else D[k].push(o); await save(k, o); }
     for (const k of ['stories', 'tpls']) for (const x of d[k] || []) { const i = D[k].findIndex(y => y.id === x.id); if (i >= 0) D[k][i] = x; else D[k].push(x); await save(k, x); }
     if (v === 'replace' && d.set) SET.set(d.set);
+    for (const [k, b] of Object.entries(d.bi || {})) setBi(k, b);
     toast('已恢复'); render();
 }
 
